@@ -1209,14 +1209,34 @@ function renderSuggestions(query) {
   }
   box.innerHTML = currentSuggestions.map((s, i) => `
     <button type="button" class="suggestion-item" id="med-opt-${i}" role="option" aria-selected="false"
-      onpointerdown="event.preventDefault(); selectSuggestion(${i});"
-      onclick="selectSuggestion(${i})">
+      onmousedown="event.preventDefault();"
+      ontouchstart="handleSugTouchStart(event)"
+      ontouchmove="handleSugTouchMove(event)"
+      ontouchend="handleSugTouchEnd(event, ${i})"
+      onclick="event.preventDefault(); event.stopPropagation(); selectSuggestion(${i});">
       <span class="sug-name">${highlightMatch(s.display, query)}</span>
       ${s.brandLabel ? `<span class="sug-brand">${esc(s.brandLabel)}</span>` : ''}
     </button>
   `).join('');
   box.classList.add('open');
   input.setAttribute('aria-expanded', 'true');
+}
+
+let sugTouchStartY = 0;
+let sugTouchMoved = false;
+function handleSugTouchStart(e) {
+  sugTouchMoved = false;
+  sugTouchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+}
+function handleSugTouchMove(e) {
+  if (!e.touches || !e.touches[0]) return;
+  if (Math.abs(e.touches[0].clientY - sugTouchStartY) > 10) sugTouchMoved = true;
+}
+function handleSugTouchEnd(e, idx) {
+  if (sugTouchMoved) return;
+  e.preventDefault();
+  e.stopPropagation();
+  selectSuggestion(idx);
 }
 
 function updateActiveSuggestion(nextIndex) {
@@ -1254,7 +1274,7 @@ function closeSuggestions() {
 let lastSuggestionSelectTs = 0;
 function selectSuggestion(index) {
   const now = Date.now();
-  if (now - lastSuggestionSelectTs < 120) return;
+  if (now - lastSuggestionSelectTs < 300) return;
   const item = currentSuggestions[index];
   if (!item) return;
   lastSuggestionSelectTs = now;
