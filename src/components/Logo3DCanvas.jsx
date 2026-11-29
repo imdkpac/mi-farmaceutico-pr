@@ -4,8 +4,11 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Center, Environment, Lightformer, useGLTF } from '@react-three/drei';
 
 const MODEL_URL = '/models/logo.glb';
+const SPIN_DURATION_MS = 500;
+const MAX_LOOK_Y = 0.31; // ~17.8 deg
+const MAX_LOOK_X = 0.24; // ~13.8 deg
 
-function LogoMesh({ pointerRef, hoveredRef, pressedRef, onReady }) {
+function LogoMesh({ pointerRef, nearRef, hoveredRef, spinRef, onReady }) {
   // useDraco=false avoids any external gstatic CDN fetch; useMeshopt=true uses bundled MeshoptDecoder.
   const { scene } = useGLTF(MODEL_URL, false, true);
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
@@ -35,37 +38,63 @@ function LogoMesh({ pointerRef, hoveredRef, pressedRef, onReady }) {
 
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
+    const spin = spinRef.current;
+
+    if (spin && spin.active) {
+      if (spin.startRotY === null) {
+        spin.startRotY = group.rotation.y;
+        spin.startRotX = group.rotation.x;
+      }
+      const p = Math.min(1, (performance.now() - spin.startTime) / SPIN_DURATION_MS);
+      // Cubic ease-out for crisp Nintendo 3DS-style celebratory 360° spin
+      const eased = 1 - Math.pow(1 - p, 3);
+      group.rotation.y = spin.startRotY + eased * Math.PI * 2;
+      group.rotation.x = THREE.MathUtils.lerp(spin.startRotX, 0, eased);
+      group.position.y = Math.sin(p * Math.PI) * 0.14;
+
+      const spinScale = 1 + Math.sin(p * Math.PI) * 0.12;
+      group.scale.setScalar(spinScale);
+
+      if (rimLightRef.current) {
+        rimLightRef.current.intensity = THREE.MathUtils.damp(
+          rimLightRef.current.intensity,
+          1.9,
+          12,
+          delta
+        );
+      }
+      return;
+    }
+
+    const pointer = pointerRef.current;
+    const isNear = nearRef.current;
     const isHovered = hoveredRef.current;
-    const isPressed = pressedRef.current;
 
-    // Gentle idle rotation and float
-    const idleRotY = Math.sin(t * 0.65) * 0.2;
-    const idleRotX = Math.cos(t * 0.45) * 0.05;
-    const idleFloatY = Math.sin(t * 1.15) * 0.09;
+    // Gentle idle float + soft ambient sway when pointer is idle or absent
+    const idleFloatY = Math.sin(t * 1.15) * 0.08;
+    const idleRotY = Math.sin(t * 0.55) * 0.12;
+    const idleRotX = Math.cos(t * 0.4) * 0.035;
 
-    // Desktop hover tilts subtly toward the cursor
-    const targetRotY = isHovered
-      ? idleRotY * 0.25 + pointerRef.current.x * 0.42
-      : idleRotY;
-    const targetRotX = isHovered
-      ? -pointerRef.current.y * 0.3
-      : idleRotX;
+    const targetRotY = pointer.active ? pointer.x * MAX_LOOK_Y : idleRotY;
+    const targetRotX = pointer.active ? -pointer.y * MAX_LOOK_X : idleRotX;
+    const targetFloatY = idleFloatY + (isNear ? 0.07 : 0);
+    const targetScale = isHovered ? 1.05 : isNear ? 1.02 : 1;
 
-    const targetScale = isPressed ? 0.93 : isHovered ? 1.04 : 1;
+    // Soft damping so look-at trails smoothly and eases gently back to center
+    const rotDamp = pointer.active ? 5.2 : 3.4;
+    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, targetRotY, rotDamp, delta);
+    group.rotation.x = THREE.MathUtils.damp(group.rotation.x, targetRotX, rotDamp, delta);
+    group.position.y = THREE.MathUtils.damp(group.position.y, targetFloatY, 5, delta);
 
-    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, targetRotY, 7, delta);
-    group.rotation.x = THREE.MathUtils.damp(group.rotation.x, targetRotX, 7, delta);
-    group.position.y = THREE.MathUtils.damp(group.position.y, idleFloatY, 5, delta);
-
-    const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, 16, delta);
+    const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, 8, delta);
     group.scale.setScalar(nextScale);
 
     if (rimLightRef.current) {
-      const targetIntensity = isHovered ? 1.55 : 0.85;
+      const targetIntensity = isHovered ? 1.65 : isNear ? 1.25 : 0.85;
       rimLightRef.current.intensity = THREE.MathUtils.damp(
         rimLightRef.current.intensity,
         targetIntensity,
-        7,
+        6,
         delta
       );
     }
@@ -120,8 +149,9 @@ function LogoMesh({ pointerRef, hoveredRef, pressedRef, onReady }) {
 
 export default function Logo3DCanvas({
   pointerRef,
+  nearRef,
   hoveredRef,
-  pressedRef,
+  spinRef,
   isActive,
   onReady,
   onContextLost,
@@ -150,8 +180,9 @@ export default function Logo3DCanvas({
     >
       <LogoMesh
         pointerRef={pointerRef}
+        nearRef={nearRef}
         hoveredRef={hoveredRef}
-        pressedRef={pressedRef}
+        spinRef={spinRef}
         onReady={onReady}
       />
     </Canvas>

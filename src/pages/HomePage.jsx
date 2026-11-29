@@ -9,7 +9,7 @@ const translations = {
   es: {
     hero: {
       heading: 'Empiece aquí su lista de medicamentos, gratis y privada',
-      tapHint: 'Toque el logo',
+      tapHint: 'Toque aquí',
       privacy: 'Su información nunca sale de su dispositivo.',
     },
     builder: {
@@ -48,7 +48,7 @@ const translations = {
   en: {
     hero: {
       heading: 'Start your free, private medication list here',
-      tapHint: 'Tap the logo',
+      tapHint: 'Tap here',
       privacy: 'Your information never leaves this device.',
     },
     builder: {
@@ -100,7 +100,7 @@ export default function HomePage() {
           </h1>
 
           <div className="mt-9 mb-5 sm:mt-12 sm:mb-6">
-            <Logo3DButton to="/builder" hint={t.hero.tapHint} />
+            <Logo3DButton to="/builder" label={t.hero.tapHint} />
           </div>
 
           <p className="font-body text-sm sm:text-base" style={{ color: 'var(--sage)' }}>
