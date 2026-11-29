@@ -1869,7 +1869,7 @@ function renderContinuousList() {
   const hasRealAvoid = avoid.some(a => a.med.trim());
   const hasContent = hasRealAllergy || hasRealAvoid || medications.length || prescribers.length || pharmacies.length;
   const el = document.getElementById('continuous-list');
-  if (!hasContent) { el.style.display = 'none'; lastAddedKey = ''; return; }
+  if (!hasContent) { el.style.display = 'none'; document.getElementById('list-content').innerHTML = ''; lastAddedKey = ''; return; }
   el.style.display = 'block';
 
   let html = '';
