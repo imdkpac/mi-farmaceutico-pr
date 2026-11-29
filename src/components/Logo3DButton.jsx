@@ -228,7 +228,20 @@ export default function Logo3DButton({ to = '/builder', label = 'Toque aquí', c
   }, [reducedMotion, isVisible, isTabVisible]);
 
   useEffect(() => {
+    const onPageShow = (e) => {
+      if (e.persisted) {
+        spinningRef.current = false;
+        spinRef.current = { active: false, startTime: 0, startRotY: null, startRotX: null };
+        setIsSpinning(false);
+        if (navTimerRef.current) {
+          window.clearTimeout(navTimerRef.current);
+          navTimerRef.current = null;
+        }
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
     return () => {
+      window.removeEventListener('pageshow', onPageShow);
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
     };
   }, []);
