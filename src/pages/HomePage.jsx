@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Pill, BookOpen, Stethoscope, Phone, ChevronRight, Heart } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import Logo3DButton from '../components/Logo3DButton';
 
 
 const translations = {
@@ -90,14 +91,9 @@ export default function HomePage() {
         <div className="max-w-5xl mx-auto">
           {/* Small tagline */}
           <div className="text-center mb-8">
-            <img
-              src="/logo.png"
-              alt=""
-              className="mx-auto mb-4"
-              width={72}
-              height={72}
-              style={{ borderRadius: '50%', objectFit: 'cover' }}
-            />
+            <div className="mb-4 flex justify-center">
+              <Logo3DButton to="/builder" />
+            </div>
             <span
               className="inline-block px-5 py-2 rounded-full font-body font-semibold text-sm mb-4"
               style={{ backgroundColor: 'var(--deep-pine)', color: 'var(--sage)' }}
@@ -145,8 +141,8 @@ export default function HomePage() {
 
               {/* Giant touch button */}
               <a
-                href="/builder.html"
-                className="group relative block w-full max-w-lg mx-auto text-center font-body font-bold rounded-3xl transition-all duration-200 hover:brightness-105 active:scale-[0.98] max-[1100px]:overflow-hidden"
+                href="/builder"
+                className="group relative block w-full max-w-lg mx-auto text-center font-body font-bold rounded-3xl transition-all duration-200 hover:brightness-105 active:scale-[0.98] touch-manipulation max-[1100px]:overflow-hidden"
                 style={{
                   backgroundColor: 'var(--flamboyan)',
                   color: 'var(--paper)',
@@ -167,7 +163,7 @@ export default function HomePage() {
                     : 'Build your medication list step by step'}
                 </span>
                 {/* Pulse ring */}
-                <span className="absolute inset-0 rounded-3xl animate-ping opacity-20" style={{ backgroundColor: 'var(--flamboyan)' }} />
+                <span className="pointer-events-none absolute inset-0 rounded-3xl animate-ping opacity-20" style={{ backgroundColor: 'var(--flamboyan)' }} />
               </a>
 
               <p className="font-body text-base mt-6" style={{ color: 'var(--sage)' }}>
@@ -189,7 +185,7 @@ export default function HomePage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <a
-              href="/builder.html"
+              href="/builder"
               className="group p-8 transition"
               style={{ backgroundColor: 'var(--paper)', borderRadius: '28px', textDecoration: 'none', display: 'block' }}
             >
