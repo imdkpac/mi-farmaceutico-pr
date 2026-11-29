@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Cree su lista de medicamentos gratis y privada. Mi Farmacéutico en PR.">
 <title>Mi Lista de Medicamentos — Mi Farmacéutico en PR</title>
@@ -31,10 +31,12 @@
   --font-body: 'DM Sans', system-ui, sans-serif;
   --radius: 28px; --radius-sm: 20px; --radius-xs: 14px;
   --action-bar-height: 72px;
+  --kb-inset: 0px;
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-bottom: calc(var(--action-bar-height) + env(safe-area-inset-bottom) + 16px); overflow-x: hidden; }
+button, a, input, textarea, select, label { touch-action: manipulation; }
+html { scroll-behavior: smooth; scroll-padding-bottom: calc(var(--action-bar-height) + var(--kb-inset) + env(safe-area-inset-bottom) + 16px); overflow-x: hidden; }
 @supports (overflow-x: clip) { html { overflow-x: clip; } }
 body {
   font-family: var(--font-body); background: var(--pine); color: var(--paper);
@@ -42,6 +44,7 @@ body {
   -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column;
   overflow-x: hidden; max-width: 100%;
+  padding-bottom: var(--kb-inset);
 }
 @supports (overflow-x: clip) { body { overflow-x: clip; } }
 
@@ -102,6 +105,15 @@ body.on-hero main .hero-card { flex: 1; margin-bottom: 0; min-height: 320px; }
 .hero-card .hero-sub { font-size: 15px; font-weight: 500; opacity: 0.9; }
 .hero-backup { display: none; text-align: center; margin-top: 10px; }
 body.on-hero .hero-backup { display: block; }
+.privacy-note {
+  font-size: 14px; color: var(--sage); margin-top: 14px;
+  text-align: center; line-height: 1.4; opacity: 0.92;
+}
+.quick-links {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 4px 16px; margin-top: 10px;
+}
+.quick-links .btn-link { margin-top: 0; font-size: 15px; padding: 8px 6px; }
 
 /* ─── WIZARD ─── */
 .wizard-screen { margin-bottom: 20px; }
@@ -129,13 +141,131 @@ body.on-hero .hero-backup { display: block; }
 .helper-text { font-size: 15px; color: var(--sage); margin-top: 6px; line-height: 1.4; }
 
 .wiz-input {
-  width: 100%; font-family: var(--font-body); font-size: 22px;
+  width: 100%; font-family: var(--font-body); font-size: 22px; line-height: 1.4;
   padding: 18px 22px; border-radius: var(--radius-sm);
   border: 3px solid var(--deep-pine); background: var(--paper); color: var(--pine);
-  min-height: 64px; outline: none;
+  min-height: 64px; outline: none; caret-color: var(--flamboyan);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.wiz-input:focus { border-color: var(--flamboyan); box-shadow: 0 0 0 4px rgba(226,81,47,0.12); }
-.wiz-input::placeholder { color: #999; }
+.wiz-input:focus { border-color: var(--flamboyan); box-shadow: 0 0 0 4px rgba(226,81,47,0.18); }
+.wiz-input::placeholder { color: #8A9691; }
+
+/* ─── COMPOSER (auto-growing medication input + overlay suggestions) ─── */
+.composer-anchor { position: relative; }
+.composer-grow-wrap {
+  display: grid;
+  border-radius: 22px;
+  background: var(--paper);
+  border: 3px solid var(--deep-pine);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  cursor: text;
+}
+.composer-grow-wrap:focus-within {
+  border-color: var(--flamboyan);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), 0 0 0 4px rgba(226, 81, 47, 0.22);
+}
+.composer-grow-wrap > .composer-mirror,
+.composer-grow-wrap > textarea.composer-input {
+  grid-area: 1 / 1 / 2 / 2;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.38;
+  padding: 18px 22px;
+  min-height: 68px;
+  max-height: 172px;
+  border: none;
+  border-radius: 19px;
+  background: transparent;
+  color: var(--pine);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.composer-grow-wrap > .composer-mirror {
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+.composer-grow-wrap > textarea.composer-input {
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  caret-color: var(--flamboyan);
+}
+.composer-grow-wrap > textarea.composer-input::placeholder { color: #8A9691; font-weight: 400; }
+
+/* ─── AUTOCOMPLETE SUGGESTIONS (absolute overlay — zero layout shift) ─── */
+.suggestions-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 65;
+  background: var(--paper);
+  color: var(--pine);
+  border: 2px solid var(--sand);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32);
+  max-height: 272px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.99);
+  transform-origin: top center;
+  transition: opacity 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              visibility 170ms;
+}
+.suggestions-list.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.suggestion-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--pine);
+  font-family: var(--font-body);
+  font-size: 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 90ms ease-out;
+}
+.suggestion-item:hover,
+.suggestion-item[aria-selected="true"] {
+  background: var(--flamboyan-light);
+}
+.suggestion-item:active { transform: scale(0.985); }
+.suggestion-item .sug-name { font-weight: 500; color: var(--pine); }
+.suggestion-item .sug-name mark {
+  background: transparent;
+  color: var(--flamboyan);
+  font-weight: 700;
+}
+.suggestion-item .sug-brand {
+  font-size: 14px;
+  color: var(--muted-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
 
 select.wiz-input {
   appearance: none;
@@ -151,10 +281,11 @@ select.wiz-input {
   padding: 12px 6px; border-radius: var(--radius-xs); background: var(--deep-pine);
   font-size: 13px; font-weight: 600; color: var(--sage); text-align: center;
   border: 3px solid transparent; cursor: pointer; font-family: var(--font-body);
-  transition: all 0.15s;
+  transition: transform 100ms ease-out, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .form-icon .fi-emoji { font-size: 28px; }
 .form-icon:hover { border-color: var(--sage); }
+.form-icon:active { transform: scale(0.96); }
 .form-icon[aria-pressed="true"] { background: var(--sage); border-color: var(--sage); color: var(--pine); }
 @media (min-width: 480px) { .form-icons { grid-template-columns: repeat(4, 1fr); } }
 
@@ -163,17 +294,20 @@ select.wiz-input {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; font-family: var(--font-body); font-weight: 700;
   font-size: 22px; padding: 20px 24px; border-radius: var(--radius-sm);
-  border: none; cursor: pointer; min-height: 64px; transition: filter 0.15s;
+  border: none; cursor: pointer; min-height: 64px;
+  transition: transform 100ms ease-out, filter 150ms ease, background-color 150ms ease, color 150ms ease;
 }
-.btn-wiz:active { transform: scale(0.98); }
+.btn-wiz:active { transform: scale(0.97); }
 .btn-primary { background: var(--flamboyan); color: var(--paper); }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-secondary { background: var(--deep-pine); color: var(--paper); }
 .btn-outline { background: transparent; color: var(--sage); border: 3px solid var(--sage); }
 .btn-outline:hover { background: var(--sage); color: var(--pine); }
 .btn-link { background: none; border: none; color: var(--sage); font-size: 17px;
-  text-decoration: underline; cursor: pointer; padding: 12px; margin-top: 8px; }
+  text-decoration: underline; cursor: pointer; padding: 12px; margin-top: 8px;
+  transition: color 140ms ease, opacity 140ms ease; }
 .btn-link:hover { color: var(--paper); }
+.btn-link:active { opacity: 0.75; }
 
 .btn-row { display: flex; gap: 12px; margin-top: 16px; }
 .btn-row .btn-wiz { flex: 1; }
@@ -185,12 +319,15 @@ select.wiz-input {
   font-family: var(--font-body); font-weight: 700; font-size: 20px;
   padding: 22px 24px; border-radius: var(--radius-sm);
   border: 3px solid var(--deep-pine); background: var(--deep-pine); color: var(--paper);
-  cursor: pointer; transition: all 0.15s; text-align: left; width: 100%;
+  cursor: pointer; text-align: left; width: 100%;
+  transition: transform 100ms ease-out, border-color 150ms ease, filter 150ms ease;
 }
 .option-btn:hover { border-color: var(--sage); }
+.option-btn:active { transform: scale(0.98); }
 .option-btn .opt-emoji { font-size: 36px; flex-shrink: 0; }
 .option-btn .opt-label { flex: 1; }
 .option-btn.finish { background: var(--flamboyan); border-color: var(--flamboyan); }
+.option-btn.finish:hover { filter: brightness(1.06); }
 
 /* ─── CHIPS ─── */
 .chip-group { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -199,19 +336,22 @@ select.wiz-input {
   font-family: var(--font-body); font-weight: 600; font-size: 18px;
   padding: 14px 20px; border-radius: 999px; border: 3px solid var(--deep-pine);
   background: transparent; color: var(--sage); cursor: pointer; min-height: 52px;
-  transition: all 0.15s;
+  transition: transform 100ms ease-out, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .chip[aria-pressed="true"] { background: var(--sage); border-color: var(--sage); color: var(--pine); }
 .chip:hover { border-color: var(--sage); }
+.chip:active { transform: scale(0.96); }
 
 /* ─── SMART SUGGESTION ─── */
 .smart-hint {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 17px; color: var(--sage); background: var(--deep-pine);
   padding: 12px 18px; border-radius: 999px; margin-top: 10px;
-  cursor: pointer; border: 2px solid transparent; transition: all 0.15s;
+  cursor: pointer; border: 2px solid transparent;
+  transition: transform 100ms ease-out, border-color 150ms ease;
 }
 .smart-hint:hover { border-color: var(--sage); }
+.smart-hint:active { transform: scale(0.97); }
 .smart-hint strong { color: var(--paper); }
 
 /* ─── CONTINUOUS LIST ─── */
@@ -227,30 +367,72 @@ select.wiz-input {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 0; border-bottom: 1px solid var(--sand);
   font-size: 16px; gap: 12px;
+  overflow: hidden;
+  transition: opacity 190ms ease, transform 190ms ease, max-height 200ms ease, padding 200ms ease;
 }
 .list-line:last-child { border-bottom: none; }
 .list-line.in-progress {
   background: var(--flamboyan-light); margin: 0 -12px; padding: 14px 12px;
   border-radius: var(--radius-xs); border-bottom: none;
 }
+.list-line.row-enter {
+  animation: rowEnter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.list-line.row-exit {
+  opacity: 0;
+  transform: translateX(14px);
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+@keyframes rowEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .list-line .line-text { flex: 1; min-width: 0; }
 .list-line .line-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .list-line .line-actions button {
   font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
   border: 2px solid var(--sand); background: transparent; color: var(--muted-ink); cursor: pointer;
+  transition: transform 95ms ease-out, background-color 140ms ease, color 140ms ease;
 }
+.list-line .line-actions button:active { transform: scale(0.94); }
 .list-line .line-actions button.danger { border-color: var(--flamboyan); color: var(--flamboyan); }
 .list-empty { color: var(--muted-ink); font-size: 16px; text-align: center; padding: 16px 0; }
 
 /* ─── UNDO TOAST ─── */
 .undo-toast {
-  position: fixed; bottom: calc(var(--action-bar-height) + 16px); left: 50%; transform: translateX(-50%); z-index: 95;
-  background: var(--pine); color: var(--paper); padding: 16px 24px; border-radius: 999px;
+  position: fixed; bottom: calc(var(--kb-inset) + env(safe-area-inset-bottom) + 18px); left: 50%;
+  transform: translateX(-50%) translateY(14px); opacity: 0; visibility: hidden; pointer-events: none;
+  z-index: 95; overflow: hidden;
+  background: var(--deep-pine); color: var(--paper); padding: 14px 22px; border-radius: 999px;
+  border: 2px solid rgba(168, 189, 166, 0.35);
   display: flex; align-items: center; gap: 16px; font-size: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 180ms;
 }
+.undo-toast.visible {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+body.has-action-bar .undo-toast { bottom: calc(var(--action-bar-height) + var(--kb-inset) + env(safe-area-inset-bottom) + 16px); }
 .undo-toast button { background: none; border: none; color: var(--flamboyan);
-  font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 16px; }
+  font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 16px; padding: 4px 2px;
+  transition: transform 95ms ease-out, opacity 120ms ease; }
+.undo-toast button:active { transform: scale(0.95); opacity: 0.8; }
+.undo-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--flamboyan); transform-origin: left center; transform: scaleX(1);
+}
+.undo-toast.visible .undo-progress {
+  animation: undoShrink 5s linear forwards;
+}
+@keyframes undoShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
 
 /* ─── ACTION BAR ─── */
 .action-bar {
@@ -260,7 +442,7 @@ select.wiz-input {
   background: var(--pine); border-top: 3px solid var(--deep-pine);
 }
 .action-bar.fixed {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  position: fixed; bottom: var(--kb-inset); left: 0; right: 0; z-index: 90;
   display: flex;
 }
 .action-bar.inline { position: static; display: flex; }
@@ -268,7 +450,9 @@ select.wiz-input {
   font-family: var(--font-body); font-weight: 700; font-size: 15px;
   padding: 14px 18px; border-radius: 999px; border: none; cursor: pointer;
   min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 100ms ease-out, filter 140ms ease;
 }
+.action-bar button:active { transform: scale(0.96); }
 .action-bar .btn-pdf { background: var(--flamboyan); color: var(--paper); }
 .action-bar .btn-share { background: var(--deep-pine); color: var(--paper); }
 .action-bar .btn-print { background: var(--deep-pine); color: var(--paper); }
@@ -328,7 +512,7 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 }
 </style>
 </head>
-<body class="on-hero">
+<body>
 
 <!-- ═══ TOP BAR ═══ -->
 <header class="topbar no-print" role="banner">
@@ -350,27 +534,17 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 
 <main id="main">
 
-<!-- ═══ HERO ═══ -->
-<button class="hero-card no-print" id="hero-card" onclick="startWizard()" data-t-aria="heroTitle" aria-label="Comenzar mi lista de medicamentos">
-  <img src="logo.png" alt="" class="hero-logo" aria-hidden="true" width="76" height="76">
-  <span class="hero-title" id="hero-text" data-t="heroTitle">Su lista de medicamentos, siempre a la mano</span>
-  <span class="hero-body" data-t="heroBody">Cree e imprima su lista. Llévela a sus citas médicas, a la farmacia, o a Mi Farmacéutico en PR.</span>
-  <span class="hero-cta" data-t="heroCta">Toque la pantalla para empezar</span>
-  <span class="hero-sub" data-t="heroSub">Gratis y privada. Su información nunca sale de este dispositivo.</span>
-</button>
-<div class="hero-backup no-print" id="hero-backup">
-  <button class="btn-link" onclick="document.getElementById('backup-file').click()" data-t="backupHeroHint">¿Ya tiene un respaldo? Toque aquí para cargarlo</button>
-</div>
 <input type="file" id="backup-file" accept="application/json,.json" style="display:none" onchange="loadBackup(this)">
 
 <!-- ═══ WIZARD SCREEN ═══ -->
-<div class="wizard-screen no-print" id="wizard-screen" style="display:none">
+<div class="wizard-screen no-print" id="wizard-screen">
   <p class="progress-hint" id="progress-hint"></p>
   <h2 class="question-title" id="question-title"></h2>
   <p class="question-sub" id="question-sub"></p>
-  <div id="context-banner" style="display:none"></div>
+  <div id="context-banner" class="context-banner" style="display:none"></div>
   <div id="wizard-fields"></div>
   <div id="wizard-buttons"></div>
+  <p class="privacy-note" id="privacy-note" data-t="heroSub">Gratis y privada. Su información nunca sale de este dispositivo.</p>
 </div>
 
 <!-- ═══ OPTIONS SCREEN ═══ -->
@@ -421,9 +595,10 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 </div>
 
 <!-- ═══ UNDO TOAST ═══ -->
-<div class="undo-toast no-print" id="undo-toast" style="display:none" role="status" aria-live="polite">
+<div class="undo-toast no-print" id="undo-toast" role="status" aria-live="polite" aria-hidden="true">
   <span data-t="undoText">Eliminado</span>
-  <button onclick="undoRemove()" data-t="undoBtn">Deshacer</button>
+  <button type="button" onclick="undoRemove()" data-t="undoBtn">Deshacer</button>
+  <span class="undo-progress" id="undo-progress" aria-hidden="true"></span>
 </div>
 
 <script>
@@ -755,10 +930,152 @@ const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const SHAPES = ['round','oval','oblong','other'];
 const COLORS = ['white','yellow','pink','blue','green','orange','red','brown','purple','gray'];
 
+/* ─── OFFLINE MEDICATION CATALOG (100% local, zero network requests) ─── */
+const MED_CATALOG = [
+  // Core PR chronic medications (synced with medicationLookup.js + top PR Rx/OTC)
+  { es:'Metformina', en:'Metformin', brands:['Glucophage','Fortamet','Glumetza'] },
+  { es:'Lisinopril', en:'Lisinopril', brands:['Prinivil','Zestril'] },
+  { es:'Atorvastatina', en:'Atorvastatin', brands:['Lipitor'] },
+  { es:'Levotiroxina', en:'Levothyroxine', brands:['Synthroid','Levoxyl','Tirosint'] },
+  { es:'Amlodipino', en:'Amlodipine', brands:['Norvasc'] },
+  { es:'Omeprazol', en:'Omeprazole', brands:['Prilosec','Prilosec OTC'] },
+  { es:'Warfarina', en:'Warfarin', brands:['Coumadin','Jantoven'] },
+  { es:'Insulina Glargina', en:'Insulin Glargine', brands:['Lantus','Basaglar','Toujeo'] },
+  { es:'Furosemida', en:'Furosemide', brands:['Lasix'] },
+  { es:'Gabapentina', en:'Gabapentin', brands:['Neurontin'] },
+  { es:'Sertralina', en:'Sertraline', brands:['Zoloft'] },
+  { es:'Alendronato', en:'Alendronate', brands:['Fosamax'] },
+  { es:'Albuterol (Salbutamol)', en:'Albuterol', brands:['Ventolin','ProAir','Proventil'] },
+  { es:'Prednisona', en:'Prednisone', brands:['Deltasone'] },
+  { es:'Donepezilo', en:'Donepezil', brands:['Aricept'] },
+  { es:'Acetaminofén', en:'Acetaminophen', brands:['Tylenol','Panadol'] },
+  { es:'Ibuprofeno', en:'Ibuprofen', brands:['Advil','Motrin'] },
+  { es:'Aspirina', en:'Aspirin', brands:['Bayer','Ecotrin'] },
+  { es:'Vitamina D3', en:'Vitamin D3', brands:['Colecalciferol','Cholecalciferol'] },
+  { es:'Calcio', en:'Calcium', brands:['Caltrate','Citracal','Os-Cal'] },
+  { es:'Rosuvastatina', en:'Rosuvastatin', brands:['Crestor'] },
+  { es:'Empagliflozina', en:'Empagliflozin', brands:['Jardiance'] },
+  // Hypertension & cardiovascular
+  { es:'Losartán', en:'Losartan', brands:['Cozaar'] },
+  { es:'Losartán / Hidroclorotiazida', en:'Losartan / HCTZ', brands:['Hyzaar'] },
+  { es:'Valsartán', en:'Valsartan', brands:['Diovan'] },
+  { es:'Olmesartán', en:'Olmesartan', brands:['Benicar'] },
+  { es:'Irbesartán', en:'Irbesartan', brands:['Avapro'] },
+  { es:'Telmisartán', en:'Telmisartan', brands:['Micardis'] },
+  { es:'Enalapril', en:'Enalapril', brands:['Vasotec'] },
+  { es:'Benazepril', en:'Benazepril', brands:['Lotensin'] },
+  { es:'Ramipril', en:'Ramipril', brands:['Altace'] },
+  { es:'Hidroclorotiazida', en:'Hydrochlorothiazide', brands:['HCTZ','Microzide'] },
+  { es:'Clortalidona', en:'Chlorthalidone', brands:['Thalitone'] },
+  { es:'Espironolactona', en:'Spironolactone', brands:['Aldactone'] },
+  { es:'Metoprolol', en:'Metoprolol', brands:['Lopressor','Toprol-XL'] },
+  { es:'Carvedilol', en:'Carvedilol', brands:['Coreg'] },
+  { es:'Atenolol', en:'Atenolol', brands:['Tenormin'] },
+  { es:'Bisoprolol', en:'Bisoprolol', brands:['Zebeta'] },
+  { es:'Nebivolol', en:'Nebivolol', brands:['Bystolic'] },
+  { es:'Diltiazem', en:'Diltiazem', brands:['Cardizem'] },
+  { es:'Nifedipino', en:'Nifedipine', brands:['Procardia','Adalat'] },
+  { es:'Clonidina', en:'Clonidine', brands:['Catapres'] },
+  { es:'Hidralazina', en:'Hydralazine', brands:['Apresoline'] },
+  { es:'Isosorbida Mononitrato', en:'Isosorbide Mononitrate', brands:['Imdur'] },
+  { es:'Nitroglicerina', en:'Nitroglycerin', brands:['Nitrostat'] },
+  { es:'Sacubitrilo / Valsartán', en:'Sacubitril / Valsartan', brands:['Entresto'] },
+  { es:'Digoxina', en:'Digoxin', brands:['Lanoxin'] },
+  { es:'Amiodarona', en:'Amiodarone', brands:['Pacerone'] },
+  // Anticoagulants & antiplatelets
+  { es:'Apixabán', en:'Apixaban', brands:['Eliquis'] },
+  { es:'Rivaroxabán', en:'Rivaroxaban', brands:['Xarelto'] },
+  { es:'Clopidogrel', en:'Clopidogrel', brands:['Plavix'] },
+  { es:'Ticagrelor', en:'Ticagrelor', brands:['Brilinta'] },
+  // Cholesterol
+  { es:'Simvastatina', en:'Simvastatin', brands:['Zocor'] },
+  { es:'Pravastatina', en:'Pravastatin', brands:['Pravachol'] },
+  { es:'Ezetimiba', en:'Ezetimibe', brands:['Zetia'] },
+  { es:'Fenofibrato', en:'Fenofibrate', brands:['Tricor'] },
+  // Diabetes
+  { es:'Semaglutida', en:'Semaglutide', brands:['Ozempic','Rybelsus','Wegovy'] },
+  { es:'Tirzepatida', en:'Tirzepatide', brands:['Mounjaro','Zepbound'] },
+  { es:'Dulaglutida', en:'Dulaglutide', brands:['Trulicity'] },
+  { es:'Dapagliflozina', en:'Dapagliflozin', brands:['Farxiga'] },
+  { es:'Sitagliptina', en:'Sitagliptin', brands:['Januvia'] },
+  { es:'Linagliptina', en:'Linagliptin', brands:['Tradjenta'] },
+  { es:'Glipizida', en:'Glipizide', brands:['Glucotrol'] },
+  { es:'Glimepirida', en:'Glimepiride', brands:['Amaryl'] },
+  { es:'Pioglitazona', en:'Pioglitazone', brands:['Actos'] },
+  { es:'Insulina Lispro', en:'Insulin Lispro', brands:['Humalog','Admelog'] },
+  { es:'Insulina Asparta', en:'Insulin Aspart', brands:['NovoLog','Fiasp'] },
+  { es:'Insulina Degludec', en:'Insulin Degludec', brands:['Tresiba'] },
+  // Stomach / GI
+  { es:'Pantoprazol', en:'Pantoprazole', brands:['Protonix'] },
+  { es:'Esomeprazol', en:'Esomeprazole', brands:['Nexium'] },
+  { es:'Lansoprazol', en:'Lansoprazole', brands:['Prevacid'] },
+  { es:'Famotidina', en:'Famotidine', brands:['Pepcid'] },
+  { es:'Sucralfato', en:'Sucralfate', brands:['Carafate'] },
+  { es:'Ondansetrón', en:'Ondansetron', brands:['Zofran'] },
+  { es:'Polietilenglicol', en:'Polyethylene Glycol', brands:['MiraLAX'] },
+  { es:'Docusato de Sodio', en:'Docusate Sodium', brands:['Colace'] },
+  // Respiratory & allergies
+  { es:'Fluticasona / Salmeterol', en:'Fluticasone / Salmeterol', brands:['Advair','Wixela'] },
+  { es:'Budesonida / Formoterol', en:'Budesonide / Formoterol', brands:['Symbicort'] },
+  { es:'Tiotropio', en:'Tiotropium', brands:['Spiriva'] },
+  { es:'Montelukast', en:'Montelukast', brands:['Singulair'] },
+  { es:'Fluticasona Nasal', en:'Fluticasone Nasal', brands:['Flonase'] },
+  { es:'Cetirizina', en:'Cetirizine', brands:['Zyrtec'] },
+  { es:'Loratadina', en:'Loratadine', brands:['Claritin'] },
+  { es:'Fexofenadina', en:'Fexofenadine', brands:['Allegra'] },
+  { es:'Difenhidramina', en:'Diphenhydramine', brands:['Benadryl'] },
+  // Pain, arthritis & gout
+  { es:'Naproxeno', en:'Naproxen', brands:['Aleve','Naprosyn'] },
+  { es:'Meloxicam', en:'Meloxicam', brands:['Mobic'] },
+  { es:'Celecoxib', en:'Celecoxib', brands:['Celebrex'] },
+  { es:'Diclofenaco', en:'Diclofenac', brands:['Voltaren'] },
+  { es:'Tramadol', en:'Tramadol', brands:['Ultram'] },
+  { es:'Ciclobenzaprina', en:'Cyclobenzaprine', brands:['Flexeril'] },
+  { es:'Pregabalina', en:'Pregabalin', brands:['Lyrica'] },
+  { es:'Alopurinol', en:'Allopurinol', brands:['Zyloprim'] },
+  { es:'Colchicina', en:'Colchicine', brands:['Colcrys'] },
+  // Mental health, sleep & neurology
+  { es:'Escitalopram', en:'Escitalopram', brands:['Lexapro'] },
+  { es:'Fluoxetina', en:'Fluoxetine', brands:['Prozac'] },
+  { es:'Citalopram', en:'Citalopram', brands:['Celexa'] },
+  { es:'Duloxetina', en:'Duloxetine', brands:['Cymbalta'] },
+  { es:'Venlafaxina', en:'Venlafaxine', brands:['Effexor'] },
+  { es:'Bupropión', en:'Bupropion', brands:['Wellbutrin'] },
+  { es:'Trazodona', en:'Trazodone', brands:['Desyrel'] },
+  { es:'Mirtazapina', en:'Mirtazapine', brands:['Remeron'] },
+  { es:'Buspirona', en:'Buspirone', brands:['BuSpar'] },
+  { es:'Alprazolam', en:'Alprazolam', brands:['Xanax'] },
+  { es:'Clonazepam', en:'Clonazepam', brands:['Klonopin'] },
+  { es:'Lorazepam', en:'Lorazepam', brands:['Ativan'] },
+  { es:'Zolpidem', en:'Zolpidem', brands:['Ambien'] },
+  { es:'Memantina', en:'Memantine', brands:['Namenda'] },
+  { es:'Carbidopa / Levodopa', en:'Carbidopa / Levodopa', brands:['Sinemet'] },
+  { es:'Levetiracetam', en:'Levetiracetam', brands:['Keppra'] },
+  // Urology, eyes & other common Rx
+  { es:'Tamsulosina', en:'Tamsulosin', brands:['Flomax'] },
+  { es:'Finasterida', en:'Finasteride', brands:['Proscar'] },
+  { es:'Oxibutinina', en:'Oxybutynin', brands:['Ditropan'] },
+  { es:'Latanoprost', en:'Latanoprost', brands:['Xalatan'] },
+  { es:'Timolol Gotas', en:'Timolol Eye Drops', brands:['Timoptic'] },
+  { es:'Lágrimas Artificiales', en:'Artificial Tears', brands:['Refresh','Systane'] },
+  { es:'Amoxicilina', en:'Amoxicillin', brands:['Amoxil'] },
+  { es:'Azitromicina', en:'Azithromycin', brands:['Z-Pak','Zithromax'] },
+  { es:'Cefalexina', en:'Cephalexin', brands:['Keflex'] },
+  // Vitamins & supplements
+  { es:'Vitamina B12', en:'Vitamin B12', brands:['Cianocobalamina','Cyanocobalamin'] },
+  { es:'Ácido Fólico', en:'Folic Acid', brands:['Folato','Folate'] },
+  { es:'Cloruro de Potasio', en:'Potassium Chloride', brands:['Klor-Con','K-Dur'] },
+  { es:'Magnesio', en:'Magnesium', brands:['Óxido de Magnesio','Magnesium Oxide'] },
+  { es:'Sulfato Ferroso (Hierro)', en:'Ferrous Sulfate (Iron)', brands:['Hierro','Iron'] },
+  { es:'Omega-3 (Aceite de Pescado)', en:'Omega-3 (Fish Oil)', brands:['Lovaza','Vascepa'] },
+  { es:'Multivitamina', en:'Multivitamin', brands:['Centrum','One A Day'] },
+  { es:'Melatonina', en:'Melatonin', brands:[] }
+];
+
 /* ─── STATE ─── */
 let lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
-let screen = 'hero';
-let step = '';
+let screen = 'wizard';
+let step = 'B';
 let medications = [];
 let allergies = [];
 let avoid = [];
@@ -774,11 +1091,18 @@ let selectedDetailsMedIndex = -1;
 let undoItem = null;
 let undoTimer = null;
 let logoBase64 = '';
+let currentSuggestions = [];
+let activeSuggestionIndex = -1;
+let lastAddedKey = '';
+const removingKeys = new Set();
 
 function emptyMed() {
   return { id: uuid(), name:'', strength:'', form:'', frequency:'', when:{morning:false,noon:false,evening:false,bedtime:false,weekdays:false,weekends:false}, weeklyDay:'', monthlyDay:'', route:'', purpose:'', instructions:'', shape:'', color:'', notes:'' };
 }
 function uuid() { return 'm-'+Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function hasAnyListData() {
+  return allergies.some(a => a.name.trim()) || avoid.some(a => a.med.trim()) || medications.length > 0 || prescribers.length > 0 || pharmacies.length > 0;
+}
 
 /* ─── HELPERS ─── */
 function t(k, vars) {
@@ -789,17 +1113,286 @@ function t(k, vars) {
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function cap(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
 function announce(msg) { document.getElementById('aria-announcer').textContent = msg; }
-function show(id) { document.getElementById(id).style.display = 'block'; }
-function hide(id) { document.getElementById(id).style.display = 'none'; }
-function focusFirst() {
-  setTimeout(() => {
-    const el = document.querySelector('#wizard-fields input, #wizard-fields select, #wizard-fields textarea, #wizard-fields button');
-    if (el) { el.focus(); el.scrollIntoView({ behavior:'smooth', block:'center' }); }
-  }, 80);
+function show(id) { const el = document.getElementById(id); if (el) el.style.display = 'block'; }
+function hide(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function haptic(ms) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !prefersReducedMotion()) {
+      navigator.vibrate(ms || 10);
+    }
+  } catch (e) {}
+}
+function normText(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+/* ─── OFFLINE MEDICATION SUGGESTIONS ─── */
+function getMedSuggestions(rawQuery) {
+  const q = normText(rawQuery);
+  if (!q) return [];
+  const scored = [];
+  for (let i = 0; i < MED_CATALOG.length; i++) {
+    const item = MED_CATALOG[i];
+    const display = lang === 'es' ? item.es : item.en;
+    const alt = lang === 'es' ? item.en : item.es;
+    const nDisp = normText(display);
+    const nAlt = normText(alt);
+    let score = 0;
+    let matchedBrand = '';
+    if (nDisp.startsWith(q)) score = 100;
+    else if (nAlt.startsWith(q)) score = 90;
+    else {
+      for (let b = 0; b < item.brands.length; b++) {
+        const nb = normText(item.brands[b]);
+        if (nb.startsWith(q)) { score = 85; matchedBrand = item.brands[b]; break; }
+      }
+    }
+    if (!score) {
+      if (nDisp.includes(q)) score = 60;
+      else if (nAlt.includes(q)) score = 50;
+      else {
+        for (let b = 0; b < item.brands.length; b++) {
+          if (normText(item.brands[b]).includes(q)) { score = 45; matchedBrand = item.brands[b]; break; }
+        }
+      }
+    }
+    if (score > 0) {
+      const brandLabel = matchedBrand || (item.brands[0] || '');
+      scored.push({ display, brandLabel, score });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || a.display.localeCompare(b.display));
+  const top = scored.slice(0, 6);
+  if (top.length === 1 && top[0].display.toLowerCase() === String(rawQuery || '').trim().toLowerCase()) return [];
+  return top;
+}
+
+function highlightMatch(label, rawQuery) {
+  const q = normText(rawQuery);
+  if (!q) return esc(label);
+  const normChars = [];
+  const idxMap = [];
+  for (let i = 0; i < label.length; i++) {
+    const ch = label[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    for (let j = 0; j < ch.length; j++) {
+      normChars.push(ch[j]);
+      idxMap.push(i);
+    }
+  }
+  const joined = normChars.join('');
+  const pos = joined.indexOf(q);
+  if (pos < 0) return esc(label);
+  const start = idxMap[pos];
+  const end = idxMap[Math.min(pos + q.length - 1, idxMap.length - 1)] + 1;
+  return esc(label.slice(0, start)) + '<mark>' + esc(label.slice(start, end)) + '</mark>' + esc(label.slice(end));
+}
+
+function syncComposerMirror(val) {
+  const mirror = document.getElementById('wiz-name-mirror');
+  if (mirror) mirror.textContent = (val || '') + ' ';
+}
+
+function renderSuggestions(query) {
+  const box = document.getElementById('med-suggestions');
+  const input = document.getElementById('wiz-name');
+  if (!box || !input) return;
+  currentSuggestions = getMedSuggestions(query);
+  activeSuggestionIndex = -1;
+  input.removeAttribute('aria-activedescendant');
+  if (!currentSuggestions.length) {
+    box.classList.remove('open');
+    input.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  box.innerHTML = currentSuggestions.map((s, i) => `
+    <button type="button" class="suggestion-item" id="med-opt-${i}" role="option" aria-selected="false"
+      onmousedown="event.preventDefault();"
+      ontouchstart="handleSugTouchStart(event)"
+      ontouchmove="handleSugTouchMove(event)"
+      ontouchend="handleSugTouchEnd(event, ${i})"
+      onclick="event.preventDefault(); event.stopPropagation(); selectSuggestion(${i});">
+      <span class="sug-name">${highlightMatch(s.display, query)}</span>
+      ${s.brandLabel ? `<span class="sug-brand">${esc(s.brandLabel)}</span>` : ''}
+    </button>
+  `).join('');
+  box.classList.add('open');
+  input.setAttribute('aria-expanded', 'true');
+}
+
+let sugTouchStartY = 0;
+let sugTouchMoved = false;
+function handleSugTouchStart(e) {
+  sugTouchMoved = false;
+  sugTouchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+}
+function handleSugTouchMove(e) {
+  if (!e.touches || !e.touches[0]) return;
+  if (Math.abs(e.touches[0].clientY - sugTouchStartY) > 10) sugTouchMoved = true;
+}
+function handleSugTouchEnd(e, idx) {
+  if (sugTouchMoved) return;
+  e.preventDefault();
+  e.stopPropagation();
+  selectSuggestion(idx);
+}
+
+function updateActiveSuggestion(nextIndex) {
+  const box = document.getElementById('med-suggestions');
+  const input = document.getElementById('wiz-name');
+  if (!box || !input || !currentSuggestions.length) return;
+  activeSuggestionIndex = nextIndex;
+  const items = box.querySelectorAll('.suggestion-item');
+  items.forEach((el, idx) => {
+    const selected = idx === activeSuggestionIndex;
+    el.setAttribute('aria-selected', selected ? 'true' : 'false');
+    if (selected) {
+      input.setAttribute('aria-activedescendant', el.id);
+      if (el.offsetTop < box.scrollTop) box.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) {
+        box.scrollTop = el.offsetTop + el.offsetHeight - box.clientHeight;
+      }
+    }
+  });
+  if (activeSuggestionIndex < 0) input.removeAttribute('aria-activedescendant');
+}
+
+function closeSuggestions() {
+  const box = document.getElementById('med-suggestions');
+  const input = document.getElementById('wiz-name');
+  currentSuggestions = [];
+  activeSuggestionIndex = -1;
+  if (box) box.classList.remove('open');
+  if (input) {
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+}
+
+let lastSuggestionSelectTs = 0;
+function selectSuggestion(index) {
+  const now = Date.now();
+  if (now - lastSuggestionSelectTs < 300) return;
+  const item = currentSuggestions[index];
+  if (!item) return;
+  lastSuggestionSelectTs = now;
+  currentMed.name = item.display;
+  const input = document.getElementById('wiz-name');
+  if (input) {
+    input.value = item.display;
+    syncComposerMirror(item.display);
+    focusElementSync(input);
+  }
+  closeSuggestions();
+  haptic(10);
+  announce(item.display);
+}
+
+function handleMedInput(el) {
+  const clean = el.value.replace(/[\r\n]+/g, ' ');
+  if (clean !== el.value) {
+    const pos = el.selectionStart;
+    el.value = clean;
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  currentMed.name = clean;
+  syncComposerMirror(clean);
+  renderSuggestions(clean);
+}
+
+function handleMedFocus(el) {
+  if (el.value && el.value.trim()) renderSuggestions(el.value);
+}
+
+function handleMedBlur() {
+  closeSuggestions();
+}
+
+function handleMedKeydown(e) {
+  const box = document.getElementById('med-suggestions');
+  const isOpen = !!(box && box.classList.contains('open') && currentSuggestions.length);
+  if (e.key === 'ArrowDown' && isOpen) {
+    e.preventDefault();
+    const next = activeSuggestionIndex + 1 >= currentSuggestions.length ? 0 : activeSuggestionIndex + 1;
+    updateActiveSuggestion(next);
+  } else if (e.key === 'ArrowUp' && isOpen) {
+    e.preventDefault();
+    const prev = activeSuggestionIndex <= 0 ? currentSuggestions.length - 1 : activeSuggestionIndex - 1;
+    updateActiveSuggestion(prev);
+  } else if (e.key === 'Escape' && isOpen) {
+    e.preventDefault();
+    closeSuggestions();
+  } else if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (isOpen && activeSuggestionIndex >= 0) {
+      selectSuggestion(activeSuggestionIndex);
+    } else {
+      closeSuggestions();
+      goNext();
+    }
+  }
+}
+
+function ensureFocusedVisible(el) {
+  if (!el || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const rect = el.getBoundingClientRect();
+  const topSafe = 76;
+  const bottomSafe = vv.height - 20;
+  if (rect.bottom > bottomSafe) {
+    window.scrollBy({ top: rect.bottom - bottomSafe, behavior: 'auto' });
+  } else if (rect.top < topSafe) {
+    window.scrollBy({ top: rect.top - topSafe, behavior: 'auto' });
+  }
+}
+
+function focusElementSync(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); }
+  catch (e) { el.focus(); }
+  if ((el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|tel)$/i.test(el.type))) && el.value) {
+    try { const len = el.value.length; el.setSelectionRange(len, len); } catch (e) {}
+  }
+}
+
+function focusFirst(customSelector) {
+  const selector = customSelector || '#wizard-fields textarea, #wizard-fields input:not([type="checkbox"]):not([type="hidden"]), #wizard-fields select';
+  const el = document.querySelector(selector);
+  focusElementSync(el);
+}
+
+function setupVisualViewport() {
+  const updateInset = () => {
+    if (!window.visualViewport) return;
+    const vv = window.visualViewport;
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--kb-inset', kb + 'px');
+    const active = document.activeElement;
+    if (kb > 80 && active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+      ensureFocusedVisible(active);
+    }
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateInset);
+    window.visualViewport.addEventListener('scroll', updateInset);
+    updateInset();
+  }
+  const mainEl = document.getElementById('main');
+  if (mainEl) {
+    mainEl.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        requestAnimationFrame(() => ensureFocusedVisible(e.target));
+      }
+    });
+  }
 }
 
 /* ─── LANGUAGE ─── */
 function setLang(l) {
+  const activeId = document.activeElement && document.activeElement.id;
+  const wasInWizardFields = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#wizard-fields'));
   lang = l;
   document.documentElement.lang = l;
   document.getElementById('btn-es').setAttribute('aria-pressed', l==='es');
@@ -814,28 +1407,47 @@ function setLang(l) {
   });
   renderScreen();
   renderContinuousList();
+  if (wasInWizardFields) {
+    const target = activeId ? document.getElementById(activeId) : null;
+    if (target) focusElementSync(target);
+    else focusFirst();
+  }
 }
 
 /* ─── NAVIGATION ─── */
 function startWizard() {
-  screen = 'wizard'; step = 'A';
+  screen = 'wizard'; step = 'B';
   currentMed = emptyMed(); editingMedIndex = -1;
-  document.body.classList.remove('on-hero');
-  hide('hero-card');
-  show('wizard-screen'); show('continuous-list');
+  hide('options-screen'); hide('review-screen');
+  show('wizard-screen');
+  setActionBar(false);
+  renderWizard(); renderContinuousList(); focusFirst();
+}
+
+function startAllergies() {
+  screen = 'wizard'; step = 'A';
+  hide('options-screen'); hide('review-screen');
+  show('wizard-screen');
   setActionBar(false);
   renderWizard(); renderContinuousList(); focusFirst();
 }
 
 function goNext() {
+  closeSuggestions();
   if (step === 'A') {
     const hasAllergy = allergies.some(a => a.name.trim());
     const hasAvoid = avoid.some(a => a.med.trim());
     if (!hasAllergy && !hasAvoid) { allergies = []; avoid = []; }
     else { allergies = allergies.filter(a => a.name.trim()); avoid = avoid.filter(a => a.med.trim()); }
+    if (medications.length > 0) {
+      screen = 'options';
+      hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList();
+      announce(t('askWhatNext')); return;
+    }
     step = 'B';
   } else if (step === 'B') {
-    if (!currentMed.name.trim()) return;
+    if (!currentMed.name.trim()) { focusFirst('#wiz-name'); return; }
     step = 'C';
   } else if (step === 'C') { step = 'D'; }
   else if (step === 'D') { step = 'E'; }
@@ -862,17 +1474,31 @@ function goNext() {
 }
 
 function goBack() {
-  if (step === 'B') step = 'A';
+  closeSuggestions();
+  if (step === 'B') {
+    if (hasAnyListData()) {
+      screen = 'options'; hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList(); return;
+    }
+    focusFirst('#wiz-name'); return;
+  }
   else if (step === 'C') step = 'B';
   else if (step === 'D') step = 'C';
   else if (step === 'E') step = 'D';
   else if (step === 'F') step = 'E';
-  else if (step === 'A') { screen = 'hero'; hide('wizard-screen'); document.getElementById('hero-card').style.display = 'flex'; hide('continuous-list'); setActionBar(false); document.body.classList.add('on-hero'); return; }
+  else if (step === 'A') {
+    if (medications.length > 0) {
+      screen = 'options'; hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList(); return;
+    }
+    step = 'B';
+  }
   else { screen = 'options'; hide('wizard-screen'); show('options-screen'); renderOptions(); return; }
   renderWizard(); renderContinuousList(); focusFirst();
 }
 
 function goSkip() {
+  closeSuggestions();
   if (step === 'C') step = 'D';
   else if (step === 'D') step = 'E';
   else if (step === 'E') step = 'F';
@@ -884,16 +1510,26 @@ function goSkip() {
 }
 
 function saveCurrentMed() {
-  if (editingMedIndex >= 0) { medications[editingMedIndex] = { ...currentMed }; editingMedIndex = -1; }
-  else { medications.push({ ...currentMed }); }
+  const saved = { ...currentMed };
+  if (editingMedIndex >= 0) { medications[editingMedIndex] = saved; editingMedIndex = -1; }
+  else { medications.push(saved); lastAddedKey = 'med-' + saved.id; }
+  haptic(10);
   currentMed = emptyMed();
 }
 function savePrescriber() {
-  if (currentPrescriber.name.trim()) { prescribers.push({ ...currentPrescriber }); }
+  if (currentPrescriber.name.trim()) {
+    prescribers.push({ ...currentPrescriber });
+    lastAddedKey = 'prescriber-' + (prescribers.length - 1);
+    haptic(10);
+  }
   currentPrescriber = { name:'', forMeds:[] };
 }
 function savePharmacy() {
-  if (currentPharmacy.name.trim()) { pharmacies.push({ ...currentPharmacy }); }
+  if (currentPharmacy.name.trim()) {
+    pharmacies.push({ ...currentPharmacy });
+    lastAddedKey = 'pharmacy-' + (pharmacies.length - 1);
+    haptic(10);
+  }
   currentPharmacy = { name:'', phone:'', forMeds:[] };
 }
 function saveDetails() { selectedDetailsMedIndex = -1; }
@@ -903,6 +1539,7 @@ function setActionBar(fixed) {
   const bar = document.getElementById('action-bar');
   const main = document.getElementById('main');
   bar.classList.remove('fixed','inline');
+  document.body.classList.toggle('has-action-bar', !!fixed);
   if (fixed) { bar.classList.add('fixed'); bar.style.display = 'flex'; main.classList.add('has-fixed-bar'); }
   else { bar.style.display = 'none'; main.classList.remove('has-fixed-bar'); }
 }
@@ -916,8 +1553,8 @@ function renderScreen() {
 
 /* ─── RENDER WIZARD ─── */
 function renderWizard() {
-  const totalSteps = 6;
-  const stepNum = { A:1, B:2, C:3, D:4, E:5, F:6 }[step] || 0;
+  const totalSteps = 5;
+  const stepNum = { B:1, C:2, D:3, E:4, F:5 }[step] || 0;
   document.getElementById('progress-hint').textContent = stepNum ? `${t('step')} ${stepNum} ${t('of')} ${totalSteps}` : '';
 
   // Title with med name when available
@@ -943,30 +1580,54 @@ function renderWizard() {
   if (step === 'A') {
     fields.innerHTML = renderStepA();
     buttons.innerHTML = `
-      <div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
-      <button class="btn-wiz btn-outline" style="margin-top:12px;font-size:18px;padding:16px" onclick="setNoneKnown()">${t('btnNoneKnown')}</button>
+      <div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
+      <button type="button" class="btn-wiz btn-outline" style="margin-top:12px;font-size:18px;padding:16px" onclick="setNoneKnown()">${t('btnNoneKnown')}</button>
+      <button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>
     `;
   } else if (step === 'B') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelMedName')} <span class="req">*</span></label>
-        <input type="text" class="wiz-input" id="wiz-name" autocomplete="off" placeholder="${t('placeholderMedName')}" value="${esc(currentMed.name)}" oninput="currentMed.name=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter')goNext()">
+        <label for="wiz-name">${t('labelMedName')} <span class="req">*</span></label>
+        <div class="composer-anchor">
+          <div class="composer-grow-wrap" onclick="focusFirst('#wiz-name')">
+            <div class="composer-mirror" id="wiz-name-mirror" aria-hidden="true">${esc(currentMed.name)} </div>
+            <textarea class="composer-input" id="wiz-name" rows="1" autofocus
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="med-suggestions"
+              autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"
+              placeholder="${t('placeholderMedName')}"
+              oninput="handleMedInput(this)"
+              onkeydown="handleMedKeydown(event)"
+              onfocus="handleMedFocus(this)"
+              onblur="handleMedBlur()">${esc(currentMed.name)}</textarea>
+          </div>
+          <div class="suggestions-list" id="med-suggestions" role="listbox" aria-label="${t('labelMedName')}"></div>
+        </div>
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    const backBtn = hasAnyListData()
+      ? `<button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`
+      : '';
+    buttons.innerHTML = `
+      <div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
+      <div class="quick-links">
+        ${backBtn}
+        <button type="button" class="btn-link" onclick="startAllergies()">+ ${t('labelAllergy')} / ${t('labelAvoidMed')}</button>
+        <button type="button" class="btn-link" onclick="document.getElementById('backup-file').click()">${t('backupHeroHint')}</button>
+      </div>
+    `;
   } else if (step === 'C') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelStrength')}</label>
-        <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderStrength')}" value="${esc(currentMed.strength)}" oninput="currentMed.strength=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter')goNext()">
+        <label for="wiz-strength">${t('labelStrength')}</label>
+        <input type="text" class="wiz-input" id="wiz-strength" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="${t('placeholderStrength')}" value="${esc(currentMed.strength)}" oninput="currentMed.strength=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter'){event.preventDefault();goNext();}">
         <p class="helper-text">${t('helperStrength')}</p>
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'D') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelForm')}</label>
+        <label for="form-select">${t('labelForm')}</label>
         <select class="wiz-input" id="form-select" onchange="selectForm(this.value)" onkeydown="if(event.key==='Enter')goNext()">
           <option value="">${t('chooseForm')}</option>
           ${FORMS.map(f => `<option value="${f.id}" ${currentMed.form===f.id?'selected':''}>${t('form'+cap(f.id))}</option>`).join('')}
@@ -977,29 +1638,30 @@ function renderWizard() {
         </div>
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'E') {
     fields.innerHTML = renderStepE();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'F') {
     fields.innerHTML = renderStepF();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'prescriber') {
     fields.innerHTML = renderPrescriber();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'pharmacy') {
     fields.innerHTML = renderPharmacy();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'details') {
     fields.innerHTML = renderDetails();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   }
 }
 
 /* ─── CONTEXT BANNER ─── */
 function renderContextBanner() {
   const banner = document.getElementById('context-banner');
-  if (step === 'B' || step === 'C' || step === 'D' || step === 'E' || step === 'F') {
+  // Avoid popping banner in mid-keystroke while typing a new med name on Step B (prevents layout shift)
+  if ((step === 'B' && editingMedIndex >= 0) || step === 'C' || step === 'D' || step === 'E' || step === 'F') {
     const parts = [];
     if (currentMed.name.trim()) parts.push(currentMed.name.trim());
     if (currentMed.strength.trim()) parts.push(currentMed.strength.trim());
@@ -1033,23 +1695,23 @@ function renderStepA() {
   html += `<div style="margin-bottom:20px"><h3 style="font-size:18px;color:var(--sage);margin-bottom:12px">${t('labelAllergy')}</h3>`;
   allergies.forEach((a, i) => {
     html += `<div class="field-group reveal">
-      <input type="text" class="wiz-input" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAllergy')}" value="${esc(a.name)}" oninput="allergies[${i}].name=this.value">
+      <input type="text" class="wiz-input" id="allergy-name-${i}" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAllergy')}" value="${esc(a.name)}" oninput="allergies[${i}].name=this.value">
       <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderReaction')}" value="${esc(a.reaction)}" oninput="allergies[${i}].reaction=this.value">
     </div>`;
   });
-  html += `<button class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAllergy()">${t('btnAddAllergy')}</button></div>`;
+  html += `<button type="button" class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAllergy()">${t('btnAddAllergy')}</button></div>`;
   html += `<div><h3 style="font-size:18px;color:var(--sage);margin-bottom:12px">${t('labelAvoidMed')}</h3>`;
   avoid.forEach((a, i) => {
     html += `<div class="field-group reveal">
-      <input type="text" class="wiz-input" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAvoidMed')}" value="${esc(a.med)}" oninput="avoid[${i}].med=this.value">
+      <input type="text" class="wiz-input" id="avoid-med-${i}" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAvoidMed')}" value="${esc(a.med)}" oninput="avoid[${i}].med=this.value">
       <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderAvoidReason')}" value="${esc(a.reason)}" oninput="avoid[${i}].reason=this.value">
     </div>`;
   });
-  html += `<button class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAvoid()">${t('btnAddAvoid')}</button></div>`;
+  html += `<button type="button" class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAvoid()">${t('btnAddAvoid')}</button></div>`;
   return html;
 }
-function addAllergy() { allergies.push({ name:'', reaction:'' }); renderWizard(); }
-function addAvoid() { avoid.push({ med:'', reason:'' }); renderWizard(); }
+function addAllergy() { allergies.push({ name:'', reaction:'' }); renderWizard(); focusFirst(`#allergy-name-${allergies.length - 1}`); }
+function addAvoid() { avoid.push({ med:'', reason:'' }); renderWizard(); focusFirst(`#avoid-med-${avoid.length - 1}`); }
 function setNoneKnown() { allergies = []; avoid = []; goNext(); }
 
 /* ─── STEP E ─── */
@@ -1202,14 +1864,15 @@ function renderDetails() {
 /* ─── OPTIONS ─── */
 function renderOptions() {
   document.getElementById('options-grid').innerHTML = `
-    <button class="option-btn" onclick="startNewMed()"><span class="opt-emoji">💊</span><span class="opt-label">${t('optAddMed')}</span></button>
-    <button class="option-btn" onclick="startPrescriber()"><span class="opt-emoji">👨‍⚕️</span><span class="opt-label">${t('optAddPrescriber')}</span></button>
-    <button class="option-btn" onclick="startPharmacy()"><span class="opt-emoji">🏥</span><span class="opt-label">${t('optAddPharmacy')}</span></button>
-    <button class="option-btn" onclick="startDetails()"><span class="opt-emoji">📝</span><span class="opt-label">${t('optAddDetails')}</span></button>
-    <button class="option-btn finish" onclick="finishList()"><span class="opt-label">${t('optFinish')}</span></button>
+    <button type="button" class="option-btn" onclick="startNewMed()"><span class="opt-emoji">💊</span><span class="opt-label">${t('optAddMed')}</span></button>
+    <button type="button" class="option-btn" onclick="startAllergies()"><span class="opt-emoji">⚠️</span><span class="opt-label">+ ${t('labelAllergy')} / ${t('labelAvoidMed')}</span></button>
+    <button type="button" class="option-btn" onclick="startPrescriber()"><span class="opt-emoji">👨‍⚕️</span><span class="opt-label">${t('optAddPrescriber')}</span></button>
+    <button type="button" class="option-btn" onclick="startPharmacy()"><span class="opt-emoji">🏥</span><span class="opt-label">${t('optAddPharmacy')}</span></button>
+    <button type="button" class="option-btn" onclick="startDetails()"><span class="opt-emoji">📝</span><span class="opt-label">${t('optAddDetails')}</span></button>
+    <button type="button" class="option-btn finish" onclick="finishList()"><span class="opt-label">${t('optFinish')}</span></button>
     <div class="btn-row" style="margin-top:6px">
-      <button class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="downloadBackup()">${t('backupDownload')}</button>
-      <button class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="document.getElementById('backup-file').click()">${t('backupLoad')}</button>
+      <button type="button" class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="downloadBackup()">${t('backupDownload')}</button>
+      <button type="button" class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="document.getElementById('backup-file').click()">${t('backupLoad')}</button>
     </div>
   `;
 }
@@ -1226,7 +1889,7 @@ function renderContinuousList() {
   const hasRealAvoid = avoid.some(a => a.med.trim());
   const hasContent = hasRealAllergy || hasRealAvoid || medications.length || prescribers.length || pharmacies.length;
   const el = document.getElementById('continuous-list');
-  if (!hasContent) { el.style.display = 'none'; return; }
+  if (!hasContent) { el.style.display = 'none'; document.getElementById('list-content').innerHTML = ''; lastAddedKey = ''; return; }
   el.style.display = 'block';
 
   let html = '';
@@ -1235,7 +1898,9 @@ function renderContinuousList() {
     html += `<div class="list-section-title">${t('labelAllergy')}</div>`;
     allergies.forEach((a, i) => {
       if (!a.name.trim()) return;
-      html += `<div class="list-line"><span class="line-text">${esc(a.name)}${a.reaction ? ' → ' + esc(a.reaction) : ''}</span><div class="line-actions"><button onclick="editAllergy(${i})">${t('edit')}</button><button class="danger" onclick="removeAllergy(${i})">${t('remove')}</button></div></div>`;
+      const key = `allergy-${i}`;
+      const enterCls = lastAddedKey === key ? ' row-enter' : '';
+      html += `<div class="list-line${enterCls}" data-row-key="${key}"><span class="line-text">${esc(a.name)}${a.reaction ? ' → ' + esc(a.reaction) : ''}</span><div class="line-actions"><button type="button" onclick="editAllergy(${i})">${t('edit')}</button><button type="button" class="danger" onclick="removeAllergy(${i})">${t('remove')}</button></div></div>`;
     });
   }
 
@@ -1243,7 +1908,9 @@ function renderContinuousList() {
     html += `<div class="list-section-title" style="margin-top:20px">${t('labelAvoidMed')}</div>`;
     avoid.forEach((a, i) => {
       if (!a.med.trim()) return;
-      html += `<div class="list-line"><span class="line-text">${esc(a.med)}${a.reason ? ' — ' + esc(a.reason) : ''}</span><div class="line-actions"><button onclick="editAvoid(${i})">${t('edit')}</button><button class="danger" onclick="removeAvoid(${i})">${t('remove')}</button></div></div>`;
+      const key = `avoid-${i}`;
+      const enterCls = lastAddedKey === key ? ' row-enter' : '';
+      html += `<div class="list-line${enterCls}" data-row-key="${key}"><span class="line-text">${esc(a.med)}${a.reason ? ' — ' + esc(a.reason) : ''}</span><div class="line-actions"><button type="button" onclick="editAvoid(${i})">${t('edit')}</button><button type="button" class="danger" onclick="removeAvoid(${i})">${t('remove')}</button></div></div>`;
     });
   }
 
@@ -1258,25 +1925,32 @@ function renderContinuousList() {
       if (whenList.length) parts.push(whenList.join(', '));
       if (m.route) parts.push(t('route'+cap(m.route)));
       const isEditing = editingMedIndex === i;
-      html += `<div class="list-line ${isEditing ? 'in-progress' : ''}"><span class="line-text">${parts.map(p => esc(p)).join(', ')}</span><div class="line-actions"><button onclick="editMed(${i})">${t('edit')}</button><button class="danger" onclick="removeMed(${i})">${t('remove')}</button></div></div>`;
+      const key = `med-${m.id}`;
+      const enterCls = lastAddedKey === key ? ' row-enter' : '';
+      html += `<div class="list-line ${isEditing ? 'in-progress' : ''}${enterCls}" data-row-key="${key}"><span class="line-text">${parts.map(p => esc(p)).join(', ')}</span><div class="line-actions"><button type="button" onclick="editMed(${i})">${t('edit')}</button><button type="button" class="danger" onclick="removeMed(${i})">${t('remove')}</button></div></div>`;
     });
   }
 
   if (prescribers.length) {
     html += `<div class="list-section-title" style="margin-top:20px">${t('prescriberLabel')}</div>`;
     prescribers.forEach((p, i) => {
-      html += `<div class="list-line"><span class="line-text">${esc(p.name)}${p.forMeds.length ? ' (' + t('forMeds') + ' ' + p.forMeds.map(n => esc(n)).join(', ') + ')' : ''}</span><div class="line-actions"><button class="danger" onclick="removePrescriber(${i})">${t('remove')}</button></div></div>`;
+      const key = `prescriber-${i}`;
+      const enterCls = lastAddedKey === key ? ' row-enter' : '';
+      html += `<div class="list-line${enterCls}" data-row-key="${key}"><span class="line-text">${esc(p.name)}${p.forMeds.length ? ' (' + t('forMeds') + ' ' + p.forMeds.map(n => esc(n)).join(', ') + ')' : ''}</span><div class="line-actions"><button type="button" class="danger" onclick="removePrescriber(${i})">${t('remove')}</button></div></div>`;
     });
   }
 
   if (pharmacies.length) {
     html += `<div class="list-section-title" style="margin-top:20px">${t('pharmacyLabel')}</div>`;
     pharmacies.forEach((p, i) => {
-      html += `<div class="list-line"><span class="line-text">${esc(p.name)}${p.phone ? ' — ' + esc(p.phone) : ''}${p.forMeds.length ? ' (' + t('forMeds') + ' ' + p.forMeds.map(n => esc(n)).join(', ') + ')' : ''}</span><div class="line-actions"><button class="danger" onclick="removePharmacy(${i})">${t('remove')}</button></div></div>`;
+      const key = `pharmacy-${i}`;
+      const enterCls = lastAddedKey === key ? ' row-enter' : '';
+      html += `<div class="list-line${enterCls}" data-row-key="${key}"><span class="line-text">${esc(p.name)}${p.phone ? ' — ' + esc(p.phone) : ''}${p.forMeds.length ? ' (' + t('forMeds') + ' ' + p.forMeds.map(n => esc(n)).join(', ') + ')' : ''}</span><div class="line-actions"><button type="button" class="danger" onclick="removePharmacy(${i})">${t('remove')}</button></div></div>`;
     });
   }
 
   document.getElementById('list-content').innerHTML = html;
+  lastAddedKey = '';
 }
 
 function editAllergy(i) { screen = 'wizard'; step = 'A'; hide('options-screen'); hide('review-screen'); show('wizard-screen'); setActionBar(false); renderWizard(); renderContinuousList(); focusFirst(); }
@@ -1288,28 +1962,100 @@ function editMed(i) {
   hide('options-screen'); hide('review-screen'); show('wizard-screen'); setActionBar(false);
   renderWizard(); renderContinuousList(); focusFirst();
 }
-function removeAllergy(i) { undoItem = { type:'allergy', index:i, data:allergies[i] }; allergies.splice(i, 1); renderContinuousList(); showUndo(); }
-function removeAvoid(i) { undoItem = { type:'avoid', index:i, data:avoid[i] }; avoid.splice(i, 1); renderContinuousList(); showUndo(); }
-function removeMed(i) { undoItem = { type:'med', index:i, data:medications[i] }; medications.splice(i, 1); renderContinuousList(); showUndo(); }
-function removePrescriber(i) { undoItem = { type:'prescriber', index:i, data:prescribers[i] }; prescribers.splice(i, 1); renderContinuousList(); showUndo(); }
-function removePharmacy(i) { undoItem = { type:'pharmacy', index:i, data:pharmacies[i] }; pharmacies.splice(i, 1); renderContinuousList(); showUndo(); }
+
+function animateRemoveRow(rowKey, commitFn) {
+  if (removingKeys.has(rowKey)) return;
+  const row = document.querySelector(`[data-row-key="${rowKey}"]`);
+  if (!row || prefersReducedMotion()) {
+    commitFn();
+    return;
+  }
+  removingKeys.add(rowKey);
+  row.style.maxHeight = row.offsetHeight + 'px';
+  void row.offsetHeight;
+  row.classList.add('row-exit');
+  setTimeout(() => {
+    removingKeys.delete(rowKey);
+    commitFn();
+  }, 200);
+}
+
+function removeAllergy(i) {
+  const data = allergies[i];
+  if (!data) return;
+  animateRemoveRow(`allergy-${i}`, () => {
+    undoItem = { type:'allergy', index:i, data, key:`allergy-${i}` };
+    allergies.splice(i, 1);
+    renderContinuousList(); showUndo();
+  });
+}
+function removeAvoid(i) {
+  const data = avoid[i];
+  if (!data) return;
+  animateRemoveRow(`avoid-${i}`, () => {
+    undoItem = { type:'avoid', index:i, data, key:`avoid-${i}` };
+    avoid.splice(i, 1);
+    renderContinuousList(); showUndo();
+  });
+}
+function removeMed(i) {
+  const data = medications[i];
+  if (!data) return;
+  animateRemoveRow(`med-${data.id}`, () => {
+    undoItem = { type:'med', index:i, data, key:`med-${data.id}` };
+    medications.splice(i, 1);
+    renderContinuousList(); showUndo();
+  });
+}
+function removePrescriber(i) {
+  const data = prescribers[i];
+  if (!data) return;
+  animateRemoveRow(`prescriber-${i}`, () => {
+    undoItem = { type:'prescriber', index:i, data, key:`prescriber-${i}` };
+    prescribers.splice(i, 1);
+    renderContinuousList(); showUndo();
+  });
+}
+function removePharmacy(i) {
+  const data = pharmacies[i];
+  if (!data) return;
+  animateRemoveRow(`pharmacy-${i}`, () => {
+    undoItem = { type:'pharmacy', index:i, data, key:`pharmacy-${i}` };
+    pharmacies.splice(i, 1);
+    renderContinuousList(); showUndo();
+  });
+}
 
 /* ─── UNDO ─── */
+function hideUndo() {
+  const toast = document.getElementById('undo-toast');
+  if (!toast) return;
+  toast.classList.remove('visible');
+  toast.setAttribute('aria-hidden', 'true');
+}
 function showUndo() {
   const toast = document.getElementById('undo-toast');
-  toast.style.display = 'flex';
+  const bar = document.getElementById('undo-progress');
+  toast.classList.remove('visible');
+  if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+  toast.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => toast.classList.add('visible'));
   clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => { toast.style.display = 'none'; undoItem = null; }, 5000);
+  undoTimer = setTimeout(() => { hideUndo(); undoItem = null; }, 5000);
 }
 function undoRemove() {
   if (!undoItem) return;
-  if (undoItem.type === 'allergy') allergies.splice(undoItem.index, 0, undoItem.data);
-  else if (undoItem.type === 'avoid') avoid.splice(undoItem.index, 0, undoItem.data);
-  else if (undoItem.type === 'med') medications.splice(undoItem.index, 0, undoItem.data);
-  else if (undoItem.type === 'prescriber') prescribers.splice(undoItem.index, 0, undoItem.data);
-  else if (undoItem.type === 'pharmacy') pharmacies.splice(undoItem.index, 0, undoItem.data);
+  clearTimeout(undoTimer);
+  const item = undoItem;
+  if (item.type === 'allergy') allergies.splice(item.index, 0, item.data);
+  else if (item.type === 'avoid') avoid.splice(item.index, 0, item.data);
+  else if (item.type === 'med') medications.splice(item.index, 0, item.data);
+  else if (item.type === 'prescriber') prescribers.splice(item.index, 0, item.data);
+  else if (item.type === 'pharmacy') pharmacies.splice(item.index, 0, item.data);
+  lastAddedKey = item.key || '';
   undoItem = null;
-  document.getElementById('undo-toast').style.display = 'none';
+  hideUndo();
+  haptic(10);
   renderContinuousList();
 }
 
@@ -1374,12 +2120,11 @@ function doErase() {
   medications = []; allergies = []; avoid = [];
   prescribers = []; pharmacies = [];
   currentMed = emptyMed(); editingMedIndex = -1;
-  screen = 'hero'; step = '';
+  screen = 'wizard'; step = 'B';
   closeDialog();
-  hide('wizard-screen'); hide('options-screen'); hide('review-screen');
-  hide('continuous-list'); setActionBar(false);
-  document.getElementById('hero-card').style.display = 'flex';
-  document.body.classList.add('on-hero');
+  hide('options-screen'); hide('review-screen'); hide('continuous-list');
+  show('wizard-screen'); setActionBar(false);
+  renderWizard(); renderContinuousList(); focusFirst('#wiz-name');
 }
 
 /* ─── PRINT ─── */
@@ -1430,8 +2175,7 @@ function loadBackup(input) {
       pharmacies = Array.isArray(d.pharmacies) ? d.pharmacies : [];
       currentMed = emptyMed(); editingMedIndex = -1;
       screen = 'review'; step = '';
-      document.body.classList.remove('on-hero');
-      hide('hero-card'); hide('wizard-screen'); hide('options-screen'); hide('continuous-list');
+      hide('wizard-screen'); hide('options-screen'); hide('continuous-list');
       show('review-screen'); renderReview(); setActionBar(true);
       announce(t('backupLoaded'));
     } catch (e) {
@@ -1696,12 +2440,22 @@ function selfCheckTranslations() {
 }
 
 /* ─── BOOT ─── */
-document.addEventListener('DOMContentLoaded', () => {
+function bootBuilder() {
+  setupVisualViewport();
   setLang(lang);
   loadLogoForPDF();
   selfCheckTranslations();
+  focusFirst('#wiz-name');
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+
+bootBuilder();
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && screen === 'wizard' && step === 'B') {
+    focusFirst('#wiz-name');
   }
 });
 </script>

@@ -1,6 +1,6 @@
 /* Mi Lista de Medicamentos — offline cache. Serves same-origin GETs from cache first.
    Nothing is ever sent anywhere: this worker only READS from the same origin. */
-const CACHE = 'mf-builder-v1';
+const CACHE = 'mf-builder-v2';
 const ASSETS = [
   '/builder.html', '/logo.png', '/manifest.webmanifest',
   '/fonts/fraunces-var.woff2', '/fonts/dmsans-var.woff2',
@@ -18,5 +18,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+  const cacheKey = (url.pathname === '/builder' || url.pathname === '/builder/')
+    ? new Request('/builder.html')
+    : e.request;
+  e.respondWith(caches.match(cacheKey).then((hit) => hit || fetch(e.request)));
 });

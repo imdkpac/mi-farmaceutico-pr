@@ -2,13 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Pill, BookOpen, Stethoscope, Phone, ChevronRight, Heart } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import Logo3DButton from '../components/Logo3DButton';
 
 
 const translations = {
   es: {
+    hero: {
+      heading: 'Empiece aquí su lista de medicamentos, gratis y privada',
+      tapHint: 'Toque aquí',
+      privacy: 'Su información nunca sale de su dispositivo.',
+    },
     builder: {
-      badge: 'Gratis y privado — su información nunca sale de su dispositivo',
-      title: 'Cree su lista de medicamentos',
       phoneCta: '¿Prefiere hablar con un farmacéutico?',
       phoneNumber: '(787) 667-6560',
     },
@@ -42,9 +46,12 @@ const translations = {
     crisis: 'Línea PAS (salud mental 24/7): 1-888-672-7622',
   },
   en: {
+    hero: {
+      heading: 'Start your free, private medication list here',
+      tapHint: 'Tap here',
+      privacy: 'Your information never leaves this device.',
+    },
     builder: {
-      badge: 'Free and private — your data never leaves your device',
-      title: 'Create Your Medication List',
       phoneCta: 'Prefer to talk to a pharmacist?',
       phoneNumber: '(787) 667-6560',
     },
@@ -85,97 +92,34 @@ export default function HomePage() {
 
   return (
     <div style={{ backgroundColor: 'var(--paper)' }}>
-      {/* Compact Header + Builder — immediately visible */}
-      <section className="pt-8 pb-12 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
-        <div className="max-w-5xl mx-auto">
-          {/* Small tagline */}
-          <div className="text-center mb-8">
-            <img
-              src="/logo.png"
-              alt=""
-              className="mx-auto mb-4"
-              width={72}
-              height={72}
-              style={{ borderRadius: '50%', objectFit: 'cover' }}
-            />
-            <span
-              className="inline-block px-5 py-2 rounded-full font-body font-semibold text-sm mb-4"
-              style={{ backgroundColor: 'var(--deep-pine)', color: 'var(--sage)' }}
-            >
-              {lang === 'es' ? 'Herramienta #1 para pacientes en Puerto Rico' : '#1 Tool for Patients in Puerto Rico'}
-            </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#F4EFE6] mb-3 leading-tight tracking-tight">
-              {lang === 'es' ? 'Su lista de medicamentos,' : 'Your medication list,'}
-              <br />
-              <span style={{ color: 'var(--flamboyan)' }}>{lang === 'es' ? 'siempre a la mano' : 'always at hand'}</span>
-            </h1>
-            <p className="text-base sm:text-lg max-w-xl mx-auto" style={{ color: 'var(--sage)' }}>
-              {lang === 'es'
-                ? 'Cree, guarde e imprima su lista. Llévela a sus citas médicas y a la farmacia.'
-                : 'Create, save, and print your list. Take it to your doctor appointments and pharmacy.'}
-            </p>
+      {/* Single-entry Hero — 3D Logo opens the Builder */}
+      <section className="pt-12 pb-10 sm:pt-16 sm:pb-12 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
+        <div className="max-w-2xl mx-auto text-center flex flex-col items-center">
+          <h1 className="font-display text-2xl sm:text-4xl font-medium text-[#F4EFE6] leading-snug tracking-tight max-w-xl">
+            {t.hero.heading}
+          </h1>
+
+          <div className="mt-9 mb-5 sm:mt-12 sm:mb-6">
+            <Logo3DButton to="/builder" label={t.hero.tapHint} />
           </div>
 
-          {/* Phone CTA */}
-          <div className="text-center mb-6">
+          <p className="font-body text-sm sm:text-base" style={{ color: 'var(--sage)' }}>
+            {t.hero.privacy}
+          </p>
+
+          {/* Quiet phone link, lower so it does not compete with the logo */}
+          <div className="mt-10 sm:mt-14 pt-5 border-t border-[#1A4A4D]/70 w-full max-w-sm">
             <a
               href="tel:7876676560"
-              className="inline-flex items-center gap-2 font-body font-bold text-base sm:text-lg"
-              style={{ color: 'var(--flamboyan)' }}
+              className="inline-flex items-center justify-center gap-1.5 font-body font-medium text-sm transition-colors hover:text-[#F4EFE6]"
+              style={{ color: 'var(--sage)' }}
             >
-              <Phone className="w-5 h-5" strokeWidth={2.5} />
-              {t.builder.phoneCta} {t.builder.phoneNumber}
-            </a>
-          </div>
-
-          {/* Giant Builder CTA */}
-          <div
-            className="p-6 sm:p-10"
-            style={{ backgroundColor: 'var(--deep-pine)', borderRadius: '28px' }}
-          >
-            <div className="text-center">
-              {/* Trust badge */}
-              <span
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full font-body font-bold text-sm mb-6"
-                style={{ backgroundColor: 'var(--pine)', color: 'var(--sage)' }}
-              >
-                <Pill className="w-4 h-4" strokeWidth={2.5} />
-                {t.builder.badge}
+              <Phone className="w-4 h-4 shrink-0" strokeWidth={2} />
+              <span>
+                {t.builder.phoneCta}{' '}
+                <strong className="font-semibold text-[#F4EFE6] whitespace-nowrap">{t.builder.phoneNumber}</strong>
               </span>
-
-              {/* Giant touch button */}
-              <a
-                href="/builder.html"
-                className="group relative block w-full max-w-lg mx-auto text-center font-body font-bold rounded-3xl transition-all duration-200 hover:brightness-105 active:scale-[0.98] max-[1100px]:overflow-hidden"
-                style={{
-                  backgroundColor: 'var(--flamboyan)',
-                  color: 'var(--paper)',
-                  padding: '32px 24px',
-                  fontSize: 'clamp(22px, 4vw, 30px)',
-                  lineHeight: 1.2,
-                  boxShadow: '0 8px 0 rgba(0,0,0,0.25), 0 12px 32px rgba(226,81,47,0.35)',
-                  textDecoration: 'none',
-                }}
-              >
-                <span className="block mb-2" role="img" aria-hidden="true" style={{ fontSize: '40px' }}>👆</span>
-                <span className="block">
-                  {lang === 'es' ? 'Toque aquí para empezar' : 'Tap here to start'}
-                </span>
-                <span className="block mt-2 font-body font-medium" style={{ fontSize: 'clamp(16px, 2.5vw, 20px)', opacity: 0.9 }}>
-                  {lang === 'es'
-                    ? 'Cree su lista de medicamentos paso a paso'
-                    : 'Build your medication list step by step'}
-                </span>
-                {/* Pulse ring */}
-                <span className="absolute inset-0 rounded-3xl animate-ping opacity-20" style={{ backgroundColor: 'var(--flamboyan)' }} />
-              </a>
-
-              <p className="font-body text-base mt-6" style={{ color: 'var(--sage)' }}>
-                {lang === 'es'
-                  ? 'Gratis, privada y lista para imprimir. Todo se queda en su dispositivo.'
-                  : 'Free, private, and ready to print. Everything stays on your device.'}
-              </p>
-            </div>
+            </a>
           </div>
         </div>
       </section>
@@ -189,7 +133,7 @@ export default function HomePage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <a
-              href="/builder.html"
+              href="/builder"
               className="group p-8 transition"
               style={{ backgroundColor: 'var(--paper)', borderRadius: '28px', textDecoration: 'none', display: 'block' }}
             >
