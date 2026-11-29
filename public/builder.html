@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Cree su lista de medicamentos gratis y privada. Mi Farmacéutico en PR.">
 <title>Mi Lista de Medicamentos — Mi Farmacéutico en PR</title>
@@ -31,10 +31,12 @@
   --font-body: 'DM Sans', system-ui, sans-serif;
   --radius: 28px; --radius-sm: 20px; --radius-xs: 14px;
   --action-bar-height: 72px;
+  --kb-inset: 0px;
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-bottom: calc(var(--action-bar-height) + env(safe-area-inset-bottom) + 16px); overflow-x: hidden; }
+button, a, input, textarea, select, label { touch-action: manipulation; }
+html { scroll-behavior: smooth; scroll-padding-bottom: calc(var(--action-bar-height) + var(--kb-inset) + env(safe-area-inset-bottom) + 16px); overflow-x: hidden; }
 @supports (overflow-x: clip) { html { overflow-x: clip; } }
 body {
   font-family: var(--font-body); background: var(--pine); color: var(--paper);
@@ -42,6 +44,7 @@ body {
   -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column;
   overflow-x: hidden; max-width: 100%;
+  padding-bottom: var(--kb-inset);
 }
 @supports (overflow-x: clip) { body { overflow-x: clip; } }
 
@@ -102,6 +105,15 @@ body.on-hero main .hero-card { flex: 1; margin-bottom: 0; min-height: 320px; }
 .hero-card .hero-sub { font-size: 15px; font-weight: 500; opacity: 0.9; }
 .hero-backup { display: none; text-align: center; margin-top: 10px; }
 body.on-hero .hero-backup { display: block; }
+.privacy-note {
+  font-size: 14px; color: var(--sage); margin-top: 14px;
+  text-align: center; line-height: 1.4; opacity: 0.92;
+}
+.quick-links {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 4px 16px; margin-top: 10px;
+}
+.quick-links .btn-link { margin-top: 0; font-size: 15px; padding: 8px 6px; }
 
 /* ─── WIZARD ─── */
 .wizard-screen { margin-bottom: 20px; }
@@ -244,11 +256,12 @@ select.wiz-input {
 
 /* ─── UNDO TOAST ─── */
 .undo-toast {
-  position: fixed; bottom: calc(var(--action-bar-height) + 16px); left: 50%; transform: translateX(-50%); z-index: 95;
+  position: fixed; bottom: calc(var(--kb-inset) + env(safe-area-inset-bottom) + 18px); left: 50%; transform: translateX(-50%); z-index: 95;
   background: var(--pine); color: var(--paper); padding: 16px 24px; border-radius: 999px;
   display: flex; align-items: center; gap: 16px; font-size: 16px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
+body.has-action-bar .undo-toast { bottom: calc(var(--action-bar-height) + var(--kb-inset) + env(safe-area-inset-bottom) + 16px); }
 .undo-toast button { background: none; border: none; color: var(--flamboyan);
   font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 16px; }
 
@@ -260,7 +273,7 @@ select.wiz-input {
   background: var(--pine); border-top: 3px solid var(--deep-pine);
 }
 .action-bar.fixed {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  position: fixed; bottom: var(--kb-inset); left: 0; right: 0; z-index: 90;
   display: flex;
 }
 .action-bar.inline { position: static; display: flex; }
@@ -328,7 +341,7 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 }
 </style>
 </head>
-<body class="on-hero">
+<body>
 
 <!-- ═══ TOP BAR ═══ -->
 <header class="topbar no-print" role="banner">
@@ -350,27 +363,17 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 
 <main id="main">
 
-<!-- ═══ HERO ═══ -->
-<button class="hero-card no-print" id="hero-card" onclick="startWizard()" data-t-aria="heroTitle" aria-label="Comenzar mi lista de medicamentos">
-  <img src="logo.png" alt="" class="hero-logo" aria-hidden="true" width="76" height="76">
-  <span class="hero-title" id="hero-text" data-t="heroTitle">Su lista de medicamentos, siempre a la mano</span>
-  <span class="hero-body" data-t="heroBody">Cree e imprima su lista. Llévela a sus citas médicas, a la farmacia, o a Mi Farmacéutico en PR.</span>
-  <span class="hero-cta" data-t="heroCta">Toque la pantalla para empezar</span>
-  <span class="hero-sub" data-t="heroSub">Gratis y privada. Su información nunca sale de este dispositivo.</span>
-</button>
-<div class="hero-backup no-print" id="hero-backup">
-  <button class="btn-link" onclick="document.getElementById('backup-file').click()" data-t="backupHeroHint">¿Ya tiene un respaldo? Toque aquí para cargarlo</button>
-</div>
 <input type="file" id="backup-file" accept="application/json,.json" style="display:none" onchange="loadBackup(this)">
 
 <!-- ═══ WIZARD SCREEN ═══ -->
-<div class="wizard-screen no-print" id="wizard-screen" style="display:none">
+<div class="wizard-screen no-print" id="wizard-screen">
   <p class="progress-hint" id="progress-hint"></p>
   <h2 class="question-title" id="question-title"></h2>
   <p class="question-sub" id="question-sub"></p>
-  <div id="context-banner" style="display:none"></div>
+  <div id="context-banner" class="context-banner" style="display:none"></div>
   <div id="wizard-fields"></div>
   <div id="wizard-buttons"></div>
+  <p class="privacy-note" id="privacy-note" data-t="heroSub">Gratis y privada. Su información nunca sale de este dispositivo.</p>
 </div>
 
 <!-- ═══ OPTIONS SCREEN ═══ -->
@@ -757,8 +760,8 @@ const COLORS = ['white','yellow','pink','blue','green','orange','red','brown','p
 
 /* ─── STATE ─── */
 let lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
-let screen = 'hero';
-let step = '';
+let screen = 'wizard';
+let step = 'B';
 let medications = [];
 let allergies = [];
 let avoid = [];
@@ -779,6 +782,9 @@ function emptyMed() {
   return { id: uuid(), name:'', strength:'', form:'', frequency:'', when:{morning:false,noon:false,evening:false,bedtime:false,weekdays:false,weekends:false}, weeklyDay:'', monthlyDay:'', route:'', purpose:'', instructions:'', shape:'', color:'', notes:'' };
 }
 function uuid() { return 'm-'+Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function hasAnyListData() {
+  return allergies.some(a => a.name.trim()) || avoid.some(a => a.med.trim()) || medications.length > 0 || prescribers.length > 0 || pharmacies.length > 0;
+}
 
 /* ─── HELPERS ─── */
 function t(k, vars) {
@@ -789,17 +795,67 @@ function t(k, vars) {
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function cap(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
 function announce(msg) { document.getElementById('aria-announcer').textContent = msg; }
-function show(id) { document.getElementById(id).style.display = 'block'; }
-function hide(id) { document.getElementById(id).style.display = 'none'; }
-function focusFirst() {
-  setTimeout(() => {
-    const el = document.querySelector('#wizard-fields input, #wizard-fields select, #wizard-fields textarea, #wizard-fields button');
-    if (el) { el.focus(); el.scrollIntoView({ behavior:'smooth', block:'center' }); }
-  }, 80);
+function show(id) { const el = document.getElementById(id); if (el) el.style.display = 'block'; }
+function hide(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+
+function ensureFocusedVisible(el) {
+  if (!el || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const rect = el.getBoundingClientRect();
+  const topSafe = 76;
+  const bottomSafe = vv.height - 20;
+  if (rect.bottom > bottomSafe) {
+    window.scrollBy({ top: rect.bottom - bottomSafe, behavior: 'auto' });
+  } else if (rect.top < topSafe) {
+    window.scrollBy({ top: rect.top - topSafe, behavior: 'auto' });
+  }
+}
+
+function focusElementSync(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); }
+  catch (e) { el.focus(); }
+  if ((el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|tel)$/i.test(el.type))) && el.value) {
+    try { const len = el.value.length; el.setSelectionRange(len, len); } catch (e) {}
+  }
+}
+
+function focusFirst(customSelector) {
+  const selector = customSelector || '#wizard-fields textarea, #wizard-fields input:not([type="checkbox"]):not([type="hidden"]), #wizard-fields select';
+  const el = document.querySelector(selector);
+  focusElementSync(el);
+}
+
+function setupVisualViewport() {
+  const updateInset = () => {
+    if (!window.visualViewport) return;
+    const vv = window.visualViewport;
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--kb-inset', kb + 'px');
+    const active = document.activeElement;
+    if (kb > 80 && active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+      ensureFocusedVisible(active);
+    }
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateInset);
+    window.visualViewport.addEventListener('scroll', updateInset);
+    updateInset();
+  }
+  const mainEl = document.getElementById('main');
+  if (mainEl) {
+    mainEl.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        requestAnimationFrame(() => ensureFocusedVisible(e.target));
+      }
+    });
+  }
 }
 
 /* ─── LANGUAGE ─── */
 function setLang(l) {
+  const activeId = document.activeElement && document.activeElement.id;
+  const wasInWizardFields = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#wizard-fields'));
   lang = l;
   document.documentElement.lang = l;
   document.getElementById('btn-es').setAttribute('aria-pressed', l==='es');
@@ -814,15 +870,27 @@ function setLang(l) {
   });
   renderScreen();
   renderContinuousList();
+  if (wasInWizardFields) {
+    const target = activeId ? document.getElementById(activeId) : null;
+    if (target) focusElementSync(target);
+    else focusFirst();
+  }
 }
 
 /* ─── NAVIGATION ─── */
 function startWizard() {
-  screen = 'wizard'; step = 'A';
+  screen = 'wizard'; step = 'B';
   currentMed = emptyMed(); editingMedIndex = -1;
-  document.body.classList.remove('on-hero');
-  hide('hero-card');
-  show('wizard-screen'); show('continuous-list');
+  hide('options-screen'); hide('review-screen');
+  show('wizard-screen');
+  setActionBar(false);
+  renderWizard(); renderContinuousList(); focusFirst();
+}
+
+function startAllergies() {
+  screen = 'wizard'; step = 'A';
+  hide('options-screen'); hide('review-screen');
+  show('wizard-screen');
   setActionBar(false);
   renderWizard(); renderContinuousList(); focusFirst();
 }
@@ -833,9 +901,15 @@ function goNext() {
     const hasAvoid = avoid.some(a => a.med.trim());
     if (!hasAllergy && !hasAvoid) { allergies = []; avoid = []; }
     else { allergies = allergies.filter(a => a.name.trim()); avoid = avoid.filter(a => a.med.trim()); }
+    if (medications.length > 0) {
+      screen = 'options';
+      hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList();
+      announce(t('askWhatNext')); return;
+    }
     step = 'B';
   } else if (step === 'B') {
-    if (!currentMed.name.trim()) return;
+    if (!currentMed.name.trim()) { focusFirst('#wiz-name'); return; }
     step = 'C';
   } else if (step === 'C') { step = 'D'; }
   else if (step === 'D') { step = 'E'; }
@@ -862,12 +936,24 @@ function goNext() {
 }
 
 function goBack() {
-  if (step === 'B') step = 'A';
+  if (step === 'B') {
+    if (hasAnyListData()) {
+      screen = 'options'; hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList(); return;
+    }
+    focusFirst('#wiz-name'); return;
+  }
   else if (step === 'C') step = 'B';
   else if (step === 'D') step = 'C';
   else if (step === 'E') step = 'D';
   else if (step === 'F') step = 'E';
-  else if (step === 'A') { screen = 'hero'; hide('wizard-screen'); document.getElementById('hero-card').style.display = 'flex'; hide('continuous-list'); setActionBar(false); document.body.classList.add('on-hero'); return; }
+  else if (step === 'A') {
+    if (medications.length > 0) {
+      screen = 'options'; hide('wizard-screen'); show('options-screen');
+      renderOptions(); renderContinuousList(); return;
+    }
+    step = 'B';
+  }
   else { screen = 'options'; hide('wizard-screen'); show('options-screen'); renderOptions(); return; }
   renderWizard(); renderContinuousList(); focusFirst();
 }
@@ -903,6 +989,7 @@ function setActionBar(fixed) {
   const bar = document.getElementById('action-bar');
   const main = document.getElementById('main');
   bar.classList.remove('fixed','inline');
+  document.body.classList.toggle('has-action-bar', !!fixed);
   if (fixed) { bar.classList.add('fixed'); bar.style.display = 'flex'; main.classList.add('has-fixed-bar'); }
   else { bar.style.display = 'none'; main.classList.remove('has-fixed-bar'); }
 }
@@ -916,8 +1003,8 @@ function renderScreen() {
 
 /* ─── RENDER WIZARD ─── */
 function renderWizard() {
-  const totalSteps = 6;
-  const stepNum = { A:1, B:2, C:3, D:4, E:5, F:6 }[step] || 0;
+  const totalSteps = 5;
+  const stepNum = { B:1, C:2, D:3, E:4, F:5 }[step] || 0;
   document.getElementById('progress-hint').textContent = stepNum ? `${t('step')} ${stepNum} ${t('of')} ${totalSteps}` : '';
 
   // Title with med name when available
@@ -943,30 +1030,41 @@ function renderWizard() {
   if (step === 'A') {
     fields.innerHTML = renderStepA();
     buttons.innerHTML = `
-      <div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
-      <button class="btn-wiz btn-outline" style="margin-top:12px;font-size:18px;padding:16px" onclick="setNoneKnown()">${t('btnNoneKnown')}</button>
+      <div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
+      <button type="button" class="btn-wiz btn-outline" style="margin-top:12px;font-size:18px;padding:16px" onclick="setNoneKnown()">${t('btnNoneKnown')}</button>
+      <button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>
     `;
   } else if (step === 'B') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelMedName')} <span class="req">*</span></label>
-        <input type="text" class="wiz-input" id="wiz-name" autocomplete="off" placeholder="${t('placeholderMedName')}" value="${esc(currentMed.name)}" oninput="currentMed.name=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter')goNext()">
+        <label for="wiz-name">${t('labelMedName')} <span class="req">*</span></label>
+        <input type="text" class="wiz-input" id="wiz-name" autofocus autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="${t('placeholderMedName')}" value="${esc(currentMed.name)}" oninput="currentMed.name=this.value;" onkeydown="if(event.key==='Enter'){event.preventDefault();goNext();}">
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    const backBtn = hasAnyListData()
+      ? `<button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`
+      : '';
+    buttons.innerHTML = `
+      <div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button></div>
+      <div class="quick-links">
+        ${backBtn}
+        <button type="button" class="btn-link" onclick="startAllergies()">+ ${t('labelAllergy')} / ${t('labelAvoidMed')}</button>
+        <button type="button" class="btn-link" onclick="document.getElementById('backup-file').click()">${t('backupHeroHint')}</button>
+      </div>
+    `;
   } else if (step === 'C') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelStrength')}</label>
-        <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderStrength')}" value="${esc(currentMed.strength)}" oninput="currentMed.strength=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter')goNext()">
+        <label for="wiz-strength">${t('labelStrength')}</label>
+        <input type="text" class="wiz-input" id="wiz-strength" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="${t('placeholderStrength')}" value="${esc(currentMed.strength)}" oninput="currentMed.strength=this.value; renderContextBanner();" onkeydown="if(event.key==='Enter'){event.preventDefault();goNext();}">
         <p class="helper-text">${t('helperStrength')}</p>
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'D') {
     fields.innerHTML = `
       <div class="field-group">
-        <label>${t('labelForm')}</label>
+        <label for="form-select">${t('labelForm')}</label>
         <select class="wiz-input" id="form-select" onchange="selectForm(this.value)" onkeydown="if(event.key==='Enter')goNext()">
           <option value="">${t('chooseForm')}</option>
           ${FORMS.map(f => `<option value="${f.id}" ${currentMed.form===f.id?'selected':''}>${t('form'+cap(f.id))}</option>`).join('')}
@@ -977,29 +1075,30 @@ function renderWizard() {
         </div>
       </div>
     `;
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'E') {
     fields.innerHTML = renderStepE();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'F') {
     fields.innerHTML = renderStepF();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'prescriber') {
     fields.innerHTML = renderPrescriber();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'pharmacy') {
     fields.innerHTML = renderPharmacy();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   } else if (step === 'details') {
     fields.innerHTML = renderDetails();
-    buttons.innerHTML = `<div class="btn-row"><button class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button class="btn-link" onclick="goBack()">${t('back')}</button>`;
+    buttons.innerHTML = `<div class="btn-row"><button type="button" class="btn-wiz btn-primary" onclick="goNext()">${t('next')}</button><button type="button" class="btn-wiz btn-outline" onclick="goSkip()">${t('skip')}</button></div><button type="button" class="btn-link" onclick="goBack()">${t('back')}</button>`;
   }
 }
 
 /* ─── CONTEXT BANNER ─── */
 function renderContextBanner() {
   const banner = document.getElementById('context-banner');
-  if (step === 'B' || step === 'C' || step === 'D' || step === 'E' || step === 'F') {
+  // Avoid popping banner in mid-keystroke while typing a new med name on Step B (prevents layout shift)
+  if ((step === 'B' && editingMedIndex >= 0) || step === 'C' || step === 'D' || step === 'E' || step === 'F') {
     const parts = [];
     if (currentMed.name.trim()) parts.push(currentMed.name.trim());
     if (currentMed.strength.trim()) parts.push(currentMed.strength.trim());
@@ -1033,23 +1132,23 @@ function renderStepA() {
   html += `<div style="margin-bottom:20px"><h3 style="font-size:18px;color:var(--sage);margin-bottom:12px">${t('labelAllergy')}</h3>`;
   allergies.forEach((a, i) => {
     html += `<div class="field-group reveal">
-      <input type="text" class="wiz-input" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAllergy')}" value="${esc(a.name)}" oninput="allergies[${i}].name=this.value">
+      <input type="text" class="wiz-input" id="allergy-name-${i}" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAllergy')}" value="${esc(a.name)}" oninput="allergies[${i}].name=this.value">
       <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderReaction')}" value="${esc(a.reaction)}" oninput="allergies[${i}].reaction=this.value">
     </div>`;
   });
-  html += `<button class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAllergy()">${t('btnAddAllergy')}</button></div>`;
+  html += `<button type="button" class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAllergy()">${t('btnAddAllergy')}</button></div>`;
   html += `<div><h3 style="font-size:18px;color:var(--sage);margin-bottom:12px">${t('labelAvoidMed')}</h3>`;
   avoid.forEach((a, i) => {
     html += `<div class="field-group reveal">
-      <input type="text" class="wiz-input" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAvoidMed')}" value="${esc(a.med)}" oninput="avoid[${i}].med=this.value">
+      <input type="text" class="wiz-input" id="avoid-med-${i}" style="margin-bottom:8px" autocomplete="off" placeholder="${t('placeholderAvoidMed')}" value="${esc(a.med)}" oninput="avoid[${i}].med=this.value">
       <input type="text" class="wiz-input" autocomplete="off" placeholder="${t('placeholderAvoidReason')}" value="${esc(a.reason)}" oninput="avoid[${i}].reason=this.value">
     </div>`;
   });
-  html += `<button class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAvoid()">${t('btnAddAvoid')}</button></div>`;
+  html += `<button type="button" class="btn-wiz btn-secondary" style="font-size:16px;padding:14px" onclick="addAvoid()">${t('btnAddAvoid')}</button></div>`;
   return html;
 }
-function addAllergy() { allergies.push({ name:'', reaction:'' }); renderWizard(); }
-function addAvoid() { avoid.push({ med:'', reason:'' }); renderWizard(); }
+function addAllergy() { allergies.push({ name:'', reaction:'' }); renderWizard(); focusFirst(`#allergy-name-${allergies.length - 1}`); }
+function addAvoid() { avoid.push({ med:'', reason:'' }); renderWizard(); focusFirst(`#avoid-med-${avoid.length - 1}`); }
 function setNoneKnown() { allergies = []; avoid = []; goNext(); }
 
 /* ─── STEP E ─── */
@@ -1202,14 +1301,15 @@ function renderDetails() {
 /* ─── OPTIONS ─── */
 function renderOptions() {
   document.getElementById('options-grid').innerHTML = `
-    <button class="option-btn" onclick="startNewMed()"><span class="opt-emoji">💊</span><span class="opt-label">${t('optAddMed')}</span></button>
-    <button class="option-btn" onclick="startPrescriber()"><span class="opt-emoji">👨‍⚕️</span><span class="opt-label">${t('optAddPrescriber')}</span></button>
-    <button class="option-btn" onclick="startPharmacy()"><span class="opt-emoji">🏥</span><span class="opt-label">${t('optAddPharmacy')}</span></button>
-    <button class="option-btn" onclick="startDetails()"><span class="opt-emoji">📝</span><span class="opt-label">${t('optAddDetails')}</span></button>
-    <button class="option-btn finish" onclick="finishList()"><span class="opt-label">${t('optFinish')}</span></button>
+    <button type="button" class="option-btn" onclick="startNewMed()"><span class="opt-emoji">💊</span><span class="opt-label">${t('optAddMed')}</span></button>
+    <button type="button" class="option-btn" onclick="startAllergies()"><span class="opt-emoji">⚠️</span><span class="opt-label">+ ${t('labelAllergy')} / ${t('labelAvoidMed')}</span></button>
+    <button type="button" class="option-btn" onclick="startPrescriber()"><span class="opt-emoji">👨‍⚕️</span><span class="opt-label">${t('optAddPrescriber')}</span></button>
+    <button type="button" class="option-btn" onclick="startPharmacy()"><span class="opt-emoji">🏥</span><span class="opt-label">${t('optAddPharmacy')}</span></button>
+    <button type="button" class="option-btn" onclick="startDetails()"><span class="opt-emoji">📝</span><span class="opt-label">${t('optAddDetails')}</span></button>
+    <button type="button" class="option-btn finish" onclick="finishList()"><span class="opt-label">${t('optFinish')}</span></button>
     <div class="btn-row" style="margin-top:6px">
-      <button class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="downloadBackup()">${t('backupDownload')}</button>
-      <button class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="document.getElementById('backup-file').click()">${t('backupLoad')}</button>
+      <button type="button" class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="downloadBackup()">${t('backupDownload')}</button>
+      <button type="button" class="btn-wiz btn-outline" style="font-size:16px;padding:14px" onclick="document.getElementById('backup-file').click()">${t('backupLoad')}</button>
     </div>
   `;
 }
@@ -1374,12 +1474,11 @@ function doErase() {
   medications = []; allergies = []; avoid = [];
   prescribers = []; pharmacies = [];
   currentMed = emptyMed(); editingMedIndex = -1;
-  screen = 'hero'; step = '';
+  screen = 'wizard'; step = 'B';
   closeDialog();
-  hide('wizard-screen'); hide('options-screen'); hide('review-screen');
-  hide('continuous-list'); setActionBar(false);
-  document.getElementById('hero-card').style.display = 'flex';
-  document.body.classList.add('on-hero');
+  hide('options-screen'); hide('review-screen'); hide('continuous-list');
+  show('wizard-screen'); setActionBar(false);
+  renderWizard(); renderContinuousList(); focusFirst('#wiz-name');
 }
 
 /* ─── PRINT ─── */
@@ -1430,8 +1529,7 @@ function loadBackup(input) {
       pharmacies = Array.isArray(d.pharmacies) ? d.pharmacies : [];
       currentMed = emptyMed(); editingMedIndex = -1;
       screen = 'review'; step = '';
-      document.body.classList.remove('on-hero');
-      hide('hero-card'); hide('wizard-screen'); hide('options-screen'); hide('continuous-list');
+      hide('wizard-screen'); hide('options-screen'); hide('continuous-list');
       show('review-screen'); renderReview(); setActionBar(true);
       announce(t('backupLoaded'));
     } catch (e) {
@@ -1696,12 +1794,22 @@ function selfCheckTranslations() {
 }
 
 /* ─── BOOT ─── */
-document.addEventListener('DOMContentLoaded', () => {
+function bootBuilder() {
+  setupVisualViewport();
   setLang(lang);
   loadLogoForPDF();
   selfCheckTranslations();
+  focusFirst('#wiz-name');
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+
+bootBuilder();
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && screen === 'wizard' && step === 'B') {
+    focusFirst('#wiz-name');
   }
 });
 </script>
