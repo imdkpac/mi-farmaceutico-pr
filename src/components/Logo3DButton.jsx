@@ -1,6 +1,7 @@
 import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 
 const Logo3DCanvas = lazy(() => import('./Logo3DCanvas'));
+const INTERACTED_KEY = 'mf_hero_logo_interacted';
 
 class CanvasErrorBoundary extends Component {
   constructor(props) {
@@ -50,7 +51,15 @@ function shouldUse3D() {
   return supportsWebGL();
 }
 
-export default function Logo3DButton({ to = '/builder', className = '' }) {
+function readInteracted() {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage.getItem(INTERACTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export default function Logo3DButton({ to = '/builder', hint = '', className = '' }) {
   const linkRef = useRef(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const hoveredRef = useRef(false);
@@ -68,7 +77,21 @@ export default function Logo3DButton({ to = '/builder', className = '' }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(readInteracted);
+
+  const markInteracted = useCallback(() => {
+    setHasInteracted((prev) => {
+      if (prev) return prev;
+      try {
+        window.sessionStorage.setItem(INTERACTED_KEY, '1');
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+      return true;
+    });
+  }, []);
 
   // Respect live changes to prefers-reduced-motion
   useEffect(() => {
@@ -154,6 +177,7 @@ export default function Logo3DButton({ to = '/builder', className = '' }) {
     if (e.pointerType !== 'mouse') return;
     hoveredRef.current = true;
     setIsHovered(true);
+    markInteracted();
   };
 
   const handlePointerMove = (e) => {
@@ -177,13 +201,24 @@ export default function Logo3DButton({ to = '/builder', className = '' }) {
   const handlePointerDown = () => {
     pressedRef.current = true;
     setIsPressed(true);
+    markInteracted();
   };
 
   const handlePointerUp = () => {
     pressedRef.current = false;
   };
 
+  const handleFocus = () => {
+    setIsFocused(true);
+    markInteracted();
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+  };
+
   const handleClick = (e) => {
+    markInteracted();
     // Allow default browser behavior for modifier clicks (open in new tab/window)
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -202,88 +237,107 @@ export default function Logo3DButton({ to = '/builder', className = '' }) {
 
   const show3D = mount3D && !reducedMotion && !canvasFailed;
   const isActive = show3D && isVisible && isTabVisible;
+  const isHighlighted = (isHovered || isFocused) && !reducedMotion;
 
   return (
-    <a
-      ref={linkRef}
-      href={to}
-      aria-label="Abrir el creador de lista"
-      onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      className={`group relative mx-auto inline-flex items-center justify-center w-[104px] h-[104px] sm:w-[116px] sm:h-[116px] rounded-full select-none touch-manipulation focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E2512F] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0F2E30] ${className}`}
-      style={{
-        transform: isPressed ? 'scale(0.95)' : 'scale(1)',
-        transition: reducedMotion ? 'none' : 'transform 115ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-      }}
-    >
-      {/* Soft warm hover glow (desktop hover only, no layout impact) */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 rounded-full"
+    <div className={`inline-flex flex-col items-center ${className}`}>
+      <a
+        ref={linkRef}
+        href={to}
+        aria-label="Abrir el creador de lista"
+        onClick={handleClick}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        className="group relative inline-flex items-center justify-center w-[184px] h-[184px] sm:w-[240px] sm:h-[240px] rounded-full select-none touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E2512F] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0F2E30]"
         style={{
-          background:
-            'radial-gradient(circle, rgba(244,239,230,0.45) 0%, rgba(226,81,47,0.22) 52%, rgba(226,81,47,0) 74%)',
-          opacity: isHovered && !reducedMotion ? 1 : 0,
-          transform: isHovered && !reducedMotion ? 'scale(1.06)' : 'scale(0.92)',
-          transition: reducedMotion ? 'none' : 'opacity 220ms ease, transform 260ms ease',
-        }}
-      />
-
-      {/* Medallion surface matching brand paper tone for crisp contrast */}
-      <span
-        aria-hidden="true"
-        className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center"
-        style={{
-          backgroundColor: 'var(--paper)',
-          boxShadow:
-            isHovered && !reducedMotion
-              ? '0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 2px rgba(244, 239, 230, 0.85)'
-              : '0 6px 18px rgba(0, 0, 0, 0.24), 0 0 0 2px rgba(244, 239, 230, 0.5)',
-          transition: reducedMotion ? 'none' : 'box-shadow 220ms ease',
+          transform: isPressed ? 'scale(0.95)' : 'scale(1)',
+          transition: reducedMotion ? 'none' : 'transform 115ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}
       >
-        {/* Static PNG fallback — painted immediately, zero CLS */}
-        <img
-          src="/logo.png"
-          alt=""
-          width={116}
-          height={116}
-          decoding="async"
-          className="w-full h-full object-cover rounded-full pointer-events-none"
+        {/* Soft warm glow on hover / focus (no layout impact) */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-4 rounded-full"
           style={{
-            opacity: canvasReady && show3D ? 0 : 1,
-            transition: reducedMotion ? 'none' : 'opacity 260ms ease',
+            background:
+              'radial-gradient(circle, rgba(244,239,230,0.42) 0%, rgba(226,81,47,0.26) 54%, rgba(226,81,47,0) 74%)',
+            opacity: isHighlighted ? 1 : 0.28,
+            transform: isHighlighted ? 'scale(1.06)' : 'scale(0.96)',
+            transition: reducedMotion ? 'none' : 'opacity 240ms ease, transform 280ms ease',
           }}
         />
 
-        {/* Lazily loaded 3D WebGL canvas */}
-        {show3D && (
-          <span
-            className="absolute inset-0 pointer-events-none"
+        {/* Medallion surface matching brand paper tone for crisp contrast */}
+        <span
+          aria-hidden="true"
+          className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center"
+          style={{
+            backgroundColor: 'var(--paper)',
+            boxShadow: isHighlighted
+              ? '0 18px 42px rgba(0, 0, 0, 0.38), 0 0 0 4px rgba(244, 239, 230, 0.92), 0 0 36px rgba(226, 81, 47, 0.28)'
+              : '0 12px 30px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(244, 239, 230, 0.55)',
+            transition: reducedMotion ? 'none' : 'box-shadow 240ms ease',
+          }}
+        >
+          {/* Static PNG fallback — painted immediately, zero CLS */}
+          <img
+            src="/logo.png"
+            alt=""
+            width={240}
+            height={240}
+            decoding="async"
+            className="w-full h-full object-contain p-3 sm:p-4 rounded-full pointer-events-none"
             style={{
-              opacity: canvasReady ? 1 : 0,
+              opacity: canvasReady && show3D ? 0 : 1,
               transition: reducedMotion ? 'none' : 'opacity 260ms ease',
             }}
-          >
-            <CanvasErrorBoundary onError={handleCanvasError}>
-              <Suspense fallback={null}>
-                <Logo3DCanvas
-                  pointerRef={pointerRef}
-                  hoveredRef={hoveredRef}
-                  pressedRef={pressedRef}
-                  isActive={isActive}
-                  onReady={handleReady}
-                  onContextLost={handleCanvasError}
-                />
-              </Suspense>
-            </CanvasErrorBoundary>
-          </span>
-        )}
-      </span>
-    </a>
+          />
+
+          {/* Lazily loaded 3D WebGL canvas */}
+          {show3D && (
+            <span
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                opacity: canvasReady ? 1 : 0,
+                transition: reducedMotion ? 'none' : 'opacity 260ms ease',
+              }}
+            >
+              <CanvasErrorBoundary onError={handleCanvasError}>
+                <Suspense fallback={null}>
+                  <Logo3DCanvas
+                    pointerRef={pointerRef}
+                    hoveredRef={hoveredRef}
+                    pressedRef={pressedRef}
+                    isActive={isActive}
+                    onReady={handleReady}
+                    onContextLost={handleCanvasError}
+                  />
+                </Suspense>
+              </CanvasErrorBoundary>
+            </span>
+          )}
+        </span>
+      </a>
+
+      {hint && (
+        <span
+          aria-hidden="true"
+          data-testid="logo-tap-hint"
+          className="mt-4 font-body text-sm font-medium tracking-wide select-none pointer-events-none"
+          style={{
+            color: 'var(--sage)',
+            opacity: hasInteracted ? 0 : 0.9,
+            transition: reducedMotion ? 'none' : 'opacity 300ms ease',
+          }}
+        >
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
