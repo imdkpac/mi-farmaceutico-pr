@@ -558,7 +558,7 @@ export default function LandingPage() {
                   <p className="font-body text-base text-center mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
                   <div className="mt-auto text-center">
                     {item.action === 'builder' && (
-                      <a href="/builder.html" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                      <a href="/builder" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
                         <Clipboard className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
                         {item.t.cta}
                       </a>
