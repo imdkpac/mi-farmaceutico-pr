@@ -15,9 +15,9 @@ const translations = {
   en: {
     hero: {
       title: "Your Parents' Medication Guardian in ", location: 'Puerto Rico',
-      subtitle: 'Professional oversight for diaspora families managing care from 1,000 miles away',
+      subtitle: 'Professional oversight for diaspora families managing care from 1,000 miles away. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
       ctaPrimary: 'Schedule Free Consultation',
-      ctaNote: 'Weekdays after 5:00 p.m. or weekends (Puerto Rico time).',
+      ctaNote: 'Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
       credCentro: 'Currently: Independent Contractor Pharmacist at Centro Médico de Puerto Rico',
     },
     trust: {
@@ -28,7 +28,7 @@ const translations = {
       title: 'How It Works',
       subtitle: 'Three simple steps to professional medication oversight for your loved ones',
       step1: { title: 'You Share', desc: "Build your parent's medication list using our free, private tool. No account needed—everything stays on your device. Then share it with us during your consultation.", cta: 'Create Medication List', ctaSub: 'Free & private. No download required.' },
-      step2: { title: 'Free 15-Min Consult', desc: "Schedule a free 15-minute video call, weekdays after 5:00 p.m. or weekends (Puerto Rico time). We'll review your parent's medication history, discuss concerns, and recommend the right service level. No commitment required.", cta: 'Schedule Free Consult', ctaSub: 'Weekdays after 5:00 p.m. or weekends (Puerto Rico time).' },
+      step2: { title: 'Free 15-Min Consult', desc: "Schedule a free 15-minute video call. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time). We'll review your parent's medication history, discuss concerns, and recommend the right service level. No commitment required.", cta: 'Schedule Free Consult', ctaSub: 'Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).' },
       step3: { title: 'You Relax', desc: "Choose the service that fits your family's needs. Start with one conversation, or keep a pharmacist looking at the medications every month.", cta: 'See the services' },
       serviceArea: 'Serving families in NY, FL, Chicago, and beyond. Core service area: San Juan Metro, Bayamón, Carolina, Guaynabo.'
     },
@@ -94,7 +94,7 @@ const translations = {
         },
       },
       freeConsult: {
-        line: 'If you are not sure which service fits, there is a 15-minute conversation. It is free and does not ask for a card. Weekdays after 5:00 p.m. or weekends (Puerto Rico time).',
+        line: 'If you are not sure which service fits, there is a 15-minute conversation. It is free and does not ask for a card. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
         cta: 'Reserve',
       },
       oneTime: {
@@ -179,15 +179,15 @@ const translations = {
       dont: { title: "What We Don't Do", items: ['Emergency or after-hours medical care (call 911)', 'Diagnose conditions or prescribe medications', "Replace your parent's physician", 'Provide caregiving or daily living assistance', 'Bill insurance (keeps us independent)'] }
     },
     faq: { title: 'Frequently Asked Questions' },
-    finalCta: { title: 'Ready to Get Started?', subtitle: "Schedule a free 15-minute consultation to discuss your parent's medication needs. Weekdays after 5:00 p.m. or weekends (Puerto Rico time).", cta: 'Schedule Free Consultation' },
+    finalCta: { title: 'Ready to Get Started?', subtitle: "Schedule a free 15-minute consultation to discuss your parent's medication needs. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).", cta: 'Schedule Free Consultation' },
     footer: { contact: 'Contact', quickLinks: 'Quick Links', legal: 'Legal', copyright: '© 2026 Lucesnegras LLC', license: 'Licensed Clinical Pharmacy Practice in Puerto Rico', creds: 'Professional pharmaceutical services by Christian Alexis Portalatín Cordero, Pharm.D. | Puerto Rico & Florida Licensed Pharmacist' },
   },
   es: {
     hero: {
       title: 'El Guardián de Medicamentos de Tus Padres en ', location: 'Puerto Rico',
-      subtitle: 'Supervisión profesional para familias de la diáspora manejando cuidado desde 1,000 millas de distancia',
+      subtitle: 'Supervisión profesional para familias de la diáspora manejando cuidado desde 1,000 millas de distancia. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
       ctaPrimary: 'Agendar Consulta Gratis',
-      ctaNote: 'De lunes a viernes después de las 5:00 p.m. o los fines de semana (hora de Puerto Rico).',
+      ctaNote: 'De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
       credCentro: 'Actualmente: Farmacéutico Contratista Independiente en el Centro Médico de Puerto Rico',
     },
     trust: {
@@ -198,7 +198,7 @@ const translations = {
       title: 'Cómo Funciona',
       subtitle: 'Tres pasos simples para obtener supervisión profesional de medicamentos para tus seres queridos',
       step1: { title: 'Tú Compartes', desc: 'Crea la lista de medicamentos de tu padre/madre usando nuestra herramienta gratuita y privada. No necesitas cuenta—todo se queda en tu dispositivo. Luego compártela con nosotros durante tu consulta.', cta: 'Crear Lista de Medicamentos', ctaSub: 'Gratis y privada. Sin descarga.' },
-      step2: { title: 'Consulta Gratis 15 Min', desc: 'Agenda una videollamada gratuita de 15 minutos, de lunes a viernes después de las 5:00 p.m. o los fines de semana (hora de Puerto Rico). Revisamos el historial de medicamentos de tu padre/madre, discutimos preocupaciones, y recomendamos el nivel de servicio adecuado. Sin compromiso.', cta: 'Agendar Consulta Gratis', ctaSub: 'De lunes a viernes después de las 5:00 p.m. o los fines de semana (hora de Puerto Rico).' },
+      step2: { title: 'Consulta Gratis 15 Min', desc: 'Agenda una videollamada gratuita de 15 minutos. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico). Revisamos el historial de medicamentos de tu padre/madre, discutimos preocupaciones, y recomendamos el nivel de servicio adecuado. Sin compromiso.', cta: 'Agendar Consulta Gratis', ctaSub: 'De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).' },
       step3: { title: 'Tú descansas', desc: 'Elige el servicio que le hace falta a tu familia. Empieza con una conversación, o deja que el farmacéutico mire los medicamentos cada mes.', cta: 'Ver los servicios' },
       serviceArea: 'Sirviendo familias en NY, FL, Chicago y más. Área de servicio principal: Metro San Juan, Bayamón, Carolina, Guaynabo.'
     },
@@ -264,7 +264,7 @@ const translations = {
         },
       },
       freeConsult: {
-        line: 'Si todavía no sabes cuál servicio encaja, hay una conversación de 15 minutos. Es gratis y no pide tarjeta. De lunes a viernes después de las 5:00 p.m. o los fines de semana (hora de Puerto Rico).',
+        line: 'Si todavía no sabes cuál servicio encaja, hay una conversación de 15 minutos. Es gratis y no pide tarjeta. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
         cta: 'Reservar',
       },
       oneTime: {
@@ -349,7 +349,7 @@ const translations = {
       dont: { title: 'Qué No Hacemos', items: ['Cuidado médico de emergencia o fuera de horario (llama al 911)', 'Diagnosticar condiciones o prescribir medicamentos', 'Reemplazar al médico de tu padre/madre', 'Proveer cuidado o asistencia de vida diaria', 'Facturar seguros (nos mantiene independientes)'] }
     },
     faq: { title: 'Preguntas Frecuentes' },
-    finalCta: { title: '¿Listo para Empezar?', subtitle: 'Agenda una consulta gratuita de 15 minutos para discutir las necesidades de medicamentos de tu padre/madre. De lunes a viernes después de las 5:00 p.m. o los fines de semana (hora de Puerto Rico).', cta: 'Agendar Consulta Gratis' },
+    finalCta: { title: '¿Listo para Empezar?', subtitle: 'Agenda una consulta gratuita de 15 minutos para discutir las necesidades de medicamentos de tu padre/madre. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).', cta: 'Agendar Consulta Gratis' },
     footer: { contact: 'Contacto', quickLinks: 'Enlaces Rápidos', legal: 'Legal', copyright: '© 2026 Lucesnegras LLC', license: 'Práctica de Farmacia Clínica Licenciada en Puerto Rico', creds: 'Servicios farmacéuticos profesionales por Christian Alexis Portalatín Cordero, Pharm.D. | Farmacéutico Licenciado en Puerto Rico y Florida' },
   }
 };

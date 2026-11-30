@@ -4,8 +4,8 @@ import { X } from 'lucide-react';
 export default function CalendlyModal({
   isOpen,
   onClose,
-  title = 'Schedule Your Free 15-Minute Consultation',
-  subtitle = "Weekdays after 5:00 p.m. or weekends (Puerto Rico time). Let's discuss how we can help with medication oversight for your loved ones",
+  title = 'Schedule Your Free 15-Minute Consultation. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
+  subtitle = "Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time). Let's discuss how we can help with medication oversight for your loved ones",
 }) {
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function CalendlyModal({
             width="100%"
             height="100%"
             frameBorder="0"
-            title="Schedule a free 15-minute consultation, weekdays after 5:00 p.m. or weekends (Puerto Rico time)"
+            title="Schedule a free 15-minute consultation. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time)."
             className="rounded-b-3xl"
           />
         </div>
