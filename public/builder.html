@@ -764,7 +764,15 @@ const T = {
     emergencyStrip: 'Emergencia / Emergency: 9-1-1',
     pageNumber: 'Página',
     pdfHeaderBrand: 'Mi Farmacéutico en PR | (787) 667-6560 | mifarmaceuticopr.com',
+    pdfHeaderPhone: '(787) 667-6560',
     pdfFooterDisclaimer: 'Este documento es para referencia. Siga siempre las instrucciones de su farmacia.',
+    labelPatientName: 'Nombre del paciente (opcional)',
+    placeholderPatientName: 'Ej: Ana Ejemplo',
+    patientLine: 'Paciente: {name}',
+    updatedStamp: 'Actualizada: {date}',
+    colWhen: 'Cuándo',
+    colRoute: 'Vía',
+    continued: 'continúa',
   },
   en: {
     brandName: 'Mi Farmacéutico en PR',
@@ -911,7 +919,15 @@ const T = {
     emergencyStrip: 'Emergency / Emergencia: 9-1-1',
     pageNumber: 'Page',
     pdfHeaderBrand: 'Mi Farmacéutico en PR | (787) 667-6560 | mifarmaceuticopr.com',
+    pdfHeaderPhone: '(787) 667-6560',
     pdfFooterDisclaimer: 'This document is for reference. Always follow your pharmacy label instructions.',
+    labelPatientName: 'Patient name (optional)',
+    placeholderPatientName: 'e.g., Ana Example',
+    patientLine: 'Patient: {name}',
+    updatedStamp: 'Updated: {date}',
+    colWhen: 'When',
+    colRoute: 'Route',
+    continued: 'continued',
   }
 };
 
@@ -1091,6 +1107,8 @@ let selectedDetailsMedIndex = -1;
 let undoItem = null;
 let undoTimer = null;
 let logoBase64 = '';
+let logoBadge = '';
+let patientName = '';
 let currentSuggestions = [];
 let activeSuggestionIndex = -1;
 let lastAddedKey = '';
@@ -2062,6 +2080,10 @@ function undoRemove() {
 /* ─── REVIEW ─── */
 function renderReview() {
   let html = '<div style="background:var(--paper);border-radius:var(--radius-sm);padding:24px;color:var(--pine)">';
+  html += `<div style="margin-bottom:18px">
+    <label for="patient-name" style="display:block;font-weight:700;font-size:16px;color:var(--pine);margin-bottom:8px">${t('labelPatientName')}</label>
+    <input id="patient-name" class="wiz-input" type="text" autocomplete="off" maxlength="80" enterkeyhint="done" placeholder="${t('placeholderPatientName')}" value="${esc(patientName)}" oninput="patientName=this.value">
+  </div>`;
 
   const realAllergies = allergies.filter(a => a.name.trim());
   const realAvoid = avoid.filter(a => a.med.trim());
@@ -2119,6 +2141,7 @@ function closeDialog() { document.getElementById('erase-dialog').style.display =
 function doErase() {
   medications = []; allergies = []; avoid = [];
   prescribers = []; pharmacies = [];
+  patientName = '';
   currentMed = emptyMed(); editingMedIndex = -1;
   screen = 'wizard'; step = 'B';
   closeDialog();
@@ -2146,7 +2169,8 @@ function collectState() {
     app: 'mf-medication-list', version: 1, exportedAt: new Date().toISOString(),
     allergies: allergies.filter(a => a.name.trim()),
     avoid: avoid.filter(a => a.med.trim()),
-    medications, prescribers, pharmacies
+    medications, prescribers, pharmacies,
+    patientName: patientName || ''
   };
 }
 function downloadBackup() {
@@ -2173,6 +2197,7 @@ function loadBackup(input) {
       avoid = Array.isArray(d.avoid) ? d.avoid : [];
       prescribers = Array.isArray(d.prescribers) ? d.prescribers : [];
       pharmacies = Array.isArray(d.pharmacies) ? d.pharmacies : [];
+      patientName = typeof d.patientName === 'string' ? d.patientName : '';
       currentMed = emptyMed(); editingMedIndex = -1;
       screen = 'review'; step = '';
       hide('wizard-screen'); hide('options-screen'); hide('continuous-list');
@@ -2185,238 +2210,491 @@ function loadBackup(input) {
   reader.readAsText(f);
 }
 
-/* ─── FRIDGE SHEET (one-page, large type, grouped by time of day) ─── */
-function saveFridgeSheet() {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+/* ─── PDF (list + fridge sheet share chrome, times, and page breaks) ─── */
+const PDF_PINE = [15, 46, 48];
+const PDF_CREAM = [244, 239, 230];
+const PDF_PAPER = [244, 239, 230];
+const PDF_ALERT = [139, 46, 30];
+const PDF_BAND_H = 58;
+const PDF_FOOTER_H = 52;
+const TIME_SLOTS = ['morning', 'noon', 'evening', 'bedtime'];
+
+function slotLabel(slot) {
+  return t('when' + cap(slot)).replace(/^[^ ]+ /, '');
+}
+function medTimeKeys(med) {
+  const when = (med && med.when) || {};
+  return TIME_SLOTS.filter(s => when[s]);
+}
+/* Same slots the fridge sheet groups by. No slot → the "other" heading. */
+function medWhenText(med) {
+  const keys = medTimeKeys(med);
+  if (!keys.length) return t('fridgeOther');
+  return keys.map(slotLabel).join(', ');
+}
+function pdfTodayLong() {
+  const d = new Date();
+  const es = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const en = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  if (lang === 'es') return d.getDate() + ' de ' + es[d.getMonth()] + ' de ' + d.getFullYear();
+  return en[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+}
+function pdfPatientName() {
+  return String(patientName || '').replace(/[ \t]+/g, ' ').trim();
+}
+function pdfIdentity(doc, m) {
+  const name = pdfPatientName();
+  const pw = doc.internal.pageSize.getWidth();
+  const maxW = pw - m * 2;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  const date = t('updatedStamp', { date: pdfTodayLong() });
+  const dateW = doc.getTextWidth(date);
+  let nameLines = [];
+  let sideBySide = !name;
+  if (name) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    const oneLine = t('patientLine', { name: name });
+    if (doc.getTextWidth(oneLine) + dateW + 20 <= maxW) {
+      nameLines = [oneLine];
+      sideBySide = true;
+    } else {
+      nameLines = doc.splitTextToSize(oneLine, maxW);
+    }
+  }
+  const rows = sideBySide ? 1 : nameLines.length + 1;
+  const contentTop = PDF_BAND_H + 12 + rows * 16 + 10;
+  return { nameLines, sideBySide, date, contentTop };
+}
+function drawLogoBadge(doc, x, y, size) {
+  if (logoBadge) {
+    try { doc.addImage(logoBadge, 'PNG', x, y, size, size); return; } catch (e) {}
+  }
+  const r = size / 2;
+  doc.setFillColor(255, 255, 255);
+  doc.circle(x + r, y + r, r, 'F');
+  if (!logoBase64) return;
+  try {
+    const pad = size * 0.16;
+    doc.addImage(logoBase64, 'PNG', x + pad, y + pad, size - pad * 2, size - pad * 2);
+  } catch (e) {}
+}
+function drawPdfChrome(doc, page, pages, m, identity) {
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
-  const m = 40;
+  doc.setPage(page);
 
-  // Header band
-  doc.setFillColor(15,46,48); doc.rect(0,0,pw,64,'F');
-  if (logoBase64) { try { doc.addImage(logoBase64, 'PNG', m, 16, 32, 32); } catch(e) {} }
-  doc.setTextColor(244,239,230); doc.setFont('helvetica','bold'); doc.setFontSize(20);
-  doc.text(t('titleReview'), m + 42, 39);
-  doc.setFontSize(10); doc.setFont('helvetica','normal');
-  doc.text('mifarmaceuticopr.com', pw-m, 39, { align: 'right' });
-  let y = 84;
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, pw, identity.contentTop, 'F');
+  doc.rect(0, ph - PDF_FOOTER_H, pw, PDF_FOOTER_H, 'F');
 
-  // Emergency strip
-  doc.setFillColor(226,81,47); doc.rect(m, y, pw-m*2, 34, 'F');
-  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16);
-  doc.text(t('emergencyStrip'), pw/2, y+22, { align: 'center' });
-  y += 50;
+  doc.setFillColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+  doc.rect(0, 0, pw, PDF_BAND_H, 'F');
 
-  // Allergies & avoid — safety first, large
+  const badge = 36;
+  drawLogoBadge(doc, m, (PDF_BAND_H - badge) / 2, badge);
+
+  doc.setTextColor(PDF_CREAM[0], PDF_CREAM[1], PDF_CREAM[2]);
+  doc.setFont('helvetica', 'bold');
+  const phone = t('pdfHeaderPhone');
+  doc.setFontSize(11);
+  const phoneW = doc.getTextWidth(phone);
+  let titleSize = pw > 700 ? 16 : 15;
+  doc.setFontSize(titleSize);
+  const title = t('titleReview');
+  const titleX = m + badge + 10;
+  const maxTitle = pw - m - phoneW - 14 - titleX;
+  while (titleSize > 12 && doc.getTextWidth(title) > maxTitle) {
+    titleSize -= 1;
+    doc.setFontSize(titleSize);
+  }
+  doc.text(title, titleX, PDF_BAND_H / 2 + 5);
+  doc.setFontSize(11);
+  doc.text(phone, pw - m, PDF_BAND_H / 2 + 4, { align: 'right' });
+
+  doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+  const base = PDF_BAND_H + 26;
+  if (identity.sideBySide) {
+    if (identity.nameLines.length) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(identity.nameLines[0], m, base);
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text(identity.date, pw - m, base, { align: 'right' });
+  } else {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text(identity.nameLines, m, base, { lineHeightFactor: 16 / 12 });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text(identity.date, m, base + identity.nameLines.length * 16);
+  }
+
+  const brandY = ph - 32;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+  const pageLabel = t('pageNumber') + ' ' + page + ' ' + t('of') + ' ' + pages;
+  const pageW = doc.getTextWidth(pageLabel);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  const brand = t('pdfHeaderBrand');
+  const maxBrand = pw - m * 2 - pageW - 16;
+  if (doc.getTextWidth(brand) > maxBrand) doc.setFontSize(10);
+  doc.text(brand, m, brandY);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text(pageLabel, pw - m, brandY, { align: 'right' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  const disclaimer = t('pdfFooterDisclaimer');
+  if (doc.getTextWidth(disclaimer) > pw - m * 2) doc.setFontSize(10);
+  doc.text(disclaimer, m, brandY + 15);
+}
+function stampPdfPages(doc, m, identity) {
+  const pages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) drawPdfChrome(doc, i, pages, m, identity);
+}
+function drawPeopleBlock(doc, y, contentTop, bottom, m, title, rows) {
+  if (!rows.length) return y;
+  const pw = doc.internal.pageSize.getWidth();
+  const width = pw - m * 2;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(12);
+  const lines = [];
+  rows.forEach(row => { lines.push(...doc.splitTextToSize(row, width)); });
+  const headH = 20;
+  const lineH = 16;
+  const blockH = headH + lines.length * lineH + 6;
+  const pageBody = bottom - contentTop;
+  if (y + Math.min(blockH, headH + lineH) > bottom) {
+    doc.addPage();
+    y = contentTop + 16;
+  } else if (blockH <= pageBody && y + blockH > bottom) {
+    doc.addPage();
+    y = contentTop + 16;
+  }
+  const paintHead = (label) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.text(label, m, y);
+    y += headH;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+  };
+  let heading = title;
+  paintHead(heading);
+  lines.forEach(line => {
+    if (y + lineH > bottom) {
+      doc.addPage();
+      y = contentTop + 16;
+      heading = title + ' (' + t('continued') + ')';
+      paintHead(heading);
+    }
+    doc.text(line, m, y);
+    y += lineH;
+  });
+  return y + 8;
+}
+
+/* ─── FRIDGE SHEET (large type, grouped by time of day) ─── */
+function saveFridgeSheet() {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+  const m = 36;
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
+  const identity = pdfIdentity(doc, m);
+  const contentTop = identity.contentTop;
+  const bottom = ph - PDF_FOOTER_H - 4;
+  let y = contentTop;
+  // Text baselines need room for ascenders; the chrome mask covers everything above contentTop.
+  const newPage = () => { doc.addPage(); y = contentTop + 20; };
+
+  const stripH = 34;
+  if (y + stripH > bottom) newPage();
+  doc.setFillColor(PDF_ALERT[0], PDF_ALERT[1], PDF_ALERT[2]);
+  doc.rect(m, y, pw - m * 2, stripH, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text(t('emergencyStrip'), pw / 2, y + 23, { align: 'center' });
+  y += stripH + 16;
+
   const rA = allergies.filter(a => a.name.trim());
   const rV = avoid.filter(a => a.med.trim());
-  if (rA.length) {
-    doc.setTextColor(226,81,47); doc.setFont('helvetica','bold'); doc.setFontSize(14);
-    const ls = doc.splitTextToSize(t('fridgeAllergies') + ': ' + rA.map(a => a.name + (a.reaction ? ' (' + a.reaction + ')' : '')).join(', '), pw-m*2);
-    doc.text(ls, m, y); y += ls.length * 18 + 6;
-  }
-  if (rV.length) {
-    doc.setTextColor(226,81,47); doc.setFont('helvetica','bold'); doc.setFontSize(14);
-    const ls = doc.splitTextToSize(t('fridgeAvoid') + ': ' + rV.map(a => a.med + (a.reason ? ' — ' + a.reason : '')).join(', '), pw-m*2);
-    doc.text(ls, m, y); y += ls.length * 18 + 6;
-  }
+  const textW = pw - m * 2;
+  const writeAlert = (text) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    const ls = doc.splitTextToSize(text, textW);
+    const h = ls.length * 18;
+    if (y + h > bottom) newPage();
+    doc.setTextColor(PDF_ALERT[0], PDF_ALERT[1], PDF_ALERT[2]);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(ls, m, y, { lineHeightFactor: 18 / 14 });
+    y += h + 4;
+  };
+  if (rA.length) writeAlert(t('fridgeAllergies') + ': ' + rA.map(a => a.name + (a.reaction ? ' (' + a.reaction + ')' : '')).join(', '));
+  if (rV.length) writeAlert(t('fridgeAvoid') + ': ' + rV.map(a => a.med + (a.reason ? ' — ' + a.reason : '')).join(', '));
   if (!rA.length && !rV.length) {
-    doc.setTextColor(92,111,106); doc.setFont('helvetica','normal'); doc.setFontSize(12);
-    doc.text(t('noAllergies'), m, y); y += 20;
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    if (y + 18 > bottom) newPage();
+    doc.text(t('noAllergies'), m, y);
+    y += 20;
   }
   y += 8;
 
-  // Group meds by time of day; anything without a time slot goes to "other"
-  const slots = ['morning','noon','evening','bedtime'];
   const groups = { morning: [], noon: [], evening: [], bedtime: [], other: [] };
   medications.forEach(med => {
-    const hit = slots.filter(s => med.when[s]);
+    const hit = medTimeKeys(med);
     if (hit.length) hit.forEach(k => groups[k].push(med));
     else groups.other.push(med);
   });
 
-  const drawSection = (label, list) => {
-    if (!list.length) return;
-    if (y > ph - 120) { doc.addPage(); y = 60; }
-    doc.setTextColor(15,46,48); doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  const nameSize = 16;
+  const nameLH = 20;
+  const instrSize = 13;
+  const instrLH = 17;
+  const textInner = pw - m * 2 - 16;
+  const headH = 26;
+
+  const measureMed = (med) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(nameSize);
+    const line = med.name + (med.strength ? ' — ' + med.strength : '') + (med.frequency ? ' · ' + t('freq' + cap(med.frequency)) : '');
+    const nameLines = doc.splitTextToSize(line, textInner);
+    let instrLines = [];
+    if (med.instructions) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(instrSize);
+      instrLines = doc.splitTextToSize(String(med.instructions), textInner - 12);
+    }
+    const h = nameLines.length * nameLH + instrLines.length * instrLH + 10;
+    return { nameLines, instrLines, h };
+  };
+  const drawHeading = (label) => {
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
     doc.text(label, m, y);
-    doc.setDrawColor(226,214,191); doc.setLineWidth(2); doc.line(m, y+6, pw-m, y+6);
-    y += 26;
-    list.forEach(med => {
-      const line = `${med.name}${med.strength ? ' — ' + med.strength : ''}${med.frequency ? ' · ' + t('freq' + cap(med.frequency)) : ''}`;
-      const ls = doc.splitTextToSize(line, pw - m*2 - 20);
-      if (y + ls.length * 20 > ph - 90) { doc.addPage(); y = 60; }
-      doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(15,46,48);
-      doc.text(ls, m+8, y);
-      y += ls.length * 20;
-      if (med.instructions) {
-        const il = doc.splitTextToSize(med.instructions, pw - m*2 - 32);
-        if (y + il.length * 15 > ph - 90) { doc.addPage(); y = 60; }
-        doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.setTextColor(92,111,106);
-        doc.text(il, m+20, y-4);
-        y += il.length * 15 + 2;
-      }
-      y += 6;
-    });
+    doc.setDrawColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.setLineWidth(1.5);
+    doc.line(m, y + 7, pw - m, y + 7);
+    y += headH;
+  };
+  const drawMedBlock = (block) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(nameSize);
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.text(block.nameLines, m + 8, y, { lineHeightFactor: nameLH / nameSize });
+    y += block.nameLines.length * nameLH;
+    if (block.instrLines.length) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(instrSize);
+      doc.text(block.instrLines, m + 20, y, { lineHeightFactor: instrLH / instrSize });
+      y += block.instrLines.length * instrLH;
+    }
     y += 10;
   };
-  drawSection(t('whenMorning').replace(/^[^ ]+ /,''), groups.morning);
-  drawSection(t('whenNoon').replace(/^[^ ]+ /,''), groups.noon);
-  drawSection(t('whenEvening').replace(/^[^ ]+ /,''), groups.evening);
-  drawSection(t('whenBedtime').replace(/^[^ ]+ /,''), groups.bedtime);
+  const drawSection = (label, list) => {
+    if (!list.length) return;
+    const blocks = list.map(measureMed);
+    const total = headH + blocks.reduce((sum, b) => sum + b.h, 0) + 4;
+    const pageBody = bottom - contentTop;
+    const firstNeed = headH + Math.min(blocks[0].h, pageBody);
+    if (total <= pageBody && y + total > bottom) newPage();
+    else if (y + firstNeed > bottom && firstNeed <= pageBody) newPage();
+    let heading = label;
+    const ensureHead = () => {
+      if (y + headH > bottom) newPage();
+      drawHeading(heading);
+    };
+    ensureHead();
+    blocks.forEach(block => {
+      if (block.h <= pageBody && y + block.h > bottom) {
+        newPage();
+        heading = label + ' (' + t('continued') + ')';
+        drawHeading(heading);
+        drawMedBlock(block);
+        return;
+      }
+      if (block.h > pageBody) {
+        const nameH = block.nameLines.length * nameLH;
+        if (y + nameH > bottom) {
+          newPage();
+          heading = label + ' (' + t('continued') + ')';
+          drawHeading(heading);
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(nameSize);
+        doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+        doc.text(block.nameLines, m + 8, y, { lineHeightFactor: nameLH / nameSize });
+        y += nameH;
+        block.instrLines.forEach(line => {
+          if (y + instrLH > bottom) {
+            newPage();
+            heading = label + ' (' + t('continued') + ')';
+            drawHeading(heading);
+          }
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(instrSize);
+          doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+          doc.text(line, m + 20, y);
+          y += instrLH;
+        });
+        y += 10;
+        return;
+      }
+      drawMedBlock(block);
+    });
+    y += 6;
+  };
+
+  drawSection(slotLabel('morning'), groups.morning);
+  drawSection(slotLabel('noon'), groups.noon);
+  drawSection(slotLabel('evening'), groups.evening);
+  drawSection(slotLabel('bedtime'), groups.bedtime);
   drawSection(t('fridgeOther'), groups.other);
 
   if (!medications.length) {
-    doc.setFontSize(12); doc.setTextColor(150,150,150); doc.setFont('helvetica','normal');
-    doc.text(t('noMeds'), m, y+10);
+    doc.setFontSize(12);
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.setFont('helvetica', 'normal');
+    if (y + 16 > bottom) newPage();
+    doc.text(t('noMeds'), m, y + 12);
   }
 
-  // Footer
-  doc.setFontSize(10); doc.setTextColor(92,111,106); doc.setFont('helvetica','normal');
-  doc.text(t('pdfHeaderBrand'), pw/2, ph-34, { align: 'center' });
-  doc.setFontSize(9); doc.setTextColor(150,150,150);
-  doc.text(doc.splitTextToSize(t('pdfFooterDisclaimer'), pw-m*2), pw/2, ph-20, { align: 'center' });
-
+  stampPdfPages(doc, m, identity);
   doc.save(`Hoja-de-Medicamentos-${new Date().toISOString().split('T')[0]}.pdf`);
 }
 
 /* ─── PDF ─── */
 function savePDF() {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+  const m = 32;
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
-  const m = 36;
+  const identity = pdfIdentity(doc, m);
+  const contentTop = identity.contentTop;
+  const bottom = ph - PDF_FOOTER_H - 4;
+  let y = contentTop;
 
-  // Header band
-  doc.setFillColor(15,46,48); doc.rect(0,0,pw,56,'F');
-
-  // Logo
-  if (logoBase64) {
-    try {
-      const logoW = 32; const logoH = 32;
-      doc.addImage(logoBase64, 'PNG', m, 12, logoW, logoH);
-      doc.setTextColor(244,239,230); doc.setFontSize(16); doc.setFont('helvetica','bold');
-      doc.text(t('titleReview'), m + logoW + 10, 36);
-    } catch(e) {
-      doc.setTextColor(244,239,230); doc.setFontSize(18); doc.setFont('helvetica','bold');
-      doc.text(t('titleReview'), m, 36);
-    }
-  } else {
-    doc.setTextColor(244,239,230); doc.setFontSize(18); doc.setFont('helvetica','bold');
-    doc.text(t('titleReview'), m, 36);
-  }
-
-  doc.setFontSize(9); doc.setFont('helvetica','normal');
-  doc.text(t('pdfHeaderBrand'), pw-m, 36, {align:'right'});
-
-  let y = 72;
-
-  // Allergies & Avoid
   const realAllergiesPDF = allergies.filter(a => a.name.trim());
   const realAvoidPDF = avoid.filter(a => a.med.trim());
   if (realAllergiesPDF.length || realAvoidPDF.length) {
-    doc.setFont('helvetica','bold'); doc.setFontSize(10);
-    const boxW = pw - m*2;
-    const textW = boxW - 12;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    const textW = pw - m * 2 - 16;
     const wrapped = [];
     if (realAllergiesPDF.length) {
-      wrapped.push(...doc.splitTextToSize(t('labelAllergy') + ': ' + realAllergiesPDF.map(a => `${a.name}${a.reaction?' ('+a.reaction+')':''}`).join(', '), textW));
+      wrapped.push(...doc.splitTextToSize(t('labelAllergy') + ': ' + realAllergiesPDF.map(a => `${a.name}${a.reaction ? ' (' + a.reaction + ')' : ''}`).join(', '), textW));
     }
     if (realAvoidPDF.length) {
-      wrapped.push(...doc.splitTextToSize(t('labelAvoidMed') + ': ' + realAvoidPDF.map(a => `${a.med}${a.reason?' — '+a.reason:''}`).join(', '), textW));
+      wrapped.push(...doc.splitTextToSize(t('labelAvoidMed') + ': ' + realAvoidPDF.map(a => `${a.med}${a.reason ? ' — ' + a.reason : ''}`).join(', '), textW));
     }
-    const boxH = 12 + wrapped.length * 13;
-    doc.setDrawColor(226,81,47); doc.setLineWidth(2);
-    doc.rect(m, y, boxW, boxH);
-    doc.setTextColor(226,81,47);
-    let by = y + 14;
-    wrapped.forEach(line => { doc.text(line, m+6, by); by += 13; });
-    y += boxH + 12;
+    const boxH = 12 + wrapped.length * 16 + 6;
+    if (y + boxH > bottom) { doc.addPage(); y = contentTop; }
+    doc.setDrawColor(PDF_ALERT[0], PDF_ALERT[1], PDF_ALERT[2]);
+    doc.setLineWidth(1.75);
+    doc.rect(m, y, pw - m * 2, boxH);
+    doc.setTextColor(PDF_ALERT[0], PDF_ALERT[1], PDF_ALERT[2]);
+    let by = y + 20;
+    wrapped.forEach(line => { doc.text(line, m + 8, by); by += 16; });
+    y += boxH + 10;
   }
 
-  // Emergency strip
-  doc.setFillColor(226,81,47); doc.rect(m, y, pw-m*2, 22, 'F');
-  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-  doc.text(t('emergencyStrip'), m+6, y+15);
-  y += 34;
+  const stripH = 30;
+  if (y + stripH > bottom) { doc.addPage(); y = contentTop; }
+  doc.setFillColor(PDF_ALERT[0], PDF_ALERT[1], PDF_ALERT[2]);
+  doc.rect(m, y, pw - m * 2, stripH, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text(t('emergencyStrip'), pw / 2, y + 20, { align: 'center' });
+  y += stripH + 12;
 
-  // Table
-  const headers = ['#', t('labelMedName'), t('labelStrength'), t('labelForm'), t('labelFrequency'), t('labelRoute'), t('labelPurpose'), t('labelInstructions')];
+  const headers = ['#', t('labelMedName'), t('labelStrength'), t('labelForm'), t('labelFrequency'), t('colWhen'), t('colRoute'), t('labelPurpose'), t('labelInstructions')];
   const body = medications.map((med, i) => [
-    String(i+1), med.name, med.strength,
-    med.form ? t('form'+cap(med.form)) : '',
-    med.frequency ? t('freq'+cap(med.frequency)) : '',
-    med.route ? t('route'+cap(med.route)) : '',
-    med.purpose, med.instructions
+    String(i + 1),
+    med.name || '',
+    med.strength || '',
+    med.form ? t('form' + cap(med.form)) : '',
+    med.frequency ? t('freq' + cap(med.frequency)) : '',
+    medWhenText(med),
+    med.route ? t('route' + cap(med.route)) : '',
+    med.purpose || '',
+    med.instructions || ''
   ]);
 
-  if (body.length === 0) {
-    doc.setFontSize(12); doc.setTextColor(150,150,150);
-    doc.text(t('noMeds'), m, y+20);
+  if (!body.length) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.setTextColor(PDF_PINE[0], PDF_PINE[1], PDF_PINE[2]);
+    doc.text(t('noMeds'), m, y + 16);
+    y += 32;
   } else {
     doc.autoTable({
-      startY: y, margin: { left: m, right: m },
-      head: [headers], body,
-      headStyles: { fillColor: [15,46,48], textColor: [244,239,230], fontStyle: 'bold', fontSize: 9 },
-      bodyStyles: { fontSize: 9, textColor: [15,46,48] },
-      alternateRowStyles: { fillColor: [244,239,230] },
-      theme: 'grid', styles: { cellPadding: 4, overflow: 'linebreak', valign: 'middle' },
-      columnStyles: { 0: { cellWidth: 24, halign: 'center' } },
-      didDrawPage: (data) => {
-        // Header on every page
-        doc.setFillColor(15,46,48); doc.rect(0,0,pw,56,'F');
-        if (logoBase64) {
-          try { doc.addImage(logoBase64, 'PNG', m, 12, 32, 32); doc.setTextColor(244,239,230); doc.setFontSize(16); doc.setFont('helvetica','bold'); doc.text(t('titleReview'), m + 42, 36); }
-          catch(e) { doc.setTextColor(244,239,230); doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.text(t('titleReview'), m, 36); }
-        } else {
-          doc.setTextColor(244,239,230); doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.text(t('titleReview'), m, 36);
-        }
-        doc.setFontSize(9); doc.setFont('helvetica','normal');
-        doc.text(t('pdfHeaderBrand'), pw-m, 36, {align:'right'});
-        // Footer on every page
-        doc.setFontSize(9); doc.setTextColor(92,111,106);
-        doc.text(t('pdfHeaderBrand'), m, ph-28);
-        doc.setFontSize(8); doc.setTextColor(150,150,150);
-        doc.text(doc.splitTextToSize(t('pdfFooterDisclaimer'), pw-m*2), m, ph-14);
-        doc.setFontSize(9); doc.setTextColor(150,150,150);
-        doc.text(`${t('pageNumber')} ${data.pageNumber}`, pw-m, ph-28, {align:'right'});
+      startY: y,
+      margin: { top: contentTop, bottom: PDF_FOOTER_H + 4, left: m, right: m },
+      head: [headers],
+      body,
+      theme: 'grid',
+      showHead: 'everyPage',
+      rowPageBreak: 'avoid',
+      headStyles: {
+        fillColor: PDF_PINE,
+        textColor: PDF_CREAM,
+        fontStyle: 'bold',
+        fontSize: 11,
+        valign: 'middle',
+        overflow: 'linebreak',
+        cellPadding: 4
+      },
+      bodyStyles: {
+        fontSize: 11,
+        textColor: PDF_PINE,
+        fontStyle: 'normal',
+        valign: 'top',
+        overflow: 'linebreak'
+      },
+      alternateRowStyles: { fillColor: PDF_PAPER },
+      styles: {
+        font: 'helvetica',
+        fontSize: 11,
+        textColor: PDF_PINE,
+        lineColor: [90, 78, 64],
+        lineWidth: 0.45,
+        overflow: 'linebreak',
+        valign: 'top',
+        cellPadding: { top: 5, right: 3, bottom: 5, left: 3 }
+      },
+      columnStyles: {
+        0: { cellWidth: 24, halign: 'center', valign: 'top' },
+        1: { cellWidth: 100, fontStyle: 'bold' },
+        2: { cellWidth: 62 },
+        3: { cellWidth: 56 },
+        4: { cellWidth: 96 },
+        5: { cellWidth: 88 },
+        6: { cellWidth: 74 },
+        7: { cellWidth: 90 }
       }
     });
-    y = doc.lastAutoTable.finalY + 20;
+    y = doc.lastAutoTable.finalY + 18;
   }
 
-  // Prescribers
-  if (prescribers.length) {
-    if (y > ph - 120) { doc.addPage(); y = 72; }
-    doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(15,46,48);
-    doc.text(t('prescriberLabel'), m, y);
-    y += 16;
-    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
-    prescribers.forEach(p => {
-      const line = `• ${p.name}${p.forMeds.length ? '  —  ' + t('forMeds') + ' ' + p.forMeds.join(', ') : ''}`;
-      const ls = doc.splitTextToSize(line, pw - m*2);
-      doc.text(ls, m, y);
-      y += ls.length * 13;
-    });
-    y += 10;
-  }
+  const prescriberRows = prescribers.map(p => `• ${p.name}${p.forMeds.length ? '  —  ' + t('forMeds') + ' ' + p.forMeds.join(', ') : ''}`);
+  const pharmacyRows = pharmacies.map(p => `• ${p.name}${p.phone ? '  —  ' + p.phone : ''}${p.forMeds.length ? '  —  ' + t('forMeds') + ' ' + p.forMeds.join(', ') : ''}`);
+  y = drawPeopleBlock(doc, y, contentTop, bottom, m, t('prescriberLabel'), prescriberRows);
+  drawPeopleBlock(doc, y, contentTop, bottom, m, t('pharmacyLabel'), pharmacyRows);
 
-  // Pharmacies
-  if (pharmacies.length) {
-    if (y > ph - 120) { doc.addPage(); y = 72; }
-    doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(15,46,48);
-    doc.text(t('pharmacyLabel'), m, y);
-    y += 16;
-    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
-    pharmacies.forEach(p => {
-      const line = `• ${p.name}${p.phone ? '  —  ' + p.phone : ''}${p.forMeds.length ? '  —  ' + t('forMeds') + ' ' + p.forMeds.join(', ') : ''}`;
-      const ls = doc.splitTextToSize(line, pw - m*2);
-      doc.text(ls, m, y);
-      y += ls.length * 13;
-    });
-    y += 10;
-  }
-
+  stampPdfPages(doc, m, identity);
   doc.save(`Medication-List-${new Date().toISOString().split('T')[0]}.pdf`);
 }
 
@@ -2426,6 +2704,26 @@ const LOGO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAA
 
 function loadLogoForPDF() {
   logoBase64 = LOGO_BASE64;
+  try {
+    const size = 160;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = function () {
+      ctx.fillStyle = '#0F2E30';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2);
+      ctx.fill();
+      const pad = Math.round(size * 0.17);
+      ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
+      logoBadge = canvas.toDataURL('image/png');
+    };
+    img.src = LOGO_BASE64;
+  } catch (e) {}
 }
 
 /* ─── SELF-CHECK ─── */
