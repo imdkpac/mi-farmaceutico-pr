@@ -1,6 +1,6 @@
 /* Mi Lista de Medicamentos — offline cache. Serves same-origin GETs from cache first.
    Nothing is ever sent anywhere: this worker only READS from the same origin. */
-const CACHE = 'mf-builder-v2';
+const CACHE = 'mf-builder-v3';
 const ASSETS = [
   '/builder.html', '/logo.png', '/manifest.webmanifest',
   '/fonts/fraunces-var.woff2', '/fonts/dmsans-var.woff2',
