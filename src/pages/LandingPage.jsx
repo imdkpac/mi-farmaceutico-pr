@@ -10,6 +10,20 @@ import { useLanguage } from '../context/LanguageContext';
 import CheckoutModal from '../components/CheckoutModal';
 import { refundCopy } from '../lib/refundPolicy';
 
+function conciergeSpotsEs() {
+  const fallback = '3 espacios disponibles';
+  try {
+    const month = new Date()
+      .toLocaleDateString('es-PR', { month: 'long', timeZone: 'America/Puerto_Rico' })
+      .trim()
+      .toLowerCase();
+    if (!month || !/^[a-záéíóúüñ]+$/.test(month)) return fallback;
+    return `3 espacios disponibles en ${month}`;
+  } catch {
+    return fallback;
+  }
+}
+
 /* ─── Translations ─── */
 const translations = {
   en: {
@@ -259,7 +273,9 @@ const translations = {
             'Coordinación con la familia, la farmacia y los médicos',
             'Agenda primero después de una hospitalización',
           ],
-          spots: 'Hay 3 espacios hasta diciembre de 2026.',
+          get spots() {
+            return conciergeSpotsEs();
+          },
           cta: 'Empezar',
         },
       },
