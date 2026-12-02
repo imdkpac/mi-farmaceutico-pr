@@ -9,10 +9,12 @@ import AprendePage from './pages/AprendePage';
 import Success from './pages/Success';
 import Canceled from './pages/Canceled';
 import AcuerdoPage from './pages/AcuerdoPage';
+import RouteMeta from './components/RouteMeta';
 
 export default function App() {
   return (
     <LanguageProvider>
+      <RouteMeta />
       <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--paper)' }}>
         <Navbar />
         <main className="flex-1">

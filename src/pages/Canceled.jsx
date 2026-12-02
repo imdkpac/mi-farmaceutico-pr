@@ -65,10 +65,10 @@ export default function Canceled() {
         </div>
 
         <div className="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-          <h3 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide flex items-center gap-2">
             <HelpCircle className="w-4 h-4" />
             {t.whatHappened}
-          </h3>
+          </h2>
           <ul className="space-y-2 text-sm text-slate-600">
             {t.reasons.map((reason, i) => (
               <li key={i} className="flex gap-2">
@@ -80,7 +80,7 @@ export default function Canceled() {
         </div>
 
         <div className="mb-8 p-6 bg-blue-50 rounded-2xl border border-blue-200">
-          <h3 className="text-lg font-bold text-slate-900 mb-3">{t.haveQuestions}</h3>
+          <h2 className="text-lg font-bold text-slate-900 mb-3">{t.haveQuestions}</h2>
           <p className="text-sm text-slate-700 mb-4">{t.hereToHelp}</p>
           <div className="space-y-2 text-sm">
             <a href="mailto:portalatin@mifarmaceuticopr.com" className="flex items-center gap-2 text-teal-600 hover:underline">

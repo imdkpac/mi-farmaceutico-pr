@@ -16,7 +16,7 @@ import { refundCopy } from '../lib/refundPolicy';
  */
 const POLICY = refundCopy('es');
 
-const blank = 'border-b border-[#5C6F6A] inline-block min-w-[12rem]';
+const blank = 'border-b border-[#51615D] inline-block min-w-[12rem]';
 
 function Field({ label }) {
   return (

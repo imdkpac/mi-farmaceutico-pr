@@ -194,7 +194,7 @@ export default function NursingHomes() {
               className="overflow-hidden transition hover:brightness-95"
               style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}
             >
-              <button onClick={() => setExpanded(expanded === i ? null : i)} className="w-full text-left p-5 sm:p-6">
+              <button type="button" aria-expanded={expanded === i} onClick={() => setExpanded(expanded === i ? null : i)} className="w-full text-left p-5 sm:p-6">
                 {/* Header row */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-start gap-3">

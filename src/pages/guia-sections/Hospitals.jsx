@@ -113,6 +113,8 @@ export default function Hospitals() {
 
       {/* Emergency toggle */}
       <button
+        type="button"
+        aria-expanded={showEmergencias}
         onClick={() => setShowEmergencias(!showEmergencias)}
         className="w-full flex items-center justify-between p-5 text-left transition"
         style={{ backgroundColor: 'var(--flamboyan)', borderRadius: '28px', color: 'var(--paper)' }}
@@ -128,7 +130,7 @@ export default function Hospitals() {
         <div className="grid gap-4">
           {EMERGENCIAS[lang].map((e, i) => (
             <div key={i} className="p-5" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px', borderLeft: '6px solid var(--flamboyan)' }}>
-              <h4 className="font-display text-lg font-medium text-[#0F2E30] mb-2">{e.condicion}</h4>
+              <h3 className="font-display text-lg font-medium text-[#0F2E30] mb-2">{e.condicion}</h3>
               <p className="font-body text-sm mb-2" style={{ color: 'var(--muted-ink)' }}><strong>Señales:</strong> {e.sintomas}</p>
               <p className="font-body text-sm font-bold" style={{ color: 'var(--flamboyan)' }}>{e.accion}</p>
             </div>
@@ -242,7 +244,7 @@ export default function Hospitals() {
                   const globalIndex = `area-${region}-${i}`;
                   return (
                     <div key={i} className="overflow-hidden transition hover:brightness-95" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-                      <button onClick={() => setExpanded(expanded === globalIndex ? null : globalIndex)} className="w-full text-left p-5 sm:p-6 flex items-start gap-4">
+                      <button type="button" aria-expanded={expanded === globalIndex} onClick={() => setExpanded(expanded === globalIndex ? null : globalIndex)} className="w-full text-left p-5 sm:p-6 flex items-start gap-4">
                         <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: h.emergencias ? 'var(--flamboyan)' : 'var(--pine)' }}>
                           <Heart className="w-6 h-6 text-[#F4EFE6]" strokeWidth={2} />
                         </div>
@@ -317,7 +319,7 @@ export default function Hospitals() {
                   const globalIndex = `spec-${spec}-${i}`;
                   return (
                     <div key={i} className="overflow-hidden" style={{ backgroundColor: 'var(--paper)', borderRadius: '16px' }}>
-                      <button onClick={() => setExpanded(expanded === globalIndex ? null : globalIndex)} className="w-full text-left p-4 flex items-start gap-3">
+                      <button type="button" aria-expanded={expanded === globalIndex} onClick={() => setExpanded(expanded === globalIndex ? null : globalIndex)} className="w-full text-left p-4 flex items-start gap-3">
                         <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: h.emergencias ? 'var(--flamboyan)' : 'var(--pine)' }}>
                           <Heart className="w-5 h-5 text-[#F4EFE6]" strokeWidth={2} />
                         </div>
