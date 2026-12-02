@@ -99,9 +99,9 @@ export default function AprendePage() {
             <div className="w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6" style={{ backgroundColor: 'var(--sand)' }}>
               <Heart className="w-10 h-10" style={{ color: 'var(--muted-ink)' }} />
             </div>
-            <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-4">
+            <h2 className="font-display text-2xl font-medium text-[#0F2E30] mb-4">
               {sections.find((s) => s.id === activeTab)?.label[lang]}
-            </h3>
+            </h2>
             <p className="font-body text-lg mb-8" style={{ color: 'var(--muted-ink)' }}>
               {t.condicionesSoon}
             </p>

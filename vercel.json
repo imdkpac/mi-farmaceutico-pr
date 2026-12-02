@@ -2,9 +2,24 @@
   "rewrites": [
     { "source": "/builder", "destination": "/builder.html" },
     { "source": "/builder/", "destination": "/builder.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/servicios", "destination": "/servicios/index.html" },
+    { "source": "/guia", "destination": "/guia/index.html" },
+    { "source": "/aprende", "destination": "/aprende/index.html" },
+    { "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|servicios/index\\.html$|guia/index\\.html$|aprende/index\\.html$).*)", "destination": "/index.html" }
   ],
   "headers": [
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "text/xml; charset=utf-8" }
+      ]
+    },
     {
       "source": "/builder",
       "headers": [

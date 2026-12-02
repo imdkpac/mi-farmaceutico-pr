@@ -16,7 +16,7 @@ export default {
         paper: '#F4EFE6',
         sand: '#E2D6BF',
         sage: '#A8BDA6',
-        'muted-ink': '#5C6F6A',
+        'muted-ink': '#51615D',
         flamboyan: '#E2512F',
       },
       borderRadius: {

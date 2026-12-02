@@ -125,7 +125,7 @@ export default function Success() {
 
         {sessionData && (
           <div className="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-700 mb-4 uppercase tracking-wide">{t.orderDetails}</h3>
+            <h2 className="text-sm font-semibold text-slate-700 mb-4 uppercase tracking-wide">{t.orderDetails}</h2>
             <div className="space-y-3">
               {sessionData.customer_email && (
                 <div className="flex items-start gap-3">
@@ -159,7 +159,7 @@ export default function Success() {
         )}
 
         <div className="mb-8 p-6 bg-gradient-to-br from-teal-50 to-sky-50 rounded-2xl border border-teal-100">
-          <h3 className="text-lg font-bold text-slate-900 mb-3">{t.whatsNext}</h3>
+          <h2 className="text-lg font-bold text-slate-900 mb-3">{t.whatsNext}</h2>
           <ul className="space-y-3 text-slate-700">
             {t.steps.map((step, i) => (
               <li key={i} className="flex gap-3">

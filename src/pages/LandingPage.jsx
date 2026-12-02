@@ -515,7 +515,7 @@ export default function LandingPage() {
                 <img src="/christian-portalatin.jpg" alt="Christian Alexis Portalatín Cordero, Pharm.D." className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; }} />
               </div>
               <div className="text-center">
-                <h3 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">Christian Alexis Portalatín Cordero, Pharm.D.</h3>
+                <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">Christian Alexis Portalatín Cordero, Pharm.D.</h2>
                 <p className="font-body font-medium mb-4" style={{ color: 'var(--sage)' }}>Clinical Pharmacist</p>
                 <div className="p-3 mb-4 rounded-xl" style={{ backgroundColor: 'var(--flamboyan)' }}>
                   <p className="text-base font-semibold text-[#F4EFE6]">{t.hero.credCentro}</p>
@@ -781,13 +781,19 @@ export default function LandingPage() {
           <div className="space-y-4">
             {faqs.map((faq, i) => (
               <div key={i} className="overflow-hidden" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="w-full flex items-center justify-between p-6 text-left">
+                <button
+                  type="button"
+                  aria-expanded={faqOpen === i}
+                  aria-controls={`faq-answer-${i}`}
+                  onClick={() => setFaqOpen(faqOpen === i ? null : i)}
+                  className="w-full flex items-center justify-between p-6 text-left"
+                >
                   <span className="font-display text-lg font-medium text-[#0F2E30] pr-4">{faq.q}</span>
                   <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: 'var(--muted-ink)' }} strokeWidth={2.5} />
                 </button>
-                {faqOpen === i && (
+                <div id={`faq-answer-${i}`} hidden={faqOpen !== i}>
                   <div className="px-6 pb-6"><p className="font-body leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{faq.a}</p></div>
-                )}
+                </div>
               </div>
             ))}
           </div>
@@ -811,21 +817,21 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-3 gap-8 mb-8">
             <div>
-              <h4 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.contact}</h4>
+              <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.contact}</h3>
               <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
                 <p className="flex items-center gap-2"><Phone className="w-4 h-4" strokeWidth={2.5} />(787) 667-6560</p>
                 <p className="flex items-center gap-2"><Mail className="w-4 h-4" strokeWidth={2.5} />portalatin@mifarmaceuticopr.com</p>
               </div>
             </div>
             <div>
-              <h4 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.quickLinks}</h4>
+              <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.quickLinks}</h3>
               <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
                 <a href="/#how-it-works" className="block hover:text-[#F4EFE6] transition">{t.howItWorks.title}</a>
                 <a href="/#services" className="block hover:text-[#F4EFE6] transition">{t.pricing.sectionTitle}</a>
               </div>
             </div>
             <div>
-              <h4 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.legal}</h4>
+              <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.legal}</h3>
               <p className="font-body text-base mb-2" style={{ color: 'var(--sage)' }}>{t.footer.license}</p>
               <Link to="/acuerdo-de-servicio" className="font-body text-base block hover:text-[#F4EFE6] transition" style={{ color: 'var(--sage)' }}>
                 {lang === 'es' ? 'Acuerdo de servicio' : 'Service agreement'}
