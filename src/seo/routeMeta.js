@@ -12,7 +12,7 @@ export const OG_IMAGE = {
 };
 
 /** Routes emitted as static HTML shells at build time (head only). */
-export const PUBLIC_HTML_ROUTES = ['/', '/servicios', '/guia', '/aprende'];
+export const PUBLIC_HTML_ROUTES = ['/', '/servicios', '/guia', '/aprende', '/guias/influenza'];
 
 export const routeMeta = {
   '/': {
@@ -32,6 +32,11 @@ export const routeMeta = {
   '/aprende': {
     title: 'Aprende sobre tu Salud — Mi Farmacéutico en PR',
     description: 'Información clara sobre sus medicamentos y condiciones de salud comunes.',
+  },
+  '/guias/influenza': {
+    title: 'Gripe en Puerto Rico — Mi Farmacéutico en PR',
+    description:
+      'Admisiones hospitalarias por gripe en Puerto Rico y cobertura de vacunación en adultos mayores, con datos del CDC.',
   },
   '/acuerdo-de-servicio': {
     title: 'Acuerdo de servicio — Mi Farmacéutico en PR',

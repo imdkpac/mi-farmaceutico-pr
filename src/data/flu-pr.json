@@ -1,0 +1,316 @@
+{
+  "consultedOn": "2026-12-04",
+  "admissions": {
+    "datasetId": "vdzy-6i9v",
+    "datasetName": "Weekly Hospital Respiratory Admission Levels and Rates by Jurisdiction, National Healthcare Safety Network (NHSN)",
+    "datasetUrl": "https://data.cdc.gov/d/vdzy-6i9v",
+    "apiUrl": "https://data.cdc.gov/resource/vdzy-6i9v.json",
+    "jurisdiction": "PR",
+    "seriesStart": "2026-04-18",
+    "lowReportingBelowPct": 25,
+    "fields": {
+      "admissions": "totalconfflunewadm",
+      "hospitalsReporting": "totalconfflunewadmhosprep",
+      "percentReporting": "totalconfflunewadmperchosprep"
+    },
+    "weeks": [
+      {
+        "weekEnding": "2026-04-18",
+        "admissions": 84,
+        "hospitalsReporting": null,
+        "percentReporting": null,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-04-25",
+        "admissions": 74,
+        "hospitalsReporting": null,
+        "percentReporting": null,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-05-02",
+        "admissions": 106,
+        "hospitalsReporting": null,
+        "percentReporting": null,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-05-09",
+        "admissions": 68,
+        "hospitalsReporting": 21,
+        "percentReporting": 38.18,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-05-16",
+        "admissions": 72,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-05-23",
+        "admissions": 78,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-05-30",
+        "admissions": 45,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-06-06",
+        "admissions": 70,
+        "hospitalsReporting": 24,
+        "percentReporting": 43.64,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-06-13",
+        "admissions": 52,
+        "hospitalsReporting": 23,
+        "percentReporting": 41.82,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-06-20",
+        "admissions": 24,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-06-27",
+        "admissions": 19,
+        "hospitalsReporting": 20,
+        "percentReporting": 36.36,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-07-04",
+        "admissions": 18,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-07-11",
+        "admissions": 21,
+        "hospitalsReporting": 29,
+        "percentReporting": 52.73,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-07-18",
+        "admissions": 24,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-07-25",
+        "admissions": 25,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-08-01",
+        "admissions": 33,
+        "hospitalsReporting": 25,
+        "percentReporting": 45.45,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-08-08",
+        "admissions": 21,
+        "hospitalsReporting": 25,
+        "percentReporting": 45.45,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-08-15",
+        "admissions": 22,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-08-22",
+        "admissions": 47,
+        "hospitalsReporting": 30,
+        "percentReporting": 54.55,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-08-29",
+        "admissions": 43,
+        "hospitalsReporting": 25,
+        "percentReporting": 45.45,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-09-05",
+        "admissions": 51,
+        "hospitalsReporting": 21,
+        "percentReporting": 38.18,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-09-12",
+        "admissions": 64,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-09-19",
+        "admissions": 103,
+        "hospitalsReporting": 27,
+        "percentReporting": 49.09,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-09-26",
+        "admissions": 104,
+        "hospitalsReporting": 25,
+        "percentReporting": 45.45,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-10-03",
+        "admissions": 81,
+        "hospitalsReporting": 24,
+        "percentReporting": 43.64,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-10-10",
+        "admissions": 184,
+        "hospitalsReporting": 29,
+        "percentReporting": 52.73,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-10-17",
+        "admissions": 176,
+        "hospitalsReporting": 25,
+        "percentReporting": 45.45,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-10-24",
+        "admissions": 236,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-10-31",
+        "admissions": 294,
+        "hospitalsReporting": 28,
+        "percentReporting": 50.91,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-11-07",
+        "admissions": 262,
+        "hospitalsReporting": 26,
+        "percentReporting": 47.27,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-11-14",
+        "admissions": 258,
+        "hospitalsReporting": 23,
+        "percentReporting": 41.82,
+        "lowReporting": false
+      },
+      {
+        "weekEnding": "2026-11-21",
+        "admissions": 114,
+        "hospitalsReporting": 5,
+        "percentReporting": 9.09,
+        "lowReporting": true
+      }
+    ]
+  },
+  "vaccination": {
+    "datasetId": "vh55-3he6",
+    "datasetName": "Influenza Vaccination Coverage for All Ages (6+ Months)",
+    "datasetUrl": "https://data.cdc.gov/d/vh55-3he6",
+    "apiUrl": "https://data.cdc.gov/resource/vh55-3he6.json",
+    "infoUrl": "https://www.cdc.gov/flu/fluvaxview/index.htm",
+    "geography": "Puerto Rico",
+    "vaccine": "Seasonal Influenza",
+    "estimateMonth": 5,
+    "estimateMonthMeaning": "May end-of-season cumulative coverage",
+    "rows": [
+      {
+        "season": "2023-24",
+        "ageKey": "65plus",
+        "sourceDimension": "Greater 65",
+        "estimate": 39.2,
+        "ciLow": 31.4,
+        "ciHigh": 47,
+        "sampleSize": 500,
+        "unreliable": false
+      },
+      {
+        "season": "2023-24",
+        "ageKey": "18to64",
+        "sourceDimension": "18-64 Years",
+        "estimate": 19.3,
+        "ciLow": 15.4,
+        "ciHigh": 23.2,
+        "sampleSize": 1245,
+        "unreliable": false
+      },
+      {
+        "season": "2024-25",
+        "ageKey": "65plus",
+        "sourceDimension": ">=65 Years",
+        "estimate": 59.8,
+        "ciLow": 47.5,
+        "ciHigh": 72.1,
+        "sampleSize": 571,
+        "unreliable": true
+      },
+      {
+        "season": "2024-25",
+        "ageKey": "18to64",
+        "sourceDimension": "18-64 Years",
+        "estimate": 22.7,
+        "ciLow": 18.4,
+        "ciHigh": 27,
+        "sampleSize": 1552,
+        "unreliable": false
+      },
+      {
+        "season": "2025-26",
+        "ageKey": "65plus",
+        "sourceDimension": ">=65 Years",
+        "estimate": 43.3,
+        "ciLow": 37,
+        "ciHigh": 49.6,
+        "sampleSize": 830,
+        "unreliable": false
+      },
+      {
+        "season": "2025-26",
+        "ageKey": "18to64",
+        "sourceDimension": "18-64 Years",
+        "estimate": 23.6,
+        "ciLow": 20.5,
+        "ciHigh": 26.7,
+        "sampleSize": 2094,
+        "unreliable": false
+      }
+    ]
+  }
+}

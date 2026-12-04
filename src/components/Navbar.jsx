@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 const navItems = [
   { path: '/', label: { es: 'Inicio', en: 'Home' } },
   { path: '/guia', label: { es: 'Guía PR', en: 'PR Guide' } },
+  { path: '/guias/influenza', label: { es: 'Gripe', en: 'Flu' } },
   { path: '/aprende', label: { es: 'Aprende', en: 'Learn' } },
   { path: '/servicios', label: { es: 'Servicios', en: 'Services' } },
 ];
