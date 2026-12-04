@@ -74,9 +74,11 @@ export default function InfluenzaPage() {
   if (!view.weeks.length) {
     return (
       <article className="flu-guide" lang={lang}>
-        <div className="flu-col">
-          <h1>{copy.h1}</h1>
-          <p>{copy.empty}</p>
+        <div className="flu-wide">
+          <div className="flu-col">
+            <h1>{copy.h1}</h1>
+            <p>{copy.empty}</p>
+          </div>
         </div>
       </article>
     );
@@ -84,10 +86,12 @@ export default function InfluenzaPage() {
 
   return (
     <article className="flu-guide" lang={lang}>
-      <div className="flu-col">
+      <div className="flu-wide">
         <header className="flu-hero">
-          <h1>{copy.h1}</h1>
-          <p className="flu-lede">{copy.lede}</p>
+          <div className="flu-col">
+            <h1>{copy.h1}</h1>
+            <p className="flu-lede">{copy.lede}</p>
+          </div>
           <div className="flu-glance">
             {view.glance.map((item) => (
               <p key={item.key} className="flu-stat">
@@ -100,8 +104,10 @@ export default function InfluenzaPage() {
         </header>
 
         <section className="flu-section" aria-labelledby="flu-admissions-title">
-          <h2 id="flu-admissions-title">{copy.admissionsTitle}</h2>
-          <p>{copy.admissionsLede}</p>
+          <div className="flu-col">
+            <h2 id="flu-admissions-title">{copy.admissionsTitle}</h2>
+            <p>{copy.admissionsLede}</p>
+          </div>
           <figure className="flu-figure">
             <p className="flu-axis-title">{copy.admissionsAxis}</p>
             <AdmissionsChart
@@ -109,9 +115,13 @@ export default function InfluenzaPage() {
               selectedWeek={week?.weekEnding}
               onSelect={setIndex}
               peak={view.peak}
-              peakText={view.peakText}
+              peakLines={view.peakLines}
+              rise={view.rise}
+              riseText={view.riseText}
               formatTick={(iso) => shortDate(iso, lang)}
             />
+          </figure>
+          <div className="flu-col">
             {readout && (
               <div className="flu-readout" aria-live="polite">
                 {readout.flag ? <p className="flu-flag">{readout.flag}</p> : null}
@@ -140,12 +150,10 @@ export default function InfluenzaPage() {
                 {copy.next}
               </button>
             </div>
-            <figcaption>
-              <p className="flu-note">{copy.admissionsNote}</p>
-              <p className="flu-source">{copy.admissionsSource}</p>
-            </figcaption>
-          </figure>
-          <details className="flu-details">
+            <p className="flu-note">{copy.admissionsNote}</p>
+            <p className="flu-source">{copy.admissionsSource}</p>
+          </div>
+          <details className="flu-details flu-col">
             <summary>{copy.tableSummary}</summary>
             <div className="flu-details-body">
               <DataTable caption={copy.tableCaption} headers={copy.headers} rows={view.tableRows} />
@@ -154,30 +162,30 @@ export default function InfluenzaPage() {
         </section>
 
         <section className="flu-section" aria-labelledby="flu-vax-title">
-          <h2 id="flu-vax-title">{copy.vaxTitle}</h2>
-          <p>{copy.vaxLede}</p>
-          <p>{copy.vaxIntro}</p>
-          <p>{copy.vaxMay}</p>
-          {copy.vaxLatest ? <p>{copy.vaxLatest}</p> : null}
-          {view.previousSentence ? <p>{view.previousSentence}</p> : null}
-          {copy.vaxYounger ? <p>{copy.vaxYounger}</p> : null}
+          <div className="flu-col">
+            <h2 id="flu-vax-title">{copy.vaxTitle}</h2>
+            <p>{copy.vaxLede}</p>
+          </div>
           <figure className="flu-figure">
             <p className="flu-axis-title">{copy.vaxAxis}</p>
             <VaccinationChart rows={view.vaxChart} />
-            <figcaption>
-              <p className="flu-note">{copy.vaxLegend}</p>
-              <p className="flu-source">{copy.vaxSource}</p>
-            </figcaption>
           </figure>
-          <details className="flu-details">
+          <div className="flu-col">
+            <p className="flu-note">{copy.vaxLegend}</p>
+            <p className="flu-source">{copy.vaxSource}</p>
+          </div>
+          <details className="flu-details flu-col">
             <summary>{copy.vaxSummary}</summary>
             <div className="flu-details-body">
+              {view.vaxNotes.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
               <DataTable caption={copy.vaxCaption} headers={copy.vaxHeaders} rows={view.vaxTableRows} />
             </div>
           </details>
         </section>
 
-        <section className="flu-section" aria-labelledby="flu-family-title">
+        <section className="flu-section flu-col" aria-labelledby="flu-family-title">
           <h2 id="flu-family-title">{copy.familyTitle}</h2>
           <p>{copy.familyIntro}</p>
           <p>{copy.familyP1}</p>
@@ -192,7 +200,7 @@ export default function InfluenzaPage() {
           </aside>
         </section>
 
-        <section className="flu-section" aria-labelledby="flu-close-title">
+        <section className="flu-section flu-col" aria-labelledby="flu-close-title">
           <h2 id="flu-close-title">{copy.closeTitle}</h2>
           <p>{copy.closeLede}</p>
           <div className="flu-actions">
@@ -201,7 +209,7 @@ export default function InfluenzaPage() {
           </div>
         </section>
 
-        <footer className="flu-foot">
+        <footer className="flu-foot flu-col">
           <p className="flu-source-line">{copy.footerLine}</p>
           <details className="flu-details">
             <summary>{copy.footerSummary}</summary>

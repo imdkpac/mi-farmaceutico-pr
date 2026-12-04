@@ -9,6 +9,7 @@ const MONTHS_SHORT = {
 };
 
 const GUIDANCE_URL = 'https://www.cdc.gov/flu/highrisk/65over.htm';
+const RISE_WEEK = '2026-10-03';
 
 function parts(iso) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -183,9 +184,9 @@ export function buildView(lang, data) {
       h1: 'La gripe esta temporada en Puerto Rico',
       lede: 'Cifras de los hospitales de la isla, para quien cuida a un adulto mayor en casa o desde lejos.',
       admissionsTitle: 'Admisiones hospitalarias cada semana',
-      admissionsLede: `Nuevas admisiones con gripe confirmada en laboratorio, en hospitales de Puerto Rico, del ${span}. Cada punto es la semana que termina en sábado.`,
+      admissionsLede: `Nuevas admisiones con gripe confirmada en laboratorio, en hospitales de Puerto Rico, del ${span}.`,
       admissionsAxis: 'Admisiones',
-      admissionsNote: `La línea punteada es una semana incompleta: reportó menos del ${threshold}% de los hospitales. Esa semana no cuenta como el pico ni como la última semana completa.`,
+      admissionsNote: `La línea punteada reportó menos del ${threshold}% de los hospitales, y no entra en el pico ni en la última semana completa.`,
       admissionsSource: `Fuente: CDC NHSN (${data.admissions.datasetId}), jurisdicción Puerto Rico. Consultado el ${consulted}.`,
       prev: 'Semana anterior',
       next: 'Semana siguiente',
@@ -193,7 +194,7 @@ export function buildView(lang, data) {
       tableCaption: 'Admisiones semanales por gripe confirmada en Puerto Rico',
       headers: ['Semana que termina', 'Admisiones', 'Hospitales', 'Porcentaje', 'Nota'],
       vaxTitle: 'Vacunación en las últimas tres temporadas',
-      vaxLede: 'Adultos de 65 años o más, comparados con adultos de 18 a 64 años.',
+      vaxLede: 'Adultos de 65 años o más, comparados con adultos de 18 a 64, al cierre de mayo de cada temporada.',
       vaxAxis: 'Porcentaje',
       vaxIntro: 'Estos porcentajes salen de una encuesta. No son un conteo de cada adulto en Puerto Rico, y no son cifras de Estados Unidos.',
       vaxMay: 'El punto de cada barra es el estimado de mayo, el cierre de temporada en este conjunto del CDC.',
@@ -203,7 +204,7 @@ export function buildView(lang, data) {
       vaxYounger: latestYounger
         ? `En adultos de 18 a 64 años, el cierre de ${latestYounger.season} es ${oneDecimal(latestYounger.estimate)}% (intervalo ${oneDecimal(latestYounger.ciLow)}% a ${oneDecimal(latestYounger.ciHigh)}%).`
         : '',
-      vaxLegend: 'La barra roja es de 65 años o más. La barra oscura es de 18 a 64 años. La línea vertical es el intervalo de confianza del 95%.',
+      vaxLegend: 'La barra roja es de 65 años o más, la oscura es de 18 a 64, y la raya vertical es el intervalo del 95%.',
       vaxSource: `Fuente: CDC FluVaxView (${data.vaccination.datasetId}), Puerto Rico. Consultado el ${consulted}.`,
       vaxSummary: 'Ver intervalos de confianza',
       vaxCaption: 'Cobertura de la vacuna contra la gripe en Puerto Rico, cierre de mayo',
@@ -235,9 +236,9 @@ export function buildView(lang, data) {
       h1: 'Flu season in Puerto Rico',
       lede: 'Hospital figures from the island, for anyone caring for an older adult at home or from far away.',
       admissionsTitle: 'Hospital admissions each week',
-      admissionsLede: `New lab-confirmed flu admissions in Puerto Rico hospitals, from ${span}. Each point is the week ending Saturday.`,
+      admissionsLede: `New lab-confirmed flu admissions in Puerto Rico hospitals, from ${span}.`,
       admissionsAxis: 'Admissions',
-      admissionsNote: `The dashed line is an incomplete week: fewer than ${threshold}% of hospitals reported. That week is not the peak and not the latest complete week.`,
+      admissionsNote: `The dashed line is a week when fewer than ${threshold}% of hospitals reported, so it stays out of the peak and the latest complete week.`,
       admissionsSource: `Source: CDC NHSN (${data.admissions.datasetId}), jurisdiction Puerto Rico. Consulted ${consulted}.`,
       prev: 'Previous week',
       next: 'Next week',
@@ -245,7 +246,7 @@ export function buildView(lang, data) {
       tableCaption: 'Weekly lab-confirmed flu admissions in Puerto Rico',
       headers: ['Week ending', 'Admissions', 'Hospitals', 'Percent', 'Note'],
       vaxTitle: 'Vaccination across the last three seasons',
-      vaxLede: 'Adults 65 and older, compared with adults 18 to 64.',
+      vaxLede: 'Adults 65 and older, compared with adults 18 to 64, at the May close of each season.',
       vaxAxis: 'Percent',
       vaxIntro: 'These percentages come from a survey. They are not a count of every adult in Puerto Rico, and they are not United States figures.',
       vaxMay: 'The point on each bar is the May estimate, the end of the season in this CDC dataset.',
@@ -255,7 +256,7 @@ export function buildView(lang, data) {
       vaxYounger: latestYounger
         ? `For adults 18 to 64, the ${latestYounger.season} end-of-season estimate is ${oneDecimal(latestYounger.estimate)}% (interval ${oneDecimal(latestYounger.ciLow)}% to ${oneDecimal(latestYounger.ciHigh)}%).`
         : '',
-      vaxLegend: 'The red bar is ages 65 and older. The dark bar is ages 18 to 64. The vertical line is the 95% confidence interval.',
+      vaxLegend: 'The red bar is ages 65 and older, the dark bar is ages 18 to 64, and the vertical line is the 95% interval.',
       vaxSource: `Source: CDC FluVaxView (${data.vaccination.datasetId}), Puerto Rico. Consulted ${consulted}.`,
       vaxSummary: 'See confidence intervals',
       vaxCaption: 'Flu vaccination coverage in Puerto Rico, May end of season',
@@ -325,6 +326,26 @@ export function buildView(lang, data) {
     { href: GUIDANCE_URL, label: copy.familyLink },
   ];
 
+  const riseWeek = weeks.find((week) => week.weekEnding === RISE_WEEK && !week.lowReporting) || null;
+  const peakLines = peak
+    ? (es
+      ? [`Pico: ${peak.admissions} admisiones`, `semana del ${shortDate(peak.weekEnding, lang)}`]
+      : [`Peak: ${peak.admissions} admissions`, `week of ${shortDate(peak.weekEnding, lang)}`])
+    : [];
+  const riseText = riseWeek
+    ? (es
+      ? `Subida: ${shortDate(riseWeek.weekEnding, lang)}, ${riseWeek.admissions}`
+      : `Rise: ${shortDate(riseWeek.weekEnding, lang)}, ${riseWeek.admissions}`)
+    : '';
+  const vaxNotes = [
+    copy.vaxIntro,
+    copy.vaxMay,
+    copy.vaxLatest,
+    previousSentence,
+    copy.vaxYounger,
+    renamedSentence,
+  ].filter(Boolean);
+
   const glance = [];
   if (peak) {
     glance.push({
@@ -366,7 +387,11 @@ export function buildView(lang, data) {
     vaxChart: toVaxChart(vaxRows),
     vaxRows,
     peakIndex: peak ? weeks.findIndex((week) => week.weekEnding === peak.weekEnding) : 0,
-    peakText: peak ? `${copy.peakWord}, ${peak.admissions}` : '',
+    peakText: peakLines.join(', '),
+    peakLines,
+    rise: riseWeek,
+    riseText,
+    vaxNotes,
     guidanceUrl: GUIDANCE_URL,
     detailParas,
     links,

@@ -22,15 +22,25 @@
   }
 }
 
-.flu-col {
+.flu-wide {
   width: min(100% - 2.5rem, 42rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .flu-wide {
+    width: min(100% - 2.5rem, 72rem);
+  }
+}
+
+.flu-col {
+  width: min(100%, 42rem);
   margin-inline: auto;
 }
 
 .flu-guide h1,
 .flu-guide h2,
 .flu-guide h3,
-.flu-guide button,
 .flu-guide summary {
   font-family: "DM Sans", "Segoe UI", sans-serif;
   color: var(--tinta);
@@ -139,19 +149,27 @@
 
 .flu-chart {
   width: 100%;
-  height: 300px;
+  height: 320px;
   min-width: 0;
   touch-action: pan-y;
 }
 
-@media (min-width: 768px) {
-  .flu-chart {
-    height: 340px;
-  }
-}
-
 .flu-chart-vax {
   height: 280px;
+}
+
+@media (min-width: 1024px) {
+  .flu-chart {
+    height: 420px;
+  }
+
+  .flu-chart-vax {
+    height: 340px;
+  }
+
+  .flu-stat-num {
+    font-size: 3.5rem;
+  }
 }
 
 .flu-readout {
@@ -193,18 +211,19 @@
   }
 }
 
-.flu-btn {
+.flu-guide .flu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: 48px;
-  padding: 0.7rem 1rem;
+  padding: 0.875rem 1.5rem;
   border-radius: var(--radius);
-  border: 1px solid var(--brasa);
+  border: 2px solid var(--brasa);
   background: var(--brasa);
   color: var(--hoja);
-  font: inherit;
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -212,27 +231,36 @@
   cursor: pointer;
 }
 
-.flu-btn:hover {
+.flu-guide a.flu-btn,
+.flu-guide a.flu-btn:hover,
+.flu-guide a.flu-btn:visited,
+.flu-guide button.flu-btn,
+.flu-guide button.flu-btn:hover {
   color: var(--hoja);
   text-decoration: none;
 }
 
-.flu-btn:active:not(:disabled) {
+.flu-guide .flu-btn:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-.flu-btn-quiet {
+.flu-guide .flu-btn-quiet,
+.flu-guide button.flu-btn-quiet,
+.flu-guide button.flu-btn-quiet:hover {
   background: var(--hoja);
   color: var(--tinta);
-  border-color: var(--humo);
+  border: 2px solid var(--brasa);
 }
 
-.flu-btn-quiet:hover {
+.flu-guide .flu-btn-quiet:hover,
+.flu-guide button.flu-btn-quiet:hover {
   background: var(--humo);
   color: var(--tinta);
 }
 
-.flu-btn:disabled {
+.flu-guide .flu-btn:disabled,
+.flu-guide button.flu-btn:disabled,
+.flu-guide button.flu-btn:disabled:hover {
   background: var(--hoja);
   color: var(--ceniza);
   border-color: var(--humo);

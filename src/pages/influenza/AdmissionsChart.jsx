@@ -20,7 +20,29 @@ const LOW = '#6E5C56';
 const MONO = '"DM Mono", ui-monospace, monospace';
 
 function tickStyle() {
-  return { fill: CENIZA, fontSize: 14, fontFamily: MONO };
+  return { fill: CENIZA, fontSize: 16, fontFamily: MONO };
+}
+
+function ChartLabel({ viewBox, lines, fill, size, anchor, dx, dy }) {
+  if (!viewBox || !lines?.length) return null;
+  const x = viewBox.x + dx;
+  const y = viewBox.y + dy;
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fill={fill}
+      fontSize={size}
+      fontFamily={MONO}
+      fontWeight={500}
+      pointerEvents="none"
+    >
+      {lines.map((line, index) => (
+        <tspan key={line} x={x} dy={index === 0 ? 0 : size + 3}>{line}</tspan>
+      ))}
+    </text>
+  );
 }
 
 export default function AdmissionsChart({
@@ -28,7 +50,9 @@ export default function AdmissionsChart({
   selectedWeek,
   onSelect,
   peak,
-  peakText,
+  peakLines,
+  rise,
+  riseText,
   formatTick,
 }) {
   const wrapRef = useRef(null);
@@ -39,6 +63,17 @@ export default function AdmissionsChart({
   const [offset, setOffset] = useState(0);
   const [armed, setArmed] = useState(false);
   const [peakOn, setPeakOn] = useState(true);
+  const [wide, setWide] = useState(false);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const measure = () => setWide(el.clientWidth >= 840);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (reduce !== false || playedRef.current) return undefined;
@@ -146,7 +181,7 @@ export default function AdmissionsChart({
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={rows}
-          margin={{ top: 36, right: 4, left: 0, bottom: 4 }}
+          margin={{ top: wide ? 72 : 52, right: 8, left: 4, bottom: 4 }}
           accessibilityLayer={false}
           onMouseMove={choose}
           onClick={choose}
@@ -160,13 +195,14 @@ export default function AdmissionsChart({
             axisLine={{ stroke: HUMO }}
             minTickGap={28}
             interval="preserveStartEnd"
-            padding={{ left: 8, right: 28 }}
-            height={36}
+            padding={{ left: 16, right: 40 }}
+            tickMargin={12}
+            height={56}
           />
           <YAxis
             domain={[0, yMax]}
             ticks={ticks}
-            width={44}
+            width={52}
             tick={tickStyle()}
             tickLine={false}
             axisLine={false}
@@ -208,7 +244,28 @@ export default function AdmissionsChart({
             connectNulls={false}
             legendType="none"
           />
-          {peakOn && peak ? (
+          {wide && rise && riseText ? (
+            <ReferenceDot
+              x={rise.weekEnding}
+              y={rise.admissions}
+              r={0}
+              fill="none"
+              stroke="none"
+              ifOverflow="visible"
+              label={(props) => (
+                <ChartLabel
+                  viewBox={props.viewBox}
+                  lines={[riseText]}
+                  fill={CENIZA}
+                  size={14}
+                  anchor="middle"
+                  dx={0}
+                  dy={26}
+                />
+              )}
+            />
+          ) : null}
+          {peakOn && peak && peakLines?.length ? (
             <ReferenceDot
               x={peak.weekEnding}
               y={peak.admissions}
@@ -216,14 +273,17 @@ export default function AdmissionsChart({
               fill="none"
               stroke="none"
               ifOverflow="visible"
-              label={{
-                value: peakText,
-                position: 'top',
-                fill: BRASA,
-                fontSize: 15,
-                fontFamily: MONO,
-                offset: 12,
-              }}
+              label={(props) => (
+                <ChartLabel
+                  viewBox={props.viewBox}
+                  lines={peakLines}
+                  fill={BRASA}
+                  size={wide ? 20 : 16}
+                  anchor="end"
+                  dx={-10}
+                  dy={wide ? -48 : -40}
+                />
+              )}
             />
           ) : null}
         </LineChart>

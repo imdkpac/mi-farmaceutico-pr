@@ -29,22 +29,23 @@ export default function VaccinationChart({ rows }) {
           <CartesianGrid vertical={false} stroke={HUMO} />
           <XAxis
             dataKey="season"
-            tick={{ fill: CENIZA, fontSize: 14, fontFamily: MONO }}
+            tick={{ fill: CENIZA, fontSize: 16, fontFamily: MONO }}
             tickLine={false}
             axisLine={{ stroke: HUMO }}
+            height={40}
           />
           <YAxis
             domain={[0, 100]}
             ticks={[0, 25, 50, 75, 100]}
-            width={44}
-            tick={{ fill: CENIZA, fontSize: 14, fontFamily: MONO }}
+            width={52}
+            tick={{ fill: CENIZA, fontSize: 16, fontFamily: MONO }}
             tickLine={false}
             axisLine={false}
           />
-          <Bar dataKey="older" fill={FLAMA} maxBarSize={48} isAnimationActive={false} radius={0}>
+          <Bar dataKey="older" fill={FLAMA} maxBarSize={72} isAnimationActive={false} radius={0}>
             <ErrorBar dataKey="olderError" width={8} stroke={TINTA} strokeWidth={1.5} isAnimationActive={false} />
           </Bar>
-          <Bar dataKey="younger" fill={TINTA} maxBarSize={48} isAnimationActive={false} radius={0}>
+          <Bar dataKey="younger" fill={TINTA} maxBarSize={72} isAnimationActive={false} radius={0}>
             <ErrorBar dataKey="youngerError" width={8} stroke={TINTA} strokeWidth={1.5} isAnimationActive={false} />
           </Bar>
         </BarChart>
