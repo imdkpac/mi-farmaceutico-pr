@@ -1,0 +1,42 @@
+name: Update flu data
+
+on:
+  schedule:
+    # Monday 14:00 UTC. Opens a pull request; never pushes to main.
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: flu-data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Refresh Puerto Rico flu data
+        run: node scripts/update-flu-data.mjs
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          base: main
+          branch: flu-data/weekly
+          delete-branch: true
+          add-paths: src/data/flu-pr.json
+          commit-message: "Update Puerto Rico flu figures from CDC"
+          title: "Update Puerto Rico flu figures"
+          body: |
+            Weekly refresh of `src/data/flu-pr.json` from CDC NHSN (`vdzy-6i9v`) and CDC FluVaxView (`vh55-3he6`).
+
+            The workflow opens this pull request for review. It does not push to `main`.

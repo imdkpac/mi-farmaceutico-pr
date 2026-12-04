@@ -1,0 +1,357 @@
+.flu-guide {
+  --hoja: #fffcfb;
+  --tinta: #3c221c;
+  --flama: #e2512f;
+  --brasa: #8e2e14;
+  --ceniza: #5e514c;
+  --humo: #e4d6d1;
+  --radius: 12px;
+  background: var(--hoja);
+  color: var(--tinta);
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  min-height: calc(100vh - 5rem);
+  padding: 2.75rem 0 4.5rem;
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .flu-guide {
+    font-size: 1.25rem;
+  }
+}
+
+.flu-col {
+  width: min(100% - 2.5rem, 42rem);
+  margin-inline: auto;
+}
+
+.flu-guide h1,
+.flu-guide h2,
+.flu-guide h3,
+.flu-guide button,
+.flu-guide summary {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: var(--tinta);
+}
+
+.flu-guide h1 {
+  font-weight: 700;
+  font-size: clamp(1.85rem, 1.15rem + 2.2vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.85rem;
+  text-wrap: balance;
+}
+
+.flu-guide h2 {
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+
+.flu-guide p {
+  margin: 0 0 0.9rem;
+}
+
+.flu-lede {
+  margin-bottom: 0;
+}
+
+.flu-section {
+  margin-top: 3.75rem;
+}
+
+.flu-guide a {
+  color: var(--brasa);
+  text-underline-offset: 0.18em;
+}
+
+.flu-guide a:hover {
+  color: var(--brasa);
+}
+
+.flu-guide :focus {
+  outline: none;
+}
+
+.flu-guide :focus-visible {
+  outline: 3px solid var(--brasa);
+  outline-offset: 3px;
+}
+
+.flu-glance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--humo);
+}
+
+.flu-stat {
+  margin: 0;
+}
+
+.flu-stat-num {
+  display: block;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 3.15rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.flu-stat-num.is-peak {
+  color: var(--brasa);
+}
+
+.flu-stat-label {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.flu-stat-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ceniza);
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+
+.flu-figure {
+  margin: 1.25rem 0 0;
+}
+
+.flu-axis-title {
+  margin: 0 0 0.25rem;
+  color: var(--ceniza);
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.flu-chart {
+  width: 100%;
+  height: 300px;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+@media (min-width: 768px) {
+  .flu-chart {
+    height: 340px;
+  }
+}
+
+.flu-chart-vax {
+  height: 280px;
+}
+
+.flu-readout {
+  margin-top: 0.85rem;
+  min-height: 7.25rem;
+}
+
+.flu-flag {
+  margin-bottom: 0.15rem;
+  color: var(--brasa);
+  font-weight: 700;
+}
+
+.flu-readout-date,
+.flu-readout-meta {
+  margin-bottom: 0.15rem;
+  color: var(--ceniza);
+}
+
+.flu-readout-value {
+  margin: 0.15rem 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.flu-weeknav,
+.flu-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .flu-weeknav,
+  .flu-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.flu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--brasa);
+  background: var(--brasa);
+  color: var(--hoja);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.flu-btn:hover {
+  color: var(--hoja);
+  text-decoration: none;
+}
+
+.flu-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.flu-btn-quiet {
+  background: var(--hoja);
+  color: var(--tinta);
+  border-color: var(--humo);
+}
+
+.flu-btn-quiet:hover {
+  background: var(--humo);
+  color: var(--tinta);
+}
+
+.flu-btn:disabled {
+  background: var(--hoja);
+  color: var(--ceniza);
+  border-color: var(--humo);
+  cursor: default;
+}
+
+.flu-note,
+.flu-source {
+  color: var(--ceniza);
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.flu-pharmacist {
+  margin-top: 1.5rem;
+  border: 1px solid var(--humo);
+  border-top: 4px solid var(--brasa);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.15rem 1.25rem;
+}
+
+.flu-pharmacist h2 {
+  margin-bottom: 0.55rem;
+}
+
+.flu-todo {
+  font-weight: 600;
+}
+
+.flu-foot {
+  margin-top: 3.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--humo);
+}
+
+.flu-source-line,
+.flu-disclaimer {
+  color: var(--tinta);
+}
+
+.flu-guide summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flu-details-body {
+  padding-bottom: 0.5rem;
+}
+
+.flu-guide ul {
+  margin: 0 0 0.9rem;
+  padding-left: 1.15rem;
+}
+
+.flu-guide li {
+  margin: 0.35rem 0;
+}
+
+.flu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+
+.flu-table th,
+.flu-table td {
+  text-align: left;
+  font-weight: 400;
+  padding: 0.5rem 0.45rem 0.5rem 0;
+  border-bottom: 1px solid var(--humo);
+  vertical-align: top;
+}
+
+.flu-table thead th {
+  font-weight: 600;
+}
+
+.flu-table th:last-child,
+.flu-table td:last-child {
+  padding-right: 0;
+}
+
+.flu-num {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92em;
+}
+
+.flu-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .flu-glance {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .flu-stat + .flu-stat {
+    border-top: 1px solid var(--humo);
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flu-guide,
+  .flu-guide * {
+    scroll-behavior: auto;
+  }
+}

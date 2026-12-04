@@ -37,6 +37,8 @@ function routeHtmlPlugin() {
         '/guia/': '/guia/index.html',
         '/aprende': '/aprende/index.html',
         '/aprende/': '/aprende/index.html',
+        '/guias/influenza': '/guias/influenza/index.html',
+        '/guias/influenza/': '/guias/influenza/index.html',
       };
       if (shells[pathname]) {
         req.url = shells[pathname] + (search ? `?${search}` : '');
