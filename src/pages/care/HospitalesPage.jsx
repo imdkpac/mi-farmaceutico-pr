@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Phone } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
-import CareListingRow from '../../components/care/CareListingRow';
+import CareFacilityCard from '../../components/care/CareFacilityCard';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
 import hospitalsData from '../../data/care/hospitals.json';
@@ -14,8 +14,22 @@ import {
   uniqueSortedMunicipios,
 } from '../../utils/careFormat';
 
-const SPECIALTY_LABELS = {
-  er: { es: 'Sala de emergencias', en: 'Emergency room' },
+// Short 16px badge labels (every badge backed by an official source in hospitals.json)
+const BADGE_LABELS = {
+  er: { es: 'Emergencias 24/7', en: '24/7 ER' },
+  trauma: { es: 'Trauma', en: 'Trauma' },
+  stroke: { es: 'Stroke', en: 'Stroke' },
+  cardiac: { es: 'Corazón', en: 'Heart' },
+  oncology: { es: 'Cáncer', en: 'Cancer' },
+  pediatric: { es: 'Niños', en: 'Children' },
+  psychiatric: { es: 'Psiquiatría', en: 'Psychiatric' },
+  va: { es: 'VA', en: 'VA' },
+  maternity: { es: 'Maternidad', en: 'Maternity' },
+};
+
+// Full labels for filters and inside Detalles
+const SPECIALTY_FULL_LABELS = {
+  er: { es: 'Sala de emergencias 24/7', en: '24/7 emergency room' },
   trauma: { es: 'Centro de Trauma (ASEM)', en: 'Trauma Center (ASEM)' },
   stroke: { es: 'Derrame cerebral certificado (Joint Commission)', en: 'Certified Stroke Center (Joint Commission)' },
   cardiac: { es: 'Cardiovascular especializado', en: 'Specialty cardiovascular' },
@@ -26,7 +40,8 @@ const SPECIALTY_LABELS = {
   va: { es: 'Veteranos (VA)', en: 'Veterans (VA)' },
 };
 
-const SPECIALTY_ORDER = ['er', 'trauma', 'stroke', 'cardiac', 'oncology', 'pediatric', 'psychiatric', 'maternity', 'va'];
+const SPECIALTY_PRIORITY = ['trauma', 'stroke', 'cardiac', 'oncology', 'pediatric', 'psychiatric', 'va', 'maternity'];
+const SPECIALTY_FILTER_ORDER = ['er', ...SPECIALTY_PRIORITY];
 
 const MACRO_REGIONS = [
   { id: 'metro', label: { es: 'Metro', en: 'Metro' }, subRegions: ['San Juan', 'Bayamón', 'Carolina'] },
@@ -34,6 +49,46 @@ const MACRO_REGIONS = [
   { id: 'sur', label: { es: 'Sur', en: 'South' }, subRegions: ['Ponce', 'Guayama'] },
   { id: 'oeste', label: { es: 'Oeste', en: 'West' }, subRegions: ['Mayagüez', 'Aguadilla'] },
   { id: 'norte_centro', label: { es: 'Norte / Centro', en: 'North / Central' }, subRegions: ['Arecibo'] },
+];
+
+// Need-based groups at the top: ONLY hospitals with an official certification/designation in hospitals.json.
+const NEED_GROUPS = [
+  {
+    id: 'cardiac',
+    specialty: 'cardiac',
+    title: { es: 'Ataque al corazón', en: 'Heart attack' },
+    note: {
+      es: 'Llame al 9-1-1; la ambulancia decide el hospital más adecuado.',
+      en: 'Call 9-1-1; the ambulance decides the right hospital.',
+    },
+  },
+  {
+    id: 'stroke',
+    specialty: 'stroke',
+    title: { es: 'Derrame cerebral (stroke)', en: 'Stroke' },
+    note: {
+      es: 'Llame al 9-1-1; estos centros tienen certificación oficial de The Joint Commission.',
+      en: 'Call 9-1-1; these centers hold official Joint Commission certification.',
+    },
+  },
+  {
+    id: 'trauma',
+    specialty: 'trauma',
+    title: { es: 'Trauma o accidente grave', en: 'Major trauma or accident' },
+    note: {
+      es: 'Llame al 9-1-1; la ambulancia coordina el traslado al Centro de Trauma.',
+      en: 'Call 9-1-1; the ambulance coordinates transport to the Trauma Center.',
+    },
+  },
+  {
+    id: 'pediatric',
+    specialty: 'pediatric',
+    title: { es: 'Niños', en: 'Children' },
+    note: {
+      es: 'Llame al 9-1-1; la ambulancia decide el hospital más adecuado.',
+      en: 'Call 9-1-1; the ambulance decides the right hospital.',
+    },
+  },
 ];
 
 function mapRegionToMacro(regionParam) {
@@ -49,30 +104,199 @@ function getMacroRegionId(hospital) {
   return found ? found.id : 'metro';
 }
 
-// Only hospitals with a sourced certification for Trauma (ASEM), Stroke (Joint Commission),
-// or specialized Cardiovascular (statutory public specialty hospital).
-const START_HERE_CENTERS = [
-  {
-    facilityId: '400127',
-    role: { es: 'Trauma grave (único en PR, ASEM)', en: 'Major trauma (PR’s only center, ASEM)' },
-  },
-  {
-    facilityId: '400104',
-    role: { es: 'Derrame cerebral integral (Joint Commission)', en: 'Comprehensive Stroke Center (Joint Commission)' },
-  },
-  {
-    facilityId: '400109',
-    role: { es: 'Derrame cerebral primario (Joint Commission)', en: 'Primary Stroke Center (Joint Commission)' },
-  },
-  {
-    facilityId: '400113',
-    role: { es: 'Derrame cerebral primario (Joint Commission)', en: 'Primary Stroke Center (Joint Commission)' },
-  },
-  {
-    facilityId: '400124',
-    role: { es: 'Cardiovascular especializado (público)', en: 'Specialty cardiovascular (public)' },
-  },
-];
+function getCardBadges(h, lang) {
+  if (h.status === 'closed') {
+    return {
+      badges: [{ label: lang === 'es' ? 'Cerrado' : 'Closed', variant: 'alert' }],
+      extraCount: 0,
+    };
+  }
+  const all = [];
+  if (h.emergency_services && h.specialties.includes('er')) {
+    all.push({ label: BADGE_LABELS.er[lang], variant: 'solid' });
+  }
+  for (const code of SPECIALTY_PRIORITY) {
+    if (h.specialties.includes(code) && h.specialty_sources?.[code]) {
+      all.push({ label: BADGE_LABELS[code][lang], variant: 'sand' });
+    }
+  }
+  return {
+    badges: all.slice(0, 2),
+    extraCount: Math.max(0, all.length - 2),
+  };
+}
+
+// Short, sourced one-line offer (~8 words max, <= 2 lines)
+function getShortOffer(h, lang) {
+  if (h.status === 'closed') {
+    return lang === 'es'
+      ? 'Cerrado (verificado; no acuda a esta facilidad).'
+      : 'Closed (verified; do not go to this facility).';
+  }
+  if (h.facility_id === '400127') {
+    return lang === 'es'
+      ? 'Único centro de trauma en Puerto Rico.'
+      : 'Puerto Rico’s only trauma center.';
+  }
+  if (h.facility_id === '400104') {
+    return lang === 'es'
+      ? 'Centro integral de stroke (Joint Commission).'
+      : 'Comprehensive Stroke Center (Joint Commission).';
+  }
+  if (h.facility_id === '400109' || h.facility_id === '400113') {
+    return lang === 'es'
+      ? 'Centro primario de stroke (Joint Commission).'
+      : 'Primary Stroke Center (Joint Commission).';
+  }
+  if (h.facility_id === '400124') {
+    return lang === 'es'
+      ? 'Hospital público especializado en cuidado cardiovascular.'
+      : 'Public specialty cardiovascular hospital.';
+  }
+  if (h.facility_id === '403301') {
+    return lang === 'es'
+      ? 'Hospital pediátrico público de referencia (CMS).'
+      : 'Public referral children’s hospital (CMS).';
+  }
+  if (h.facility_id === '400138') {
+    return lang === 'es'
+      ? 'Hospital agudo de mujeres y niños (CMS).'
+      : 'Women’s and children’s acute hospital (CMS).';
+  }
+  if (h.facility_id === '400135') {
+    return lang === 'es'
+      ? 'Hospital público especializado en cáncer (UPR).'
+      : 'Public specialty cancer hospital (UPR).';
+  }
+  if (h.facility_id === '400012') {
+    return lang === 'es'
+      ? 'Hospital oncológico especializado sin emergencias.'
+      : 'Specialty oncology hospital without ER.';
+  }
+  if (h.specialties.includes('va')) {
+    return lang === 'es'
+      ? 'Hospital de cuidado agudo para veteranos.'
+      : 'Veterans Administration acute care hospital.';
+  }
+  if (h.specialties.includes('psychiatric')) {
+    return lang === 'es'
+      ? 'Hospital psiquiátrico sin sala de emergencias.'
+      : 'Psychiatric hospital without ER.';
+  }
+  if (h.facility_id === '400134') {
+    return lang === 'es'
+      ? 'Hospital agudo CMS · teléfono por confirmar.'
+      : 'CMS acute hospital · phone to be confirmed.';
+  }
+  if (h.specialties.includes('maternity')) {
+    return lang === 'es'
+      ? 'Hospital agudo con maternidad Birthing-Friendly (CMS).'
+      : 'Acute hospital with CMS Birthing-Friendly maternity.';
+  }
+  if (h.emergency_services) {
+    return lang === 'es'
+      ? 'Hospital general de cuidado agudo (CMS).'
+      : 'General acute care hospital (CMS).';
+  }
+  return lang === 'es'
+    ? 'Hospital registrado en CMS sin emergencias.'
+    : 'CMS-registered hospital without ER.';
+}
+
+function HospitalCard({ h, lang }) {
+  const { badges, extraCount } = getCardBadges(h, lang);
+  const mapUrl = h.address ? mapsSearchUrl(`${h.name}, ${h.address}`) : null;
+
+  return (
+    <CareFacilityCard
+      name={h.name}
+      municipio={h.municipio}
+      badges={badges}
+      extraBadgeCount={extraCount}
+      summary={getShortOffer(h, lang)}
+      summaryTone={h.status === 'closed' ? 'alert' : 'default'}
+      phone={h.status === 'closed' ? null : h.phone}
+      phoneHref={h.status === 'closed' ? null : h.phone_href}
+      mapUrl={mapUrl}
+    >
+      {h.status === 'closed' && h.status_note && (
+        <p className="font-semibold" style={{ color: '#B5381A' }}>
+          {h.status_note[lang]}
+        </p>
+      )}
+
+      {h.phone_note && (
+        <p className="font-medium text-[#0F2E30]">
+          <strong>{lang === 'es' ? 'Teléfono: ' : 'Phone: '}</strong>
+          {h.phone_note[lang]}
+        </p>
+      )}
+
+      {h.former_name && (
+        <p>
+          <strong>{lang === 'es' ? 'Antes conocido como: ' : 'Formerly known as: '}</strong>
+          {h.former_name}
+        </p>
+      )}
+
+      <p>
+        <strong>{lang === 'es' ? 'Dirección: ' : 'Address: '}</strong>
+        {h.address}
+      </p>
+
+      <p>
+        <strong>{lang === 'es' ? 'Tipo (CMS): ' : 'Type (CMS): '}</strong>
+        {h.hospital_type} ({h.ownership})
+      </p>
+
+      {h.specialties.length > 0 && (
+        <div>
+          <p className="font-semibold">
+            {lang === 'es' ? 'Servicios con fuente oficial:' : 'Services with official source:'}
+          </p>
+          <ul className="mt-1 list-disc pl-5 space-y-1">
+            {h.specialties.map((code) => {
+              const src = h.specialty_sources?.[code];
+              return (
+                <li key={code}>
+                  <span>{SPECIALTY_FULL_LABELS[code]?.[lang] || code}</span>
+                  {src && (
+                    <span style={{ color: 'var(--muted-ink)' }}>
+                      {' ('}
+                      <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                        {src.source}
+                      </a>
+                      {')'}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+        {lang === 'es' ? 'Fuente: ' : 'Source: '}
+        <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          {h.source}
+        </a>
+        {' · '}
+        {lang === 'es'
+          ? `CCN ${h.facility_id} · Verificado: ${formatIsoDate(h.verified_on, 'es')} · Estado revisado: ${formatIsoDate(h.status_checked_on, 'es')}`
+          : `CCN ${h.facility_id} · Verified: ${formatIsoDate(h.verified_on, 'en')} · Status checked: ${formatIsoDate(h.status_checked_on, 'en')}`}
+        {h.status_source_url && (
+          <>
+            {' · '}
+            <a href={h.status_source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              {h.status_source}
+            </a>
+          </>
+        )}
+      </p>
+    </CareFacilityCard>
+  );
+}
 
 export default function HospitalesPage() {
   const { lang } = useLanguage();
@@ -83,20 +307,18 @@ export default function HospitalesPage() {
   const [query, setQuery] = useState('');
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
 
-  const hospitalById = useMemo(() => {
-    const map = new Map();
-    for (const h of hospitalsData) map.set(h.facility_id, h);
-    return map;
+  // Build need groups dynamically from active hospitals with verified specialty sources
+  const populatedNeedGroups = useMemo(() => {
+    return NEED_GROUPS.map((group) => ({
+      ...group,
+      hospitals: hospitalsData.filter(
+        (h) =>
+          h.status === 'active' &&
+          h.specialties.includes(group.specialty) &&
+          Boolean(h.specialty_sources?.[group.specialty])
+      ),
+    })).filter((g) => g.hospitals.length > 0);
   }, []);
-
-  const startHereItems = useMemo(
-    () =>
-      START_HERE_CENTERS.map((entry) => ({
-        ...entry,
-        hospital: hospitalById.get(entry.facilityId),
-      })).filter((entry) => entry.hospital),
-    [hospitalById]
-  );
 
   const municipios = useMemo(() => {
     const base = macroRegion
@@ -130,7 +352,6 @@ export default function HospitalesPage() {
   const erActiveCount = hospitalsData.filter((h) => h.status === 'active' && h.emergency_services).length;
   const closedCount = hospitalsData.filter((h) => h.status === 'closed').length;
   const verifiedDate = hospitalsData[0]?.verified_on || '2026-12-05';
-
   const secondaryFilterCount = [municipio, specialty, query].filter(Boolean).length;
 
   const clearFilters = () => {
@@ -141,417 +362,268 @@ export default function HospitalesPage() {
   };
   const hasFilters = Boolean(macroRegion || municipio || specialty || query);
 
-  const renderKeyFact = (h) => {
-    if (h.status === 'closed') {
-      return lang === 'es'
-        ? 'Cerrado (verificado; no acuda a esta facilidad)'
-        : 'Closed (verified; do not go to this facility)';
-    }
-
-    let firstSpecialty = null;
-    for (const code of ['trauma', 'stroke', 'cardiac', 'oncology', 'pediatric', 'psychiatric', 'va', 'maternity']) {
-      if (h.specialties.includes(code)) {
-        firstSpecialty = SPECIALTY_LABELS[code][lang];
-        break;
-      }
-    }
-
-    const phonePendingNote = h.phone_note
-      ? (lang === 'es' ? 'teléfono por confirmar' : 'phone to be confirmed')
-      : null;
-
-    if (h.emergency_services) {
-      return (
-        <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span
-            className="inline-block px-2 py-0.5 rounded text-sm font-semibold tracking-tight"
-            style={{ backgroundColor: 'var(--pine)', color: 'var(--paper)' }}
-          >
-            {lang === 'es' ? 'Emergencias 24/7' : '24/7 ER'}
-          </span>
-          {firstSpecialty && (
-            <span className="font-medium text-[#0F2E30]">{firstSpecialty}</span>
-          )}
-          {phonePendingNote && (
-            <span className="text-sm" style={{ color: 'var(--muted-ink)' }}>
-              {firstSpecialty ? `· ${phonePendingNote}` : phonePendingNote}
-            </span>
-          )}
-        </span>
-      );
-    }
-
-    const parts = [
-      lang === 'es' ? 'Sin sala de emergencias (CMS)' : 'No ER (CMS)',
-      firstSpecialty,
-      phonePendingNote,
-    ].filter(Boolean);
-    return parts.join(' · ');
-  };
-
   return (
     <CareLayout>
-      {/* 1. One concise explanation */}
-      <header className="max-w-[68ch] space-y-2.5">
+      {/* 1. Compact header with one-sentence intro so first need group starts on first screen at 390x844 */}
+      <header className="max-w-[68ch] space-y-2">
         <h1 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-[#0F2E30]">
           {lang === 'es' ? 'Hospitales en Puerto Rico' : 'Hospitals in Puerto Rico'}
         </h1>
-        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Para emergencias médicas agudas, hospitalizaciones o estudios complejos. En una emergencia que amenaza la vida, llame primero al 9-1-1.'
-            : 'For acute medical emergencies, inpatient stays, or complex care. In a life-threatening emergency, call 9-1-1 first.'}
+            ? 'Hospitales en Puerto Rico verificados en CMS, con teléfono, mapa y especialidades con fuente oficial.'
+            : 'Puerto Rico hospitals verified in CMS, with phone, map, and officially sourced specialties.'}
         </p>
       </header>
 
-      {/* 2. "Empiece aquí": 9-1-1 first + only hospitals with sourced Trauma, Stroke, or Cardiovascular certification */}
-      <section
-        aria-label={lang === 'es' ? 'Empiece aquí en una emergencia' : 'Start here in an emergency'}
-        className="mt-6 pt-5 border-t space-y-3"
-        style={{ borderColor: 'var(--sand)' }}
+      {/* 2. Short 9-1-1 band in one line */}
+      <div
+        role="note"
+        className="mt-4 px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-body text-[18px]"
+        style={{ backgroundColor: 'var(--sand)', border: '1px solid #B5381A' }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h2 className="font-display text-xl sm:text-2xl font-medium text-[#0F2E30]">
-            {lang === 'es' ? 'Empiece aquí' : 'Start here'}
-          </h2>
-          <a
-            href="tel:911"
-            className="min-h-[44px] inline-flex items-center gap-1.5 font-body text-base font-semibold underline underline-offset-4 self-start sm:self-auto"
-            style={{ color: 'var(--flamboyan-ink)' }}
-          >
-            <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-            <span>
-              {lang === 'es'
-                ? 'Emergencia grave: llame al 9-1-1 primero'
-                : 'Serious emergency: call 9-1-1 first'}
-            </span>
-          </a>
-        </div>
-
-        <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+        <p className="text-[#0F2E30] leading-snug">
+          <strong style={{ color: '#B5381A' }}>
+            {lang === 'es' ? '¿Emergencia grave? ' : 'Life-threatening emergency? '}
+          </strong>
           {lang === 'es'
-            ? 'Centros con certificación oficial verificada para trauma, derrame cerebral (stroke) o cuidado cardiovascular especializado:'
-            : 'Centers with officially verified certification for trauma, stroke, or specialized cardiovascular care:'}
+            ? 'Llame al 9-1-1 primero; la ambulancia decide el hospital más adecuado.'
+            : 'Call 9-1-1 first; the ambulance decides the best hospital.'}
         </p>
+        <a
+          href="tel:911"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-body text-[16px] font-semibold shrink-0 self-start sm:self-center transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
+          style={{ backgroundColor: '#B5381A', color: '#FFFFFF' }}
+        >
+          <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+          <span>{lang === 'es' ? 'Llamar 9-1-1' : 'Call 9-1-1'}</span>
+        </a>
+      </div>
 
-        <ul className="divide-y border-t border-b" style={{ borderColor: 'var(--sand)' }}>
-          {startHereItems.map(({ facilityId, role, hospital }) => (
-            <li
-              key={facilityId}
-              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-              style={{ borderColor: 'var(--sand)' }}
-            >
-              <div className="min-w-0">
-                <p className="font-body text-sm font-semibold text-[#0F2E30]">{role[lang]}</p>
-                <p className="font-body text-base text-[#0F2E30]">
-                  <span className="font-medium">{hospital.name}</span>{' '}
-                  <span style={{ color: 'var(--muted-ink)' }}>· {hospital.municipio}</span>
-                </p>
-              </div>
-              {hospital.phone && hospital.phone_href && (
-                <a
-                  href={hospital.phone_href}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-body text-base font-semibold tabular-nums border border-[#0F2E30]/25 text-[#0F2E30] hover:bg-[#E2D6BF] transition shrink-0 self-start sm:self-center"
-                >
-                  <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-                  <span>{hospital.phone}</span>
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+      {/* 3. Grouped by need at the top (only sourced certifications/designations) */}
+      <section aria-label={lang === 'es' ? 'Hospitales por necesidad' : 'Hospitals by need'} className="mt-6 space-y-8">
+        {populatedNeedGroups.map((group) => (
+          <div key={group.id} className="space-y-3">
+            <div className="space-y-1">
+              <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
+                {group.title[lang]}
+              </h2>
+              <p className="font-body text-[18px] leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+                {group.note[lang]}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+              {group.hospitals.map((h) => (
+                <HospitalCard key={`${group.id}-${h.id}`} h={h} lang={lang} />
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
-      {/* 3. Centro Médico note in the open page (2–3 plain sentences + ER phone) */}
+      {/* 4. Shortened 2-sentence Centro Médico note */}
       <section
-        aria-label={lang === 'es' ? 'Sobre Centro Médico de Puerto Rico' : 'About Centro Médico de Puerto Rico'}
-        className="mt-5 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        aria-label={lang === 'es' ? 'Centro Médico de Puerto Rico' : 'Centro Médico de Puerto Rico'}
+        className="mt-8 p-4 sm:p-5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         style={{ backgroundColor: 'var(--sand)' }}
       >
-        <p className="font-body text-base leading-relaxed text-[#0F2E30] max-w-[66ch]">
+        <p className="font-body text-[18px] leading-relaxed text-[#0F2E30] max-w-[66ch]">
           <strong>{lang === 'es' ? 'Centro Médico de Puerto Rico (Río Piedras): ' : 'Centro Médico de Puerto Rico (Río Piedras): '}</strong>
           {lang === 'es'
-            ? 'Es un solo campus público donde operan varios hospitales especializados (Adultos, Pediátrico, Municipal de San Juan, Cardiovascular y Cáncer) junto a la sala de emergencias y el único Centro de Trauma de la isla (ASEM). Para la sala de emergencias de ASEM puede llamar directamente.'
-            : 'One public campus houses several specialty hospitals (Adult, Pediatric, San Juan Municipal, Cardiovascular, and Cancer) alongside ASEM’s ER and Puerto Rico’s only Trauma Center. You can call ASEM’s emergency room directly.'}
+            ? 'Un solo campus público reúne varios hospitales especializados junto a la sala de emergencias y el Centro de Trauma de ASEM. Para la sala de emergencias de ASEM, llame al (787) 777-3535.'
+            : 'One public campus brings together several specialty hospitals alongside ASEM’s emergency room and Trauma Center. For ASEM’s emergency room, call (787) 777-3535.'}
         </p>
         <a
           href="tel:7877773535"
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-body text-base font-semibold tabular-nums bg-[#0F2E30] text-[#F4EFE6] hover:opacity-90 transition shrink-0 self-start sm:self-center"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-body text-[16px] font-semibold tabular-nums bg-[#0F2E30] text-[#F4EFE6] hover:opacity-90 transition shrink-0 self-start sm:self-center"
         >
           <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
           <span>(787) 777-3535</span>
         </a>
       </section>
 
-      {/* 4. Region chips visible above the list + mobile "Más filtros" toggle */}
-      <section aria-label={lang === 'es' ? 'Filtros de hospitales' : 'Hospital filters'} className="mt-6 space-y-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={lang === 'es' ? 'Regiones de Puerto Rico' : 'Puerto Rico regions'}>
-          <button
-            type="button"
-            onClick={() => {
-              setMacroRegion('');
-              setMunicipio('');
-            }}
-            aria-pressed={macroRegion === ''}
-            className={`min-h-[44px] px-4 py-2 rounded-full font-body text-base font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] ${
-              macroRegion === ''
-                ? 'bg-[#0F2E30] text-[#F4EFE6]'
-                : 'border border-[#0F2E30]/25 text-[#0F2E30] hover:bg-[#E2D6BF]'
-            }`}
-          >
-            {lang === 'es' ? 'Todas' : 'All'}
-          </button>
-          {MACRO_REGIONS.map((mr) => {
-            const active = macroRegion === mr.id;
-            return (
-              <button
-                key={mr.id}
-                type="button"
-                onClick={() => {
-                  setMacroRegion(active ? '' : mr.id);
-                  setMunicipio('');
-                }}
-                aria-pressed={active}
-                className={`min-h-[44px] px-4 py-2 rounded-full font-body text-base font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] ${
-                  active
-                    ? 'bg-[#0F2E30] text-[#F4EFE6]'
-                    : 'border border-[#0F2E30]/25 text-[#0F2E30] hover:bg-[#E2D6BF]'
-                }`}
-              >
-                {mr.label[lang]}
-              </button>
-            );
-          })}
+      {/* 5. All hospitals by region: region chips + Más filtros */}
+      <section aria-label={lang === 'es' ? 'Todos los hospitales por región' : 'All hospitals by region'} className="mt-10 pt-8 border-t space-y-5" style={{ borderColor: 'var(--sand)' }}>
+        <div className="space-y-3">
+          <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0F2E30]">
+            {lang === 'es' ? 'Todos los hospitales por región' : 'All hospitals by region'}
+          </h2>
 
-          <button
-            type="button"
-            onClick={() => setMoreFiltersOpen((v) => !v)}
-            aria-expanded={moreFiltersOpen}
-            className="sm:hidden min-h-[44px] px-4 py-2 rounded-full font-body text-base font-semibold underline underline-offset-4 text-[#0F2E30] hover:bg-[#E2D6BF] transition"
-          >
-            {moreFiltersOpen
-              ? (lang === 'es' ? 'Ocultar filtros' : 'Hide filters')
-              : (lang === 'es'
-                ? `Más filtros${secondaryFilterCount > 0 ? ` (${secondaryFilterCount})` : ''}`
-                : `More filters${secondaryFilterCount > 0 ? ` (${secondaryFilterCount})` : ''}`)}
-          </button>
-        </div>
-
-        <div className={moreFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-3 gap-3' : 'hidden sm:grid sm:grid-cols-3 gap-3'}>
-          <div>
-            <label htmlFor="hosp-muni" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
-              {lang === 'es' ? 'Municipio' : 'Municipality'}
-            </label>
-            <select
-              id="hosp-muni"
-              value={municipio}
-              onChange={(e) => setMunicipio(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
-              style={{ backgroundColor: 'var(--paper)' }}
-            >
-              <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
-              {municipios.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="hosp-spec" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
-              {lang === 'es' ? 'Servicio confirmado' : 'Verified service'}
-            </label>
-            <select
-              id="hosp-spec"
-              value={specialty}
-              onChange={(e) => setSpecialty(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
-              style={{ backgroundColor: 'var(--paper)' }}
-            >
-              <option value="">{lang === 'es' ? 'Todos los servicios' : 'All services'}</option>
-              {SPECIALTY_ORDER.map((code) => (
-                <option key={code} value={code}>{SPECIALTY_LABELS[code][lang]}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="hosp-search" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
-              {lang === 'es' ? 'Buscar nombre' : 'Search name'}
-            </label>
-            <input
-              id="hosp-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === 'es' ? 'Ej. Auxilio, San Lucas...' : 'e.g. Auxilio, San Lucas...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
-              style={{ backgroundColor: 'var(--paper)' }}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
-          <p>
-            {lang === 'es'
-              ? `Mostrando ${filtered.length} de ${hospitalsData.length} hospitales en CMS (${activeCount} activos, ${erActiveCount} con ER, ${closedCount} cerrados)`
-              : `Showing ${filtered.length} of ${hospitalsData.length} CMS hospitals (${activeCount} active, ${erActiveCount} with ER, ${closedCount} closed)`}
-          </p>
-          {hasFilters && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={lang === 'es' ? 'Regiones de Puerto Rico' : 'Puerto Rico regions'}>
             <button
               type="button"
-              onClick={clearFilters}
-              className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+              onClick={() => {
+                setMacroRegion('');
+                setMunicipio('');
+              }}
+              aria-pressed={macroRegion === ''}
+              className={`min-h-[44px] px-4 py-2 rounded-lg font-body text-[16px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] ${
+                macroRegion === ''
+                  ? 'bg-[#0F2E30] text-[#F4EFE6]'
+                  : 'border border-[#0F2E30]/30 text-[#0F2E30] hover:bg-[#E2D6BF]'
+              }`}
             >
-              {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
+              {lang === 'es' ? 'Todas' : 'All'}
             </button>
+            {MACRO_REGIONS.map((mr) => {
+              const active = macroRegion === mr.id;
+              return (
+                <button
+                  key={mr.id}
+                  type="button"
+                  onClick={() => {
+                    setMacroRegion(active ? '' : mr.id);
+                    setMunicipio('');
+                  }}
+                  aria-pressed={active}
+                  className={`min-h-[44px] px-4 py-2 rounded-lg font-body text-[16px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] ${
+                    active
+                      ? 'bg-[#0F2E30] text-[#F4EFE6]'
+                      : 'border border-[#0F2E30]/30 text-[#0F2E30] hover:bg-[#E2D6BF]'
+                  }`}
+                >
+                  {mr.label[lang]}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setMoreFiltersOpen((v) => !v)}
+              aria-expanded={moreFiltersOpen}
+              className="min-h-[44px] px-4 py-2 rounded-lg font-body text-[16px] font-semibold underline underline-offset-4 text-[#0F2E30] hover:bg-[#E2D6BF] transition"
+            >
+              {moreFiltersOpen
+                ? (lang === 'es' ? 'Ocultar filtros' : 'Hide filters')
+                : (lang === 'es'
+                  ? `Más filtros${secondaryFilterCount > 0 ? ` (${secondaryFilterCount})` : ''}`
+                  : `More filters${secondaryFilterCount > 0 ? ` (${secondaryFilterCount})` : ''}`)}
+            </button>
+          </div>
+
+          {moreFiltersOpen && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label htmlFor="hosp-muni" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+                  {lang === 'es' ? 'Municipio' : 'Municipality'}
+                </label>
+                <select
+                  id="hosp-muni"
+                  value={municipio}
+                  onChange={(e) => setMunicipio(e.target.value)}
+                  className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+                  style={{ backgroundColor: 'var(--paper)' }}
+                >
+                  <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
+                  {municipios.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="hosp-spec" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+                  {lang === 'es' ? 'Servicio confirmado' : 'Verified service'}
+                </label>
+                <select
+                  id="hosp-spec"
+                  value={specialty}
+                  onChange={(e) => setSpecialty(e.target.value)}
+                  className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+                  style={{ backgroundColor: 'var(--paper)' }}
+                >
+                  <option value="">{lang === 'es' ? 'Todos los servicios' : 'All services'}</option>
+                  {SPECIALTY_FILTER_ORDER.map((code) => (
+                    <option key={code} value={code}>{SPECIALTY_FULL_LABELS[code][lang]}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="hosp-search" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+                  {lang === 'es' ? 'Buscar nombre' : 'Search name'}
+                </label>
+                <input
+                  id="hosp-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={lang === 'es' ? 'Ej. Auxilio, San Lucas...' : 'e.g. Auxilio, San Lucas...'}
+                  className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+                  style={{ backgroundColor: 'var(--paper)' }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+            <p>
+              {lang === 'es'
+                ? `Mostrando ${filtered.length} de ${hospitalsData.length} hospitales en CMS (${activeCount} activos, ${erActiveCount} con ER, ${closedCount} cerrados)`
+                : `Showing ${filtered.length} of ${hospitalsData.length} CMS hospitals (${activeCount} active, ${erActiveCount} with ER, ${closedCount} closed)`}
+            </p>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+              >
+                {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Region-grouped 3/2/1 equal-height card grids */}
+        <div className="space-y-8">
+          {groupedByRegion.length === 0 ? (
+            <div className="py-10 border-t space-y-3" style={{ borderColor: 'var(--sand)' }}>
+              <p className="font-body text-[18px] text-[#0F2E30]">
+                {lang === 'es'
+                  ? 'No hay hospitales que coincidan con esos filtros.'
+                  : 'No hospitals match those filters.'}
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="min-h-[44px] px-5 py-2 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30]"
+              >
+                {lang === 'es' ? 'Ver los 59 hospitales' : 'Show all 59 hospitals'}
+              </button>
+            </div>
+          ) : (
+            groupedByRegion.map((group) => (
+              <div key={group.id} className="space-y-4">
+                <h3
+                  className="font-display text-xl sm:text-2xl font-medium text-[#0F2E30] pb-2 border-b"
+                  style={{ borderColor: 'var(--sand)' }}
+                >
+                  {group.label[lang]}{' '}
+                  <span className="font-body text-[16px] font-normal" style={{ color: 'var(--muted-ink)' }}>
+                    ({group.hospitals.length})
+                  </span>
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                  {group.hospitals.map((h) => (
+                    <HospitalCard key={h.id} h={h} lang={lang} />
+                  ))}
+                </div>
+              </div>
+            ))
           )}
         </div>
       </section>
 
-      {/* 5. Listings grouped under region headings */}
-      <section aria-label={lang === 'es' ? 'Listado de hospitales' : 'Hospital list'} className="mt-4 space-y-8">
-        {groupedByRegion.length === 0 ? (
-          <div className="py-10 border-t space-y-3" style={{ borderColor: 'var(--sand)' }}>
-            <p className="font-body text-lg text-[#0F2E30]">
-              {lang === 'es'
-                ? 'No hay hospitales que coincidan con esos filtros.'
-                : 'No hospitals match those filters.'}
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="min-h-[44px] px-5 py-2 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30]"
-            >
-              {lang === 'es' ? 'Ver los 59 hospitales' : 'Show all 59 hospitals'}
-            </button>
-          </div>
-        ) : (
-          groupedByRegion.map((group) => (
-            <div key={group.id}>
-              <h2
-                className="font-display text-xl sm:text-2xl font-medium text-[#0F2E30] pb-2 border-b-2"
-                style={{ borderColor: 'var(--pine)' }}
-              >
-                {group.label[lang]}{' '}
-                <span className="font-body text-base font-normal" style={{ color: 'var(--muted-ink)' }}>
-                  ({group.hospitals.length})
-                </span>
-              </h2>
-
-              <div>
-                {group.hospitals.map((h) => (
-                  <CareListingRow
-                    key={h.id}
-                    name={h.name}
-                    municipio={h.municipio}
-                    keyFact={renderKeyFact(h)}
-                    keyFactTone={h.status === 'closed' ? 'alert' : 'default'}
-                    phone={h.status === 'closed' ? null : h.phone}
-                    phoneHref={h.status === 'closed' ? null : h.phone_href}
-                  >
-                    {h.status === 'closed' && h.status_note && (
-                      <p className="font-semibold" style={{ color: 'var(--flamboyan-ink)' }}>
-                        {h.status_note[lang]}
-                      </p>
-                    )}
-
-                    {h.phone_note && (
-                      <p className="font-medium text-[#0F2E30]">
-                        <strong>{lang === 'es' ? 'Nota sobre teléfono: ' : 'Phone note: '}</strong>
-                        {h.phone_note[lang]}
-                      </p>
-                    )}
-
-                    {h.former_name && (
-                      <p>
-                        <strong>{lang === 'es' ? 'Antes conocido como: ' : 'Formerly known as: '}</strong>
-                        {h.former_name}
-                      </p>
-                    )}
-
-                    <p>
-                      <strong>{lang === 'es' ? 'Dirección: ' : 'Address: '}</strong>
-                      {h.address}{' '}
-                      <a
-                        href={mapsSearchUrl(`${h.name}, ${h.address}`)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline underline-offset-4 font-medium"
-                      >
-                        {lang === 'es' ? 'Ver mapa' : 'Open map'}
-                      </a>
-                    </p>
-
-                    <p>
-                      <strong>{lang === 'es' ? 'Tipo (CMS): ' : 'Type (CMS): '}</strong>
-                      {h.hospital_type} ({h.ownership})
-                    </p>
-
-                    {h.specialties.length > 0 && (
-                      <div>
-                        <p className="font-semibold">
-                          {lang === 'es' ? 'Servicios confirmados por fuente oficial:' : 'Services confirmed by official source:'}
-                        </p>
-                        <ul className="mt-1 list-disc pl-5 space-y-1">
-                          {h.specialties.map((code) => {
-                            const src = h.specialty_sources?.[code];
-                            return (
-                              <li key={code}>
-                                <span>{SPECIALTY_LABELS[code]?.[lang] || code}</span>
-                                {src && (
-                                  <span style={{ color: 'var(--muted-ink)' }}>
-                                    {' ('}
-                                    <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                                      {src.source}
-                                    </a>
-                                    {')'}
-                                  </span>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-
-                    <p className="text-sm pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
-                      {lang === 'es' ? 'Fuente: ' : 'Source: '}
-                      <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                        {h.source}
-                      </a>
-                      {' · '}
-                      {lang === 'es'
-                        ? `CCN ${h.facility_id} · Verificado: ${formatIsoDate(h.verified_on, 'es')} · Estado revisado: ${formatIsoDate(h.status_checked_on, 'es')}`
-                        : `CCN ${h.facility_id} · Verified: ${formatIsoDate(h.verified_on, 'en')} · Status checked: ${formatIsoDate(h.status_checked_on, 'en')}`}
-                      {h.status_source_url && (
-                        <>
-                          {' · '}
-                          <a href={h.status_source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                            {h.status_source}
-                          </a>
-                        </>
-                      )}
-                    </p>
-                  </CareListingRow>
-                ))}
-              </div>
-            </div>
-          ))
-        )}
-      </section>
-
-      {/* Cost note (honest about no published PR ER out-of-pocket figure) */}
-      <section className="mt-8 pt-5 border-t font-body text-base text-[#0F2E30] max-w-[68ch]" style={{ borderColor: 'var(--sand)' }}>
-        <p>
-          <strong>{lang === 'es' ? 'Costo al paciente en sala de emergencias: ' : 'Out-of-pocket ER cost: '}</strong>
-          {lang === 'es'
-            ? 'No existe una cifra oficial publicada de lo que paga un paciente en sala de emergencias en PR; depende de su plan médico (Medicare Advantage, Plan Vital o privado) y sus copagos.'
-            : 'No official published out-of-pocket ER price exists for PR; cost depends on your health plan (Medicare Advantage, Plan Vital, or commercial) and copays.'}
-        </p>
-      </section>
-
-      {/* 6. Single Ver detalles expander */}
+      {/* 6. Single "Ver detalles y fuentes" expander with caveats, costs, closures, and sources */}
       <CareDetailsExpander
+        summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
         notes={[
+          {
+            es: 'Costo al paciente en sala de emergencias: no existe una cifra oficial publicada de lo que paga un paciente en sala de emergencias en Puerto Rico; depende de su plan médico (Medicare Advantage, Plan Vital o privado) y sus copagos.',
+            en: 'Out-of-pocket ER cost: no official published out-of-pocket ER price exists for Puerto Rico; cost depends on your health plan (Medicare Advantage, Plan Vital, or commercial) and copays.',
+          },
           {
             es: 'Incluye los 59 hospitales de Puerto Rico registrados en CMS Hospital General Information, tanto con sala de emergencias como especializados sin sala de emergencias (psiquiátricos y oncológico).',
             en: 'Includes all 59 Puerto Rico hospitals registered in CMS Hospital General Information, both with emergency rooms and specialty hospitals without ERs (psychiatric and oncology).',

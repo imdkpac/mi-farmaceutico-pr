@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
+import CareFacilityCard from '../../components/care/CareFacilityCard';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
@@ -100,6 +101,70 @@ const WHOS_WHO = {
   ],
 };
 
+function MedicareSnfCard({ h, lang }) {
+  const badges = [{ label: 'Medicare', variant: 'solid' }];
+  if (h.overall_rating != null) {
+    badges.push({
+      label: lang === 'es' ? `CMS ${h.overall_rating}/5` : `CMS ${h.overall_rating}/5`,
+      variant: 'sand',
+    });
+  }
+
+  const bedsText = h.certified_beds != null
+    ? `${h.certified_beds} ${lang === 'es' ? 'camas certificadas' : 'certified beds'}`
+    : '';
+  const summary = h.price_confirmed
+    ? `${bedsText ? `${bedsText} · ` : ''}${h.price_confirmed}`
+    : `${bedsText ? `${bedsText} · ` : ''}${lang === 'es' ? 'Llame para precio' : 'Call for rate'}`;
+
+  const mapUrl = h.address ? mapsSearchUrl(`${h.name}, ${h.address}`) : null;
+
+  return (
+    <CareFacilityCard
+      name={h.name}
+      municipio={h.municipio}
+      badges={badges}
+      summary={summary}
+      phone={h.phone}
+      phoneHref={h.phone_href}
+      mapUrl={mapUrl}
+    >
+      <p>
+        <strong>{lang === 'es' ? 'Dirección: ' : 'Address: '}</strong>
+        {h.address}
+      </p>
+      <p>
+        <strong>{lang === 'es' ? 'Certificación: ' : 'Certification: '}</strong>
+        {lang === 'es'
+          ? `Centro de enfermería especializada certificado por Medicare (CCN ${h.ccn})`
+          : `Medicare-certified Skilled Nursing Facility (CCN ${h.ccn})`}
+      </p>
+      <p>
+        <strong>{lang === 'es' ? 'Camas certificadas: ' : 'Certified beds: '}</strong>
+        {h.certified_beds ?? 'N/D'}
+        {h.overall_rating != null && ` · CMS ${h.overall_rating}/5`}
+        {h.last_inspection_date && ` · ${lang === 'es' ? 'Inspección' : 'Survey'}: ${formatIsoDate(h.last_inspection_date, lang)}`}
+      </p>
+      <p>
+        <strong>{lang === 'es' ? 'Precio: ' : 'Rate: '}</strong>
+        {h.price_confirmed
+          ? `${h.price_confirmed}${h.price_confirmed_on ? ` (${formatIsoDate(h.price_confirmed_on, lang)})` : ''}${h.price_notes ? `: ${h.price_notes}` : ''}`
+          : (lang === 'es' ? h.price_reference?.label_es : h.price_reference?.label_en)}
+      </p>
+      <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+        {lang === 'es' ? 'Fuente: ' : 'Source: '}
+        <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          {h.source}
+        </a>
+        {' · '}
+        {lang === 'es'
+          ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
+          : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
+      </p>
+    </CareFacilityCard>
+  );
+}
+
 export default function HogaresPage() {
   const { lang } = useLanguage();
   const [searchParams] = useSearchParams();
@@ -111,22 +176,14 @@ export default function HogaresPage() {
   const [visitGuideOpen, setVisitGuideOpen] = useState(false);
 
   const sulmeStats = costsData.hogares_sulme;
-  const totalResidentialCount = sulmeStats.residential_total_count + nursingHomesData.length;
 
   const typeOptions = useMemo(
     () => [
       {
         value: 'residential',
         label: {
-          es: `Todos los hogares residenciales (${totalResidentialCount.toLocaleString('en-US')})`,
-          en: `All residential care homes (${totalResidentialCount.toLocaleString('en-US')})`,
-        },
-      },
-      {
-        value: 'medicare_snf',
-        label: {
-          es: `Certificados por Medicare (SNF · ${nursingHomesData.length})`,
-          en: `Medicare-certified SNF (${nursingHomesData.length})`,
+          es: `Todos los hogares residenciales licenciados (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
+          en: `All licensed residential care homes (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
         },
       },
       {
@@ -151,33 +208,30 @@ export default function HogaresPage() {
         },
       },
     ],
-    [totalResidentialCount, sulmeStats.day_programs_count]
+    [sulmeStats.residential_total_count, sulmeStats.day_programs_count]
   );
 
-  // Merge 9 CMS Medicare-certified SNFs (shown first) + elder-care SULME licensed establishments
-  const allHomes = useMemo(() => {
-    const cmsTagged = nursingHomesData.map((r) => ({ ...r, _kind: 'medicare_snf', is_residential: true }));
-    const sulmeTagged = hogaresSulmeData.map((r) => ({ ...r, _kind: 'sulme' }));
-    return [...cmsTagged, ...sulmeTagged];
-  }, []);
+  const filteredSnfs = useMemo(() => {
+    if (!region) return nursingHomesData;
+    return nursingHomesData.filter((h) => h.region === region);
+  }, [region]);
 
   const municipios = useMemo(() => {
-    const base = allHomes.filter((h) => {
+    const base = hogaresSulmeData.filter((h) => {
       if (facilityType === 'residential' && !h.is_residential) return false;
       if (facilityType === 'diurno' && h.is_residential) return false;
       if (region && h.region !== region) return false;
       return true;
     });
     return uniqueSortedMunicipios(base);
-  }, [allHomes, region, facilityType]);
+  }, [region, facilityType]);
 
-  const filtered = useMemo(() => {
+  const filteredSulme = useMemo(() => {
     const q = normalizeText(query);
-    return allHomes.filter((h) => {
+    return hogaresSulmeData.filter((h) => {
       if (region && h.region !== region) return false;
       if (municipio && h.municipio !== municipio) return false;
       if (facilityType === 'residential' && !h.is_residential) return false;
-      if (facilityType === 'medicare_snf' && h._kind !== 'medicare_snf') return false;
       if (facilityType === 'Hogar de Cuidado' && h.subtipo !== 'Hogar de Cuidado') return false;
       if (facilityType === 'Hogar Sustituto' && h.subtipo !== 'Hogar Sustituto para Adultos Mayores') return false;
       if (facilityType === 'diurno' && h.is_residential) return false;
@@ -187,9 +241,9 @@ export default function HogaresPage() {
       }
       return true;
     });
-  }, [allHomes, region, municipio, facilityType, query]);
+  }, [region, municipio, facilityType, query]);
 
-  const visible = filtered.slice(0, limit);
+  const visibleSulme = filteredSulme.slice(0, limit);
   const selectedRegionStat = region
     ? sulmeStats.regional_medians.find((r) => r.region === region)
     : null;
@@ -209,16 +263,10 @@ export default function HogaresPage() {
         ? `${h.price_confirmed} (precio confirmado ${formatIsoDate(h.price_confirmed_on, 'es')})`
         : `${h.price_confirmed} (confirmed ${formatIsoDate(h.price_confirmed_on, 'en')})`;
     }
-    if (h._kind === 'medicare_snf') {
-      const beds = h.certified_beds ? `${h.certified_beds} ${lang === 'es' ? 'camas' : 'beds'}` : '';
-      return lang === 'es'
-        ? `Certificado Medicare · ${beds} · Llame para precio`
-        : `Medicare-certified · ${beds} · Call for rate`;
-    }
     const retrieved = h.price_reference?.retrieved_on || h.verified_on;
     if (h.price_reference?.amount != null) {
       const licensePart = h.redacted_privacy && h.license_number
-        ? `${lang === 'es' ? 'Lic.' : 'Lic.'} ${h.license_number} · `
+        ? `Lic. ${h.license_number} · `
         : '';
       return lang === 'es'
         ? `${licensePart}${formatUsd(h.price_reference.amount)}/mes · Tarifa reportada a la Familia · consultado ${formatIsoDate(retrieved, 'es')}`
@@ -243,27 +291,62 @@ export default function HogaresPage() {
             ? 'Hogares y cuidado prolongado en Puerto Rico'
             : 'Nursing homes and care homes in Puerto Rico'}
         </h1>
-        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Para personas mayores que necesitan supervisión diaria o rehabilitación tras una hospitalización. En Puerto Rico solo 9 centros están certificados por Medicare; el resto son hogares residenciales licenciados por el Departamento de la Familia.'
-            : 'For older adults who need daily supervision or post-hospital rehabilitation. Puerto Rico has only 9 Medicare-certified skilled nursing facilities; all other residential elder-care homes are licensed by the Department of the Family.'}
+            ? 'En Puerto Rico solo 9 centros están certificados por Medicare para rehabilitación; el resto son hogares residenciales licenciados por el Departamento de la Familia.'
+            : 'Puerto Rico has only 9 Medicare-certified skilled nursing facilities for rehab; all other residential elder-care homes are licensed by the Department of the Family.'}
         </p>
       </header>
 
-      {/* 2. Key cost line (dynamically computed from residential elder-care SULME data only) */}
-      <section className="mt-6 pt-5 border-t space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
-        <p className="font-body text-lg sm:text-xl font-semibold text-[#0F2E30]">
+      {/* 2. 9 CMS Medicare-certified nursing homes as equal-height cards */}
+      <section aria-label={lang === 'es' ? 'Centros certificados por Medicare' : 'Medicare-certified nursing homes'} className="mt-7 pt-6 border-t space-y-4" style={{ borderColor: 'var(--sand)' }}>
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
+            {lang === 'es'
+              ? `Centros certificados por Medicare (${filteredSnfs.length}${region ? ` en ${region}` : ' en todo PR'})`
+              : `Medicare-certified nursing homes (${filteredSnfs.length}${region ? ` in ${region}` : ' across PR'})`}
+          </h2>
+          <p className="font-body text-[18px] leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+            {lang === 'es'
+              ? 'Medicare tradicional cubre rehabilitación de corto plazo si cualifica; no cubre cuidado residencial de largo plazo.'
+              : 'Original Medicare covers eligible short-term rehab; it does not cover long-term custodial care.'}
+          </p>
+        </div>
+
+        {filteredSnfs.length === 0 ? (
+          <p className="font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+            {lang === 'es'
+              ? `No hay centros certificados por Medicare en la región de ${region}.`
+              : `No Medicare-certified nursing homes are located in the ${region} region.`}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            {filteredSnfs.map((h) => (
+              <MedicareSnfCard key={h.id} h={h} lang={lang} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 3. Key cost line (dynamically computed from residential elder-care SULME data only) */}
+      <section className="mt-9 pt-6 border-t space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
+        <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
           {lang === 'es'
-            ? `Hogar residencial licenciado: tarifa típica ${formatUsd(sulmeStats.median_monthly)}/mes`
-            : `Licensed residential care home: typical rate ${formatUsd(sulmeStats.median_monthly)}/mo`}
+            ? `Hogares licenciados por la Familia (${sulmeStats.residential_total_count.toLocaleString('en-US')} residenciales)`
+            : `Department of the Family licensed homes (${sulmeStats.residential_total_count.toLocaleString('en-US')} residential)`}
+        </h2>
+        <p className="font-body text-[18px] font-semibold text-[#0F2E30] pt-1">
+          {lang === 'es'
+            ? `Tarifa típica reportada: ${formatUsd(sulmeStats.median_monthly)}/mes`
+            : `Typical reported rate: ${formatUsd(sulmeStats.median_monthly)}/mo`}
         </p>
-        <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[16px] max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
             ? `La mitad central reporta entre ${formatUsd(sulmeStats.q1_monthly)} y ${formatUsd(sulmeStats.q3_monthly)} al mes (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} hogares residenciales de adultos mayores en SULME, Departamento de la Familia · consultado ${formatIsoDate(costsData.verified_on, 'es')}; tarifas auto-reportadas).`
             : `The middle half report ${formatUsd(sulmeStats.q1_monthly)} to ${formatUsd(sulmeStats.q3_monthly)} per month (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} elder-care residential homes in SULME, PR Dept. of the Family · retrieved ${formatIsoDate(costsData.verified_on, 'en')}; self-reported rates).`}
         </p>
         {selectedRegionStat && (
-          <p className="font-body text-base font-medium text-[#0F2E30]">
+          <p className="font-body text-[16px] font-medium text-[#0F2E30]">
             {lang === 'es'
               ? `En la región de ${selectedRegionStat.region}: mediana reportada ${formatUsd(selectedRegionStat.median)}/mes (${selectedRegionStat.count} hogares residenciales).`
               : `In the ${selectedRegionStat.region} region: reported median ${formatUsd(selectedRegionStat.median)}/mo (${selectedRegionStat.count} residential homes).`}
@@ -280,14 +363,14 @@ export default function HogaresPage() {
           type="button"
           onClick={() => setVisitGuideOpen((v) => !v)}
           aria-expanded={visitGuideOpen}
-          className="min-h-[44px] w-full flex items-center justify-between gap-4 text-left font-body text-lg font-semibold text-[#0F2E30] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-lg"
+          className="min-h-[44px] w-full flex items-center justify-between gap-4 text-left font-body text-[18px] font-semibold text-[#0F2E30] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-lg"
         >
           <span>
             {lang === 'es'
               ? 'Qué preguntar en su visita y quién es quién en un hogar'
               : 'What to ask on your visit and who’s who in a care home'}
           </span>
-          <span className="text-base font-medium underline underline-offset-4 shrink-0">
+          <span className="text-[16px] font-medium underline underline-offset-4 shrink-0">
             {visitGuideOpen
               ? (lang === 'es' ? 'Ocultar' : 'Hide')
               : (lang === 'es' ? 'Leer guía' : 'Read guide')}
@@ -296,13 +379,13 @@ export default function HogaresPage() {
 
         {visitGuideOpen && (
           <div
-            className="mt-4 p-5 sm:p-6 rounded-2xl space-y-6 font-body text-base leading-relaxed text-[#0F2E30]"
+            className="mt-4 p-5 sm:p-6 rounded-lg space-y-6 font-body text-[16px] leading-relaxed text-[#0F2E30]"
             style={{ backgroundColor: 'var(--sand)' }}
           >
             <div className="space-y-2.5 max-w-[68ch]">
-              <h2 className="font-display text-xl font-medium text-[#0F2E30]">
+              <h3 className="font-display text-xl font-medium text-[#0F2E30]">
                 {lang === 'es' ? 'Qué preguntar en su visita' : 'What to ask on your visit'}
-              </h2>
+              </h3>
               <ul className="list-disc pl-5 space-y-2">
                 {VISIT_QUESTIONS[lang].map((q, idx) => (
                   <li key={idx}>{q}</li>
@@ -311,15 +394,15 @@ export default function HogaresPage() {
             </div>
 
             <div className="space-y-3 pt-4 border-t border-[#0F2E30]/15 max-w-[68ch]">
-              <h2 className="font-display text-xl font-medium text-[#0F2E30]">
+              <h3 className="font-display text-xl font-medium text-[#0F2E30]">
                 {lang === 'es' ? 'Quién es quién en el personal' : 'Who’s who on the care team'}
-              </h2>
+              </h3>
               <dl className="space-y-3.5">
                 {WHOS_WHO[lang].map((entry) => (
                   <div key={entry.role} className="space-y-0.5">
                     <dt className="font-semibold text-[#0F2E30]">{entry.role}</dt>
                     <dd style={{ color: 'var(--muted-ink)' }}>{entry.who}</dd>
-                    <dd className="text-sm font-medium text-[#0F2E30]">{entry.ask}</dd>
+                    <dd className="text-[15px] font-medium text-[#0F2E30]">{entry.ask}</dd>
                   </div>
                 ))}
               </dl>
@@ -328,11 +411,11 @@ export default function HogaresPage() {
         )}
       </section>
 
-      {/* 3. Thumb-friendly filters */}
-      <section aria-label={lang === 'es' ? 'Filtros de hogares' : 'Care home filters'} className="mt-6 space-y-3">
+      {/* 4. Thumb-friendly filters for the 1,015+ SULME list */}
+      <section aria-label={lang === 'es' ? 'Filtros de hogares licenciados' : 'Licensed care home filters'} className="mt-6 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label htmlFor="hogar-type" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-type" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Tipo de centro' : 'Facility type'}
             </label>
             <select
@@ -342,7 +425,7 @@ export default function HogaresPage() {
                 setFacilityType(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               {typeOptions.map((opt) => (
@@ -352,7 +435,7 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-region" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-region" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Región' : 'Region'}
             </label>
             <select
@@ -363,7 +446,7 @@ export default function HogaresPage() {
                 setMunicipio('');
                 setLimit(PAGE_SIZE);
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todas las regiones' : 'All regions'}</option>
@@ -374,7 +457,7 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-muni" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-muni" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Municipio' : 'Municipality'}
             </label>
             <select
@@ -384,7 +467,7 @@ export default function HogaresPage() {
                 setMunicipio(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
@@ -395,7 +478,7 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-search" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-search" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Buscar nombre o licencia' : 'Search name or license'}
             </label>
             <input
@@ -407,17 +490,17 @@ export default function HogaresPage() {
                 setLimit(PAGE_SIZE);
               }}
               placeholder={lang === 'es' ? 'Ej. San Lucas, L08...' : 'e.g. San Lucas, L08...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
           <p>
             {lang === 'es'
-              ? `Mostrando ${visible.length} de ${filtered.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'centros diurnos y CAMPEA' : 'hogares residenciales'}`
-              : `Showing ${visible.length} of ${filtered.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'day centers and CAMPEA' : 'residential homes'}`}
+              ? `Mostrando ${visibleSulme.length} de ${filteredSulme.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'centros diurnos y CAMPEA' : 'hogares residenciales licenciados'}`
+              : `Showing ${visibleSulme.length} of ${filteredSulme.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'day centers and CAMPEA' : 'licensed residential homes'}`}
           </p>
           {hasFilters && (
             <button
@@ -431,11 +514,11 @@ export default function HogaresPage() {
         </div>
       </section>
 
-      {/* Listings */}
-      <section aria-label={lang === 'es' ? 'Listado de hogares' : 'Care homes list'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
-        {visible.length === 0 ? (
+      {/* 5. SULME Listings (rows with search) */}
+      <section aria-label={lang === 'es' ? 'Listado de hogares licenciados' : 'Licensed care homes list'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
+        {visibleSulme.length === 0 ? (
           <div className="py-10 space-y-3">
-            <p className="font-body text-lg text-[#0F2E30]">
+            <p className="font-body text-[18px] text-[#0F2E30]">
               {lang === 'es'
                 ? 'No hay centros que coincidan con esos filtros.'
                 : 'No facilities match those filters.'}
@@ -443,13 +526,13 @@ export default function HogaresPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-5 py-2 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30]"
+              className="min-h-[44px] px-5 py-2 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30]"
             >
               {lang === 'es' ? 'Ver hogares residenciales' : 'Show residential homes'}
             </button>
           </div>
         ) : (
-          visible.map((h) => {
+          visibleSulme.map((h) => {
             const displayName = lang === 'en' ? (h.name_en || h.name) : h.name;
             const phoneDisplay = h.phone
               ? h.phone
@@ -464,14 +547,13 @@ export default function HogaresPage() {
                 name={displayName}
                 municipio={h.redacted_privacy ? '' : h.municipio}
                 keyFact={summarizeFact(h)}
-                keyFactTone={h._kind === 'medicare_snf' ? 'accent' : 'default'}
                 phone={phoneDisplay}
                 phoneHref={h.phone ? h.phone_href : null}
               >
                 {h.redacted_privacy ? (
                   <p>
                     <strong>{lang === 'es' ? 'Municipio: ' : 'Municipality: '}</strong>
-                    {h.municipio} ({lang === 'es' ? 'dirección residencial no publicada por privacidad' : 'residential street address omitted for privacy'})
+                    {h.municipio} ({lang === 'es' ? 'dirección residencial y teléfono particular no publicados por privacidad' : 'residential street address and private phone omitted for privacy'})
                   </p>
                 ) : h.address ? (
                   <p>
@@ -492,54 +574,23 @@ export default function HogaresPage() {
                   <p>
                     <strong>{lang === 'es' ? 'Contacto: ' : 'Contact: '}</strong>
                     {lang === 'es'
-                      ? 'Llame a la Familia para contacto. No publicamos teléfonos personales de personas de contacto.'
-                      : 'Call the PR Department of the Family for contact details. We do not publish personal contact-person phone numbers.'}
+                      ? 'Llame a la Familia para contacto. No publicamos teléfonos personales ni teléfonos de residencias privadas.'
+                      : 'Call the PR Department of the Family for contact details. We do not publish personal contact phones or private home numbers.'}
                   </p>
                 )}
 
-                {h._kind === 'medicare_snf' ? (
-                  <>
-                    <p>
-                      <strong>{lang === 'es' ? 'Certificación: ' : 'Certification: '}</strong>
-                      {lang === 'es'
-                        ? `Centro de enfermería especializada certificado por Medicare (CCN ${h.ccn})`
-                        : `Medicare-certified Skilled Nursing Facility (CCN ${h.ccn})`}
-                    </p>
-                    <p>
-                      <strong>{lang === 'es' ? 'Camas certificadas: ' : 'Certified beds: '}</strong>
-                      {h.certified_beds ?? 'N/D'}
-                      {h.overall_rating != null && (
-                        <>
-                          {' · '}
-                          <strong>{lang === 'es' ? 'Calificación CMS: ' : 'CMS overall rating: '}</strong>
-                          {h.overall_rating}/5
-                        </>
-                      )}
-                      {h.last_inspection_date && (
-                        <>
-                          {' · '}
-                          <strong>{lang === 'es' ? 'Inspección: ' : 'Last survey: '}</strong>
-                          {formatIsoDate(h.last_inspection_date, lang)}
-                        </>
-                      )}
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p>
-                      <strong>{lang === 'es' ? 'Modalidad: ' : 'License type: '}</strong>
-                      {h.subtipo}
-                      {h.capacity != null && ` · ${lang === 'es' ? 'Capacidad' : 'Capacity'}: ${h.capacity}`}
-                    </p>
-                    <p>
-                      <strong>{lang === 'es' ? 'Licencia Familia: ' : 'Dept. of Family license: '}</strong>
-                      {h.license_number || 'N/D'}
-                      {h.license_expires && ` · ${lang === 'es' ? 'Vence' : 'Expires'}: ${formatIsoDate(h.license_expires, lang)}`}
-                      {h.compliance && ` · ${lang === 'es' ? 'Cumplimiento' : 'Compliance'}: ${h.compliance}`}
-                      {h.status && ` (${h.status})`}
-                    </p>
-                  </>
-                )}
+                <p>
+                  <strong>{lang === 'es' ? 'Modalidad: ' : 'License type: '}</strong>
+                  {h.subtipo}
+                  {h.capacity != null && ` · ${lang === 'es' ? 'Capacidad' : 'Capacity'}: ${h.capacity}`}
+                </p>
+                <p>
+                  <strong>{lang === 'es' ? 'Licencia Familia: ' : 'Dept. of Family license: '}</strong>
+                  {h.license_number || 'N/D'}
+                  {h.license_expires && ` · ${lang === 'es' ? 'Vence' : 'Expires'}: ${formatIsoDate(h.license_expires, lang)}`}
+                  {h.compliance && ` · ${lang === 'es' ? 'Cumplimiento' : 'Compliance'}: ${h.compliance}`}
+                  {h.status && ` (${h.status})`}
+                </p>
 
                 {h.price_confirmed ? (
                   <p>
@@ -560,17 +611,13 @@ export default function HogaresPage() {
                 ) : (
                   <p>
                     <strong>{lang === 'es' ? 'Precio: ' : 'Rate: '}</strong>
-                    {h._kind === 'medicare_snf'
-                      ? (lang === 'es'
-                        ? (h.price_reference?.label_es || 'Llame para precio.')
-                        : (h.price_reference?.label_en || 'Call for rate.'))
-                      : (lang === 'es'
-                        ? 'Sin tarifa reportada en SULME; llame para precio.'
-                        : 'No rate reported in SULME; call for rate.')}
+                    {lang === 'es'
+                      ? 'Sin tarifa reportada en SULME; llame para precio.'
+                      : 'No rate reported in SULME; call for rate.'}
                   </p>
                 )}
 
-                <p className="text-sm pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+                <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                   {lang === 'es' ? 'Fuente: ' : 'Source: '}
                   <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                     {h.source}
@@ -585,23 +632,24 @@ export default function HogaresPage() {
           })
         )}
 
-        {filtered.length > visible.length && (
+        {filteredSulme.length > visibleSulme.length && (
           <div className="pt-6">
             <button
               type="button"
               onClick={() => setLimit((n) => n + PAGE_SIZE)}
-              className="min-h-[44px] px-6 py-2.5 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] transition"
+              className="min-h-[44px] px-6 py-2.5 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] transition"
             >
               {lang === 'es'
-                ? `Mostrar ${Math.min(PAGE_SIZE, filtered.length - visible.length)} más (${filtered.length - visible.length} restantes)`
-                : `Show ${Math.min(PAGE_SIZE, filtered.length - visible.length)} more (${filtered.length - visible.length} remaining)`}
+                ? `Mostrar ${Math.min(PAGE_SIZE, filteredSulme.length - visibleSulme.length)} más (${filteredSulme.length - visibleSulme.length} restantes)`
+                : `Show ${Math.min(PAGE_SIZE, filteredSulme.length - visibleSulme.length)} more (${filteredSulme.length - visibleSulme.length} remaining)`}
             </button>
           </div>
         )}
       </section>
 
-      {/* 4. Single Ver detalles expander */}
+      {/* 6. Single Ver detalles y fuentes expander */}
       <CareDetailsExpander
+        summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
         notes={[
           {
             es: 'Tarifas SULME: cada hogar reporta su tarifa mensual al Departamento de la Familia al tramitar o renovar su licencia. Mostramos la fecha en que consultamos el registro público; confirme siempre la tarifa vigente y lo que incluye directamente con el hogar. La mediana y la gráfica incluyen únicamente hogares residenciales de adultos mayores (excluyen centros diurnos/CAMPEA y hogares de discapacidad).',
@@ -612,8 +660,8 @@ export default function HogaresPage() {
             en: 'Traditional Medicare covers eligible short-term rehab in the 9 Medicare-certified skilled nursing facilities, not long-term custodial care in uncertified residential homes.',
           },
           {
-            es: 'Privacidad: nunca publicamos nombres de personas de contacto, correos personales ni teléfonos que pertenezcan a la persona de contacto registrada en SULME. Para Hogares Sustitutos y registros a nombre de personas naturales, mostramos únicamente "Hogar Sustituto licenciado", su municipio y su número de licencia, sin nombre personal ni dirección residencial.',
-            en: 'Privacy: we never publish contact-person names, personal emails, or phone numbers belonging to the SULME contact person. For Hogar Sustituto homes and individual-named records, we show only "Licensed Hogar Sustituto", municipality, and license number, with no personal name or home address.',
+            es: 'Privacidad: nunca publicamos nombres de personas de contacto, correos personales ni teléfonos que pertenezcan a la persona de contacto registrada en SULME. Para Hogares Sustitutos y registros a nombre de personas naturales, mostramos únicamente "Hogar Sustituto licenciado", su municipio y su número de licencia, sin nombre personal, sin dirección residencial y sin teléfono particular.',
+            en: 'Privacy: we never publish contact-person names, personal emails, or phone numbers belonging to the SULME contact person. For Hogar Sustituto homes and individual-named records, we show only "Licensed Hogar Sustituto", municipality, and license number, with no personal name, home address, or private phone number.',
           },
           {
             es: 'Derechos del residente y querellas: Oficina del Procurador de las Personas de Edad Avanzada (OPPEA), (787) 721-6121.',
@@ -628,7 +676,7 @@ export default function HogaresPage() {
         ]}
       />
 
-      {/* 5. One honest coordination line */}
+      {/* 7. One honest coordination line */}
       <CareCoordinationLine
         text={{
           es: 'Al mudar a un familiar a un hogar, las recetas suelen pasar por médicos nuevos, farmacias del centro y personal rotativo, donde es fácil que queden medicamentos duplicados o dosis desactualizadas. Si busca supervisión farmacéutica independiente para esa transición, vea nuestros servicios o agende una consulta gratuita.',

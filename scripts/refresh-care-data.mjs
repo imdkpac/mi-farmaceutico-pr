@@ -68,9 +68,17 @@ const EXCLUDED_SUBTIPOS = new Set([
 ]);
 
 // Business / institutional keywords used to identify non-personal establishments.
-// Deliberately excludes words that are common Spanish given names (Luz, Paz, Esperanza, Amor, Fe, Sol, Rosa).
+// Deliberately excludes words that are common Spanish given names (Luz, Paz, Esperanza, Amor, Fe, Sol, Rosa)
+// and excludes "dba" so "DBA <Owner Name> / <Business Name>" strips the owner half cleanly.
 const BUSINESS_WORD_RE =
-  /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|dba|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|campea|casmpea|casm|camed|municipio|municipal|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
+  /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|campea|casmpea|casm|camed|municipio|municipal|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
+
+// Unincorporated "Inst. / Institución <Person/Surnames>" records lacking any business/facility noun
+const PERSONAL_INST_IDS = new Set([
+  'sulme-16042', // Institución Alvarado Colón
+  'sulme-2020',  // INST. DE JESUS MELENDEZ
+  'sulme-225',   // INST. MANUEL ACEVEDO ROSARIO
+]);
 
 // Official 78 Puerto Rico municipios mapped to their canonical spelling and Departamento de la Familia region.
 const MUNICIPIO_TO_REGION = {
@@ -531,11 +539,11 @@ async function run() {
       const rawName = cleanSpaces(r.NB_ESTABLECIMIENTO);
 
       // Privacy rule: redact ALL Hogar Sustituto entries AND any entry whose name lacks a business keyword
-      // (private individuals operating from a personal residence).
+      // or is an unincorporated personal-name Institución (private individuals operating from a personal residence).
       const isHogarSustituto = subtipo.startsWith('Hogar Sustituto');
       const cleanedSlashName = stripEmbeddedOwnerFromSlashName(rawName);
       const hasBusinessWord = BUSINESS_WORD_RE.test(cleanedSlashName);
-      const redactedPrivacy = isHogarSustituto || !hasBusinessWord;
+      const redactedPrivacy = isHogarSustituto || !hasBusinessWord || PERSONAL_INST_IDS.has(id);
 
       const displayNameEs = redactedPrivacy
         ? `Hogar Sustituto licenciado · ${municipio}`
@@ -544,11 +552,16 @@ async function run() {
         ? `Licensed Hogar Sustituto · ${municipio}`
         : normalizeSulmeName(cleanedSlashName);
 
-      // Never output NU_TELEFONO_CONTACTO (state contact-person phone) as listing phone.
-      // Only output NU_TELEFONO_HOGAR when it exists AND differs from NU_TELEFONO_CONTACTO.
+      // Never output ANY phone on redacted private-residence listings (removes all 35 Hogar Sustituto home phones),
+      // and never output NU_TELEFONO_CONTACTO (state contact-person phone) on any listing.
       const hogarDigits = normalizeDigits(r.NU_TELEFONO_HOGAR);
       const contactoDigits = normalizeDigits(r.NU_TELEFONO_CONTACTO);
-      const hasDistinctFacilityPhone = Boolean(hogarDigits && hogarDigits.length === 10 && hogarDigits !== contactoDigits);
+      const hasDistinctFacilityPhone = Boolean(
+        !redactedPrivacy &&
+        hogarDigits &&
+        hogarDigits.length === 10 &&
+        hogarDigits !== contactoDigits
+      );
       const phone = hasDistinctFacilityPhone ? formatPhone(r.NU_TELEFONO_HOGAR) : null;
       const phoneHref = hasDistinctFacilityPhone ? telHref(phone) : null;
 
