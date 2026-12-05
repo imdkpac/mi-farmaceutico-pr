@@ -1,4 +1,4 @@
 id,price_confirmed,price_confirmed_on,price_notes
-cms-nh-405030,$4500/mes,2026-12-05,Tarifa privada confirmada por teléfono; habitación compartida
-sulme-1001,$2100/mes,2026-12-05,Incluye comidas y lavandería; medicamentos aparte
-cms-hh-407001,$0 con Medicare/Plan Vital; privado $85/visita,2026-12-05,Requiere orden médica para cubierta
+EXAMPLE-001,$4500/mes,2026-12-05,Ejemplo solamente: reemplace con un ID real antes de importar
+EXAMPLE-002,$2100/mes,2026-12-05,Ejemplo solamente: incluye comidas y lavandería
+EXAMPLE-003,Privado $85/visita,2026-12-05,Ejemplo solamente: reemplace con un ID real antes de importar

@@ -1,8 +1,10 @@
 {
   "verified_on": "2026-12-05",
   "hogares_sulme": {
-    "total_establishments": 1256,
-    "residential_reporting_count": 1009,
+    "total_elder_establishments": 1162,
+    "residential_total_count": 1015,
+    "day_programs_count": 147,
+    "residential_reporting_count": 961,
     "hogar_cuidado_reporting_count": 817,
     "median_monthly": 1900,
     "q1_monthly": 1600,
@@ -13,8 +15,8 @@
     "regional_medians": [
       {
         "region": "Carolina",
-        "count": 53,
-        "median": 2300,
+        "count": 50,
+        "median": 2250,
         "q1": 1900,
         "q3": 2500
       },
@@ -27,23 +29,23 @@
       },
       {
         "region": "Caguas",
-        "count": 107,
+        "count": 99,
         "median": 2000,
         "q1": 1850,
         "q3": 2350
       },
       {
         "region": "Humacao",
-        "count": 71,
-        "median": 2000,
+        "count": 61,
+        "median": 1950,
         "q1": 1800,
-        "q3": 2225
+        "q3": 2200
       },
       {
         "region": "Ponce",
-        "count": 124,
+        "count": 113,
         "median": 1900,
-        "q1": 1600,
+        "q1": 1650,
         "q3": 2000
       },
       {
@@ -55,7 +57,7 @@
       },
       {
         "region": "Arecibo",
-        "count": 122,
+        "count": 113,
         "median": 1800,
         "q1": 1500,
         "q3": 2000
@@ -76,17 +78,17 @@
       },
       {
         "region": "Aguadilla",
-        "count": 101,
+        "count": 94,
         "median": 1600,
-        "q1": 1300,
+        "q1": 1400,
         "q3": 1900
       }
     ],
     "source": "Departamento de la Familia de PR (SULME)",
     "source_url": "https://sulme.familia.pr.gov/mapaPublico",
     "year": 2026,
-    "note_es": "Calculado directamente de las tarifas mensuales auto-reportadas por establecimientos residenciales licenciados en SULME (excluyendo valores atípicos menores de $300 o mayores de $12,000).",
-    "note_en": "Computed directly from self-reported monthly rates for licensed residential homes in SULME (excluding outliers below $300 or above $12,000)."
+    "note_es": "Calculado directamente de las tarifas mensuales auto-reportadas por hogares residenciales de adultos mayores licenciados en SULME (Hogar de Cuidado y Hogar Sustituto para Adultos Mayores; excluye centros diurnos/CAMPEA, hogares de discapacidad y valores atípicos menores de $300 o mayores de $12,000).",
+    "note_en": "Computed directly from self-reported monthly rates for licensed elder-care residential homes in SULME (Hogar de Cuidado and Hogar Sustituto para Adultos Mayores; excludes day centers/CAMPEA, disability homes, and outliers below $300 or above $12,000)."
   },
   "home_care": {
     "care_com_hourly_min": 16,
@@ -103,10 +105,10 @@
     "bls_year": 2025
   },
   "home_health": {
-    "medicare_covered_cost": 0,
-    "medicare_source": "Medicare.gov — Home health services",
+    "medicare_original_cost": 0,
+    "medicare_source": "Medicare.gov: Home health services",
     "medicare_source_url": "https://www.medicare.gov/coverage/home-health-services",
-    "plan_vital_source": "ASES — Plan Vital (Carta Normativa 24-0828-1)",
+    "plan_vital_source": "ASES: Plan Vital (Carta Normativa 24-0828-1)",
     "plan_vital_source_url": "https://www.ases.pr.gov/plan-vital",
     "private_pay_available": false,
     "year": 2026

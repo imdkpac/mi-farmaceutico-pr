@@ -22,7 +22,9 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Refresh verified datasets from CMS, SULME, and ADFAN
+      - name: Refresh verified datasets from CMS, SULME, and ADFAN (with >15% drop safety guard)
+        env:
+          REFRESH_SUMMARY_FILE: /tmp/refresh-summary.md
         run: node scripts/refresh-care-data.mjs
 
       - name: Check for data changes
@@ -47,8 +49,14 @@ jobs:
           git add src/data/care/
           git commit -m "chore(data): monthly care directory refresh (${DATE})"
           git push origin "$BRANCH"
+          {
+            echo "Actualización mensual desde fuentes oficiales (CMS Care Compare, SULME Departamento de la Familia y ADFAN). Revise los cambios antes de aprobar; nada se publica automáticamente."
+            echo ""
+            echo "### Conteo de registros"
+            cat /tmp/refresh-summary.md
+          } > /tmp/pr-refresh-body.md
           gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "Actualización mensual del directorio de cuido (${DATE})" \
-            --body "Actualización automática desde fuentes oficiales (CMS Care Compare, SULME Departamento de la Familia y ADFAN). Revise los cambios antes de aprobar; nada se publica automáticamente."
+            --body-file /tmp/pr-refresh-body.md

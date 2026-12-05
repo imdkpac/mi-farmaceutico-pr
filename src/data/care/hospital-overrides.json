@@ -1,5 +1,5 @@
 {
-  "_comment": "Manual hospital closure checks, renames, and officially sourced specialties merged into CMS Hospital General Information (xubh-q36u) during refresh. Only add specialties confirmed by an official source.",
+  "_comment": "Manual hospital closure checks, renames, phone verification notes, and officially sourced specialties merged into CMS Hospital General Information (xubh-q36u) during refresh. Only add specialties confirmed by an official source.",
   "checked_on": "2026-12-05",
   "hospitals": {
     "400004": {
@@ -17,11 +17,11 @@
       "status_checked_on": "2026-12-05",
       "former_name": "HIMA San Pablo Humacao",
       "status_note": {
-        "es": "Cerrado desde el 3 de diciembre de 2025; el Departamento de Salud confirmó en abril de 2026 que no existe plan de reapertura. Todavía aparece en CMS; en Humacao, las salas de emergencia abiertas son Ryder Memorial y Menonita Humacao.",
-        "en": "Closed since December 3, 2025; the PR Department of Health confirmed in April 2026 there is no reopening plan. Still listed in CMS; open ERs in Humacao are Ryder Memorial and Menonita Humacao."
+        "es": "Cerrado desde diciembre de 2025 (perdió su licencia el 5 de diciembre de 2025). CMS terminó su acuerdo de proveedor de Medicare con vigencia al 29 de septiembre de 2026 (aviso público de CMS del 14 de septiembre de 2026). Todavía aparece en el listado CMS Care Compare; en Humacao, las salas de emergencia abiertas son Ryder Memorial y Menonita Humacao.",
+        "en": "Closed since December 2025 (lost its operating license December 5, 2025). CMS terminated its Medicare provider agreement effective September 29, 2026 (CMS public notice September 14, 2026). Still appears in CMS Care Compare; open ERs in Humacao are Ryder Memorial and Menonita Humacao."
       },
-      "status_source": "Departamento de Salud de PR / El Nuevo Día (abr 2026)",
-      "status_source_url": "https://www.elnuevodia.com/negocios/empresas-comercios/notas/sin-plan-de-reapertura-hope-medical-center-a-cuatro-meses-de-su-cierre/"
+      "status_source": "Aviso público de terminación de CMS (14 sep 2026)",
+      "status_source_url": "https://www.cms.gov/files/document/hope-medical-center-llc-pdf.pdf"
     },
     "400109": {
       "former_name": "HIMA San Pablo Bayamón",
@@ -32,8 +32,8 @@
             "es": "Centro Primario de Derrame Cerebral (Stroke)",
             "en": "Primary Stroke Center"
           },
-          "source": "The Joint Commission (certificación vigente, verificado nov 2026)",
-          "url": "https://www.jointcommission.org/"
+          "source": "The Joint Commission / Programa de Stroke, Hospital Auxilio Mutuo San Pablo",
+          "url": "https://auxiliosanpablo.com/programa-de-stroke.php"
         }
       ]
     },
@@ -143,7 +143,11 @@
       "former_name": "Hospital Oriente"
     },
     "400134": {
-      "former_name": "San Jorge Children's Hospital"
+      "former_name": "San Jorge Children's Hospital",
+      "phone_note": {
+        "es": "Teléfono registrado en CMS con código de Florida (904): teléfono por confirmar.",
+        "en": "Phone listed in CMS has a Florida (904) area code: phone to be confirmed."
+      }
     },
     "400137": {
       "former_name": "Doctors' Center Hospital Dorado"

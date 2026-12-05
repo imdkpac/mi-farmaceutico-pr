@@ -72,12 +72,12 @@ export default function EnfermeriaPage() {
     const count = a.services.length;
     if (count > 0) {
       return lang === 'es'
-        ? `Medicare/Plan Vital $0 elegible · ${count} servicios CMS · Llame para precio privado`
-        : `$0 eligible Medicare/Plan Vital · ${count} CMS services · Call for private rate`;
+        ? `Medicare Original: $0 si cualifica · ${count} servicios CMS · Confirme con su plan`
+        : `Original Medicare: $0 if eligible · ${count} CMS services · Confirm with your plan`;
     }
     return lang === 'es'
-      ? 'Medicare/Plan Vital $0 elegible · Llame para precio privado'
-      : '$0 eligible Medicare/Plan Vital · Call for private rate';
+      ? 'Medicare Original: $0 si cualifica · Confirme con su plan'
+      : 'Original Medicare: $0 if eligible · Confirm with your plan';
   };
 
   return (
@@ -96,17 +96,17 @@ export default function EnfermeriaPage() {
         </p>
       </header>
 
-      {/* 2. Key cost line (Medicare & Plan Vital $0; honest about no reliable PR private-pay figure) */}
+      {/* 2. Key cost line (Original Medicare $0 if eligible; Advantage / Plan Vital per plan) */}
       <section className="mt-6 py-5 border-t border-b space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
         <p className="font-body text-lg sm:text-xl font-semibold text-[#0F2E30]">
           {lang === 'es'
-            ? `$0 con Medicare o Plan Vital elegible (${hhCost.year})`
-            : `$0 with eligible Medicare or Plan Vital (${hhCost.year})`}
+            ? `Medicare Original: $0 si cualifica (orden médica y confinado al hogar).`
+            : `Original Medicare: $0 if eligible (doctor order and homebound).`}
         </p>
         <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Medicare y Plan Vital (ASES) cubren servicios de salud en el hogar a $0 cuando un médico los ordena y el paciente está confinado al hogar (homebound). No existe una tarifa privada confiable publicada para Puerto Rico; llame a cada agencia para cotización privada.'
-            : 'Medicare and Plan Vital (ASES) cover skilled home health at $0 when a doctor orders it and the patient is homebound. No reliable private-pay rate is published for Puerto Rico; call each agency directly for private-pay quotes.'}
+            ? `Medicare Advantage o Plan Vital: según su plan. Confirme con su plan (${hhCost.year}). No existe una tarifa privada confiable publicada para Puerto Rico; llame a cada agencia para cotización privada.`
+            : `Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan (${hhCost.year}). No reliable private-pay rate is published for Puerto Rico; call each agency directly for private-pay quotes.`}
         </p>
       </section>
 
@@ -289,8 +289,8 @@ export default function EnfermeriaPage() {
             en: 'Includes all 39 Medicare-certified home health agencies in Puerto Rico per CMS Care Compare. The municipality shown is the main office; most agencies serve surrounding towns across their region.',
           },
           {
-            es: 'Cobertura de Medicare y Plan Vital: cubre enfermería clínica intermitente y terapias a $0 cuando existe orden médica y certificación de confinamiento al hogar (homebound). Para equipo médico duradero (DME) bajo Medicare Original puede aplicar 20 % de coaseguro; confirme reglas de su plan Medicare Advantage o aseguradora de Plan Vital.',
-            en: 'Medicare and Plan Vital coverage: covers intermittent skilled nursing and therapy at $0 with a doctor order and homebound certification. Under Original Medicare, 20% coinsurance may apply to durable medical equipment; confirm rules with your Medicare Advantage or Plan Vital carrier.',
+            es: 'Cobertura: Medicare Original cubre enfermería clínica intermitente y terapias a $0 si el paciente cualifica (orden médica y confinado al hogar). En Medicare Advantage o Plan Vital, la cobertura y posibles copagos dependen de su plan. Para equipo médico duradero (DME) bajo Medicare Original puede aplicar 20 % de coaseguro. Confirme con su plan.',
+            en: 'Coverage: Original Medicare covers intermittent skilled nursing and therapy at $0 if the patient qualifies (doctor order and homebound). Under Medicare Advantage or Plan Vital, coverage and any copays depend on your plan. Under Original Medicare, 20% coinsurance may apply to durable medical equipment. Confirm with your plan.',
           },
           {
             es: 'Tarifas privadas: no se encontró una fuente oficial confiable para visitas privadas de enfermería en Puerto Rico, por lo que no publicamos estimados. Las cotizaciones confirmadas por teléfono aparecerán con fecha a medida que el equipo las verifique.',

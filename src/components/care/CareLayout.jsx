@@ -13,7 +13,10 @@ export default function CareLayout({ showSubNav = true, children }) {
   const { lang } = useLanguage();
 
   return (
-    <div className="min-h-[calc(100dvh-5rem)] flex flex-col" style={{ backgroundColor: 'var(--paper)', color: 'var(--pine)' }}>
+    <div
+      className="min-h-[calc(100dvh-5rem)] flex flex-col"
+      style={{ backgroundColor: 'var(--paper)', color: 'var(--pine)', '--muted-ink': '#354A46' }}
+    >
       {showSubNav && (
         <nav
           aria-label={lang === 'es' ? 'Áreas de cuido' : 'Care areas'}
@@ -69,8 +72,8 @@ export default function CareLayout({ showSubNav = true, children }) {
             </p>
             <p className="text-sm">
               {lang === 'es'
-                ? 'Lic. Farm. PR #006687 · Emergencias: llame al 9-1-1.'
-                : 'PR Pharm. Lic. #006687 · Emergencies: call 9-1-1.'}
+                ? 'Emergencias: llame al 9-1-1.'
+                : 'Emergencies: call 9-1-1.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0">

@@ -22,9 +22,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -58,9 +58,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -94,9 +94,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -130,9 +130,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -165,9 +165,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -201,9 +201,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -237,9 +237,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -273,9 +273,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -309,9 +309,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -342,9 +342,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -371,9 +371,9 @@
     "services": [],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -407,9 +407,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -441,9 +441,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -477,9 +477,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -513,9 +513,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -549,9 +549,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -583,9 +583,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -617,9 +617,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -652,9 +652,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -687,9 +687,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -723,9 +723,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -759,9 +759,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -794,9 +794,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -829,9 +829,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -865,9 +865,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -901,9 +901,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -937,9 +937,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -973,9 +973,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1009,9 +1009,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1045,9 +1045,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1078,9 +1078,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1114,9 +1114,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1150,9 +1150,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1186,9 +1186,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1219,9 +1219,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1255,9 +1255,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1291,9 +1291,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1327,9 +1327,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },
@@ -1363,9 +1363,9 @@
     ],
     "medicare_certified": true,
     "price_reference": {
-      "amount": 0,
-      "label_es": "$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado",
-      "label_en": "$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate",
+      "amount": null,
+      "label_es": "Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.",
+      "label_en": "Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.",
       "source": "Medicare.gov / ASES Plan Vital",
       "source_url": "https://www.medicare.gov/coverage/home-health-services"
     },

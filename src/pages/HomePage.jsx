@@ -12,7 +12,7 @@ const translations = {
     phonePrompt: '¿Prefiere hablar con un farmacéutico?',
     agreement: 'Acuerdo de servicio',
     emergency: 'Emergencias: 9-1-1',
-    license: 'Lic. Farm. PR #006687 · Práctica farmacéutica independiente',
+    license: 'Práctica farmacéutica independiente',
   },
   en: {
     heading: 'Start your free, private medication list here',
@@ -21,7 +21,7 @@ const translations = {
     phonePrompt: 'Prefer to speak with a pharmacist?',
     agreement: 'Service agreement',
     emergency: 'Emergencies: 9-1-1',
-    license: 'PR Pharm. Lic. #006687 · Independent pharmacy practice',
+    license: 'Independent pharmacy practice',
   },
 };
 

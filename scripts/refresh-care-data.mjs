@@ -3,12 +3,26 @@
  * Refreshes verified Puerto Rico caregiving directory JSON files from official public sources:
  *   1. CMS Hospital General Information (xubh-q36u)
  *   2. CMS Nursing Home Provider Information (4pq5-n9py)
- *   3. PR Departamento de la Familia SULME public map (establishment-level fields only)
+ *   3. PR Departamento de la Familia SULME public map (elder-care only, privacy-redacted)
  *   4. PR Departamento de la Familia / ADFAN Registro de Cuidadores Informales (program-level fields only)
  *   5. CMS Home Health Care Agencies (6jpm-sxkc)
  *
- * Privacy guard: never exports staff names, personal contacts, or personal email addresses.
- * Usage: node scripts/refresh-care-data.mjs
+ * Privacy guards:
+ *   - Never exports staff names, contact-person names, or personal emails.
+ *   - Excludes "Hogar Sustituto para Personas con Discapacidad" (elder care only).
+ *   - Redacts all Hogar Sustituto listings and any listing whose name appears to be a private
+ *     person's name (no business word) to "Hogar Sustituto licenciado · [municipio]" with
+ *     license number and municipio only (no personal name, no street address, no map pin).
+ *   - Never outputs the SULME contact-person phone (NU_TELEFONO_CONTACTO) as a listing phone;
+ *     if NU_TELEFONO_HOGAR is blank or equals NU_TELEFONO_CONTACTO, leaves phone null and sets
+ *     contact_via_familia: true.
+ *
+ * Safety guard:
+ *   - Aborts with non-zero exit (without writing files) if any dataset is empty or drops >15%
+ *     compared to the currently committed JSON file (pass --force to override during intentional
+ *     schema/filter changes).
+ *
+ * Usage: node scripts/refresh-care-data.mjs [--force]
  */
 
 import fs from 'node:fs/promises';
@@ -19,6 +33,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../src/data/care');
 
 const VERIFIED_ON = new Date().toISOString().slice(0, 10);
+const FORCE = process.argv.includes('--force');
 
 const SOURCES = {
   cmsHospitals: {
@@ -37,7 +52,7 @@ const SOURCES = {
     endpoint: 'https://sulme.familia.pr.gov/mapaPublico/getEstablecimientos',
   },
   adfanSupport: {
-    name: 'ADFAN — Departamento de la Familia de PR (Servicios de Apoyo)',
+    name: 'ADFAN: Departamento de la Familia de PR (Servicios de Apoyo)',
     url: 'https://cuidadoresinformales.familia.pr.gov/servicios',
     endpoint: 'https://cuidadoresinformales.familia.pr.gov/api/servicios',
   },
@@ -47,6 +62,15 @@ const SOURCES = {
     endpoint: 'https://data.cms.gov/provider-data/api/1/datastore/query/6jpm-sxkc/0',
   },
 };
+
+const EXCLUDED_SUBTIPOS = new Set([
+  'Hogar Sustituto para Personas con Discapacidad',
+]);
+
+// Business / institutional keywords used to identify non-personal establishments.
+// Deliberately excludes words that are common Spanish given names (Luz, Paz, Esperanza, Amor, Fe, Sol, Rosa).
+const BUSINESS_WORD_RE =
+  /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|dba|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|campea|casmpea|casm|camed|municipio|municipal|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
 
 // Official 78 Puerto Rico municipios mapped to their canonical spelling and Departamento de la Familia region.
 const MUNICIPIO_TO_REGION = {
@@ -130,7 +154,6 @@ const MUNICIPIO_TO_REGION = {
   'Yauco': 'Ponce',
 };
 
-// Sub-areas / barrios that appear in CMS citytown -> canonical PR municipio
 const CITY_ALIASES = {
   'HATO REY': 'San Juan',
   'RIO PIEDRAS': 'San Juan',
@@ -226,7 +249,6 @@ function titleCase(str) {
 function normalizeSulmeName(raw) {
   const s = cleanSpaces(raw);
   if (!s) return '';
-  // Only re-case strings that are entirely uppercase (leaves proper mixed-case names intact)
   const letters = s.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '');
   if (letters.length > 3 && letters === letters.toUpperCase()) {
     return titleCase(s);
@@ -234,10 +256,36 @@ function normalizeSulmeName(raw) {
   return s;
 }
 
+/**
+ * Strips personal owner names paired with a business name via "/" (e.g., "AIDA L. RIVERA / HOGAR TALI" -> "Hogar Tali")
+ * while keeping business halves intact.
+ */
+function stripEmbeddedOwnerFromSlashName(raw) {
+  const s = cleanSpaces(raw);
+  if (!s.includes('/')) return s;
+  const parts = s.split('/').map((p) => cleanSpaces(p)).filter(Boolean);
+  if (parts.length < 2) return s;
+  // Drop purely administrative suffixes like "ENMENDADA" or "ENMIENDA EN CAPACIDAD"
+  const meaningful = parts.filter((p) => !/^enmiend|^enmendad/i.test(p));
+  if (meaningful.length === 0) return parts[0];
+  // If one part contains a business word and another part looks like a private person's name (no business word, no "MUNICIPIO"), keep only the business parts.
+  const bizParts = meaningful.filter((p) => BUSINESS_WORD_RE.test(p));
+  if (bizParts.length > 0 && bizParts.length < meaningful.length) {
+    // Keep public municipal CAMPEA names like "MUNICIPIO DE COROZAL / PETRA MARRERO ROSADO"
+    if (/^municipio\b/i.test(meaningful[0])) return meaningful.join(' / ');
+    return bizParts.join(' / ');
+  }
+  return meaningful.join(' / ');
+}
+
+function normalizeDigits(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  return d.length === 11 && d.startsWith('1') ? d.slice(1) : d;
+}
+
 function parsePhoneParts(raw) {
   const s = cleanSpaces(raw);
   if (!s || s === '-' || s === 'N/A') return { phone: null, phone_href: null, phone_notes: null };
-  // Extract first valid 10-digit PR/US phone number
   const m = s.match(/(?:\+?1[\s.-]*)?\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})/);
   if (!m) return { phone: null, phone_href: null, phone_notes: s };
   const primary = `(${m[1]}) ${m[2]}-${m[3]}`;
@@ -263,13 +311,11 @@ function parseMonthlyRate(raw) {
   const s = String(raw).trim();
   if (!s) return null;
   const cleaned = s.replace(/\$/g, '').replace(/\s+/g, '');
-  // Single clean number with optional commas
   if (/^(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(cleaned)) {
     const num = Number(cleaned.replace(/,/g, ''));
     if (num >= 300 && num <= 12000) return Math.round(num);
     return null;
   }
-  // Range or multi-value like "1,500 - 2,200"
   const matches = s.match(/\d{1,3}(?:,\d{3})+|\d{3,5}(?:\.\d+)?/g);
   if (!matches) return null;
   const nums = matches
@@ -320,6 +366,16 @@ function applyPriceOverride(id, overrides) {
     price_confirmed_on: ov?.price_confirmed_on ?? null,
     price_notes: ov?.price_notes ?? null,
   };
+}
+
+async function readExistingCount(filename) {
+  try {
+    const raw = await fs.readFile(path.join(DATA_DIR, filename), 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : null;
+  } catch {
+    return null;
+  }
 }
 
 async function run() {
@@ -393,6 +449,7 @@ async function run() {
         zip_code: cleanSpaces(r.zip_code),
         phone,
         phone_href: telHref(phone),
+        phone_note: ov.phone_note || null,
         hospital_type: cleanSpaces(r.hospital_type),
         ownership: cleanSpaces(r.hospital_ownership),
         emergency_services: hasEr,
@@ -446,8 +503,8 @@ async function run() {
         price_reference: {
           amount: null,
           display: null,
-          label_es: 'Llame para precio (Medicare cubre rehabilitación de corto plazo elegible)',
-          label_en: 'Call for rate (Medicare covers eligible short-term rehab)',
+          label_es: 'Llame para precio (Medicare Original cubre rehabilitación de corto plazo si cualifica; confirme con su plan)',
+          label_en: 'Call for rate (Original Medicare covers eligible short-term rehab; confirm with your plan)',
           source: 'Medicare.gov Skilled Nursing Facility Care',
           source_url: 'https://www.medicare.gov/coverage/skilled-nursing-facility-care',
         },
@@ -459,31 +516,65 @@ async function run() {
     })
     .sort((a, b) => a.municipio.localeCompare(b.municipio, 'es') || a.name.localeCompare(b.name, 'es'));
 
-  // ─── 3. SULME LICENSED ADULT-CARE ESTABLISHMENTS (1,256 records — NO staff names or emails!) ───
+  // ─── 3. SULME LICENSED ELDER-CARE ESTABLISHMENTS (strict privacy & elder-care only!) ───
   const hogaresSulme = sulmeRaw
-    .filter((r) => r.CO_TIPO === 'A' || r.CO_TIPO === 'ANCIANOS_CERTIFICADO')
+    .filter((r) => {
+      const isElder = r.CO_TIPO === 'A' || r.CO_TIPO === 'ANCIANOS_CERTIFICADO';
+      const subtipo = cleanSpaces(r.TX_SUBTIPO);
+      return isElder && !EXCLUDED_SUBTIPOS.has(subtipo);
+    })
     .map((r) => {
       const id = `sulme-${r.ID_ESTABLECIMIENTO}`;
       const municipio = normalizeMunicipio(r.TX_PUEBLO);
       const region = normalizeRegion(r.TX_REGION, municipio);
-      // Establishment phone only (prefer NU_TELEFONO_HOGAR; fall back to establishment listed phone shown in SULME public table)
-      const phone = formatPhone(r.NU_TELEFONO_HOGAR || r.NU_TELEFONO_CONTACTO);
+      const subtipo = cleanSpaces(r.TX_SUBTIPO) || 'Hogar de Cuidado';
+      const rawName = cleanSpaces(r.NB_ESTABLECIMIENTO);
+
+      // Privacy rule: redact ALL Hogar Sustituto entries AND any entry whose name lacks a business keyword
+      // (private individuals operating from a personal residence).
+      const isHogarSustituto = subtipo.startsWith('Hogar Sustituto');
+      const cleanedSlashName = stripEmbeddedOwnerFromSlashName(rawName);
+      const hasBusinessWord = BUSINESS_WORD_RE.test(cleanedSlashName);
+      const redactedPrivacy = isHogarSustituto || !hasBusinessWord;
+
+      const displayNameEs = redactedPrivacy
+        ? `Hogar Sustituto licenciado · ${municipio}`
+        : normalizeSulmeName(cleanedSlashName);
+      const displayNameEn = redactedPrivacy
+        ? `Licensed Hogar Sustituto · ${municipio}`
+        : normalizeSulmeName(cleanedSlashName);
+
+      // Never output NU_TELEFONO_CONTACTO (state contact-person phone) as listing phone.
+      // Only output NU_TELEFONO_HOGAR when it exists AND differs from NU_TELEFONO_CONTACTO.
+      const hogarDigits = normalizeDigits(r.NU_TELEFONO_HOGAR);
+      const contactoDigits = normalizeDigits(r.NU_TELEFONO_CONTACTO);
+      const hasDistinctFacilityPhone = Boolean(hogarDigits && hogarDigits.length === 10 && hogarDigits !== contactoDigits);
+      const phone = hasDistinctFacilityPhone ? formatPhone(r.NU_TELEFONO_HOGAR) : null;
+      const phoneHref = hasDistinctFacilityPhone ? telHref(phone) : null;
+
+      // For redacted listings: NO street address and NO map pin.
       const addrParts = [cleanSpaces(r.TX_DIRECCION1), cleanSpaces(r.TX_DIRECCION2)].filter(Boolean);
-      const address = cleanSpaces([addrParts.join(', '), `${municipio}, PR ${cleanSpaces(r.NU_ZIPCODE)}`].filter(Boolean).join(', '));
+      const address = redactedPrivacy
+        ? null
+        : cleanSpaces([addrParts.join(', '), `${municipio}, PR ${cleanSpaces(r.NU_ZIPCODE)}`].filter(Boolean).join(', '));
+
       const reportedRate = parseMonthlyRate(r.MN_TARIFA);
       const certDate = r.FE_CERTIFICACION ? String(r.FE_CERTIFICACION).slice(0, 10) : null;
       const expDate = r.FE_CERTIFICACION_EXP ? String(r.FE_CERTIFICACION_EXP).slice(0, 10) : null;
 
       return {
         id,
-        name: normalizeSulmeName(r.NB_ESTABLECIMIENTO),
+        name: displayNameEs,
+        name_en: displayNameEn,
         municipio,
         region,
-        subtipo: cleanSpaces(r.TX_SUBTIPO) || 'Hogar de Cuidado',
-        subtipo_dual: cleanSpaces(r.TX_SUBTIPO_DUAL) || null,
+        subtipo,
+        is_residential: subtipo === 'Hogar de Cuidado' || subtipo === 'Hogar Sustituto para Adultos Mayores',
+        redacted_privacy: redactedPrivacy,
         address,
         phone,
-        phone_href: telHref(phone),
+        phone_href: phoneHref,
+        contact_via_familia: !hasDistinctFacilityPhone,
         capacity: r.NU_CAPACIDAD ? Number(r.NU_CAPACIDAD) : null,
         license_number: cleanSpaces(r.NU_CERTIFICACION) || null,
         license_issued: certDate,
@@ -493,12 +584,11 @@ async function run() {
         medicare_certified: false,
         price_reference: {
           amount: reportedRate,
-          raw: reportedRate ? null : cleanSpaces(r.MN_TARIFA) || null,
           label_es: 'Tarifa reportada a la Familia',
           label_en: 'Rate reported to Dept. of Family',
           source: SOURCES.sulme.name,
           source_url: SOURCES.sulme.url,
-          reported_on: VERIFIED_ON,
+          retrieved_on: VERIFIED_ON,
         },
         ...applyPriceOverride(id, priceOverrides),
         source: SOURCES.sulme.name,
@@ -576,9 +666,9 @@ async function run() {
         services,
         medicare_certified: true,
         price_reference: {
-          amount: 0,
-          label_es: '$0 con Medicare o Plan Vital elegible (con orden médica); llame para precio privado',
-          label_en: '$0 with eligible Medicare or Plan Vital (doctor-ordered); call for private-pay rate',
+          amount: null,
+          label_es: 'Medicare Original: $0 si cualifica (orden médica y confinado al hogar). Medicare Advantage o Plan Vital: según su plan. Confirme con su plan; llame para tarifa privada.',
+          label_en: 'Original Medicare: $0 if eligible (doctor order and homebound). Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan; call for private-pay rate.',
           source: 'Medicare.gov / ASES Plan Vital',
           source_url: 'https://www.medicare.gov/coverage/home-health-services',
         },
@@ -590,25 +680,58 @@ async function run() {
     })
     .sort((a, b) => a.municipio.localeCompare(b.municipio, 'es') || a.name.localeCompare(b.name, 'es'));
 
-  // ─── 6. DYNAMICALLY COMPUTED COST METRICS (never hardcoded!) ───
-  const residentialTypes = new Set([
-    'Hogar de Cuidado',
-    'Hogar Sustituto para Adultos Mayores',
-    'Hogar Sustituto para Personas con Discapacidad',
-  ]);
-  const hogarCuidadoRates = hogaresSulme
+  // ─── SAFETY CHECK: abort if any dataset is empty or drops >15% vs committed file ───
+  const datasets = [
+    { file: 'hospitals.json', label: 'Hospitals (CMS)', rows: hospitals },
+    { file: 'nursing-homes.json', label: 'Nursing homes (CMS SNF)', rows: nursingHomes },
+    { file: 'hogares-sulme.json', label: 'Hogares & day programs (SULME elder care)', rows: hogaresSulme },
+    { file: 'home-care-support.json', label: 'Municipal home-care programs (ADFAN)', rows: homeCareSupport },
+    { file: 'home-health.json', label: 'Home health agencies (CMS)', rows: homeHealth },
+  ];
+
+  const summaryLines = [
+    '| Dataset | Previous | New | Delta |',
+    '|---|---:|---:|---:|',
+  ];
+  const failures = [];
+
+  for (const ds of datasets) {
+    const prev = await readExistingCount(ds.file);
+    const next = ds.rows.length;
+    const delta = prev == null ? 'new' : `${next - prev >= 0 ? '+' : ''}${next - prev}`;
+    summaryLines.push(`| ${ds.label} | ${prev ?? 'n/a'} | ${next} | ${delta} |`);
+    if (next === 0) {
+      failures.push(`${ds.file}: empty dataset (0 records)`);
+    } else if (!FORCE && prev != null && prev > 0 && next < prev * 0.85) {
+      const pctDrop = (((prev - next) / prev) * 100).toFixed(1);
+      failures.push(`${ds.file}: dropped ${pctDrop}% (${prev} -> ${next}, exceeds 15% threshold)`);
+    }
+  }
+
+  if (failures.length > 0) {
+    console.error('SAFETY CHECK FAILED — aborting without writing files:');
+    for (const f of failures) console.error('  -', f);
+    console.error('Pass --force if this drop is intentional.');
+    process.exit(1);
+  }
+
+  // ─── 6. DYNAMICALLY COMPUTED COST METRICS (elder-care residential homes ONLY!) ───
+  const residentialHomes = hogaresSulme.filter((h) => h.is_residential);
+  const dayPrograms = hogaresSulme.filter((h) => !h.is_residential);
+
+  const residentialRates = residentialHomes
+    .filter((h) => h.price_reference.amount != null)
+    .map((h) => h.price_reference.amount)
+    .sort((a, b) => a - b);
+
+  const hogarCuidadoRates = residentialHomes
     .filter((h) => h.subtipo === 'Hogar de Cuidado' && h.price_reference.amount != null)
     .map((h) => h.price_reference.amount)
     .sort((a, b) => a - b);
 
-  const residentialRates = hogaresSulme
-    .filter((h) => residentialTypes.has(h.subtipo) && h.price_reference.amount != null)
-    .map((h) => h.price_reference.amount)
-    .sort((a, b) => a - b);
-
   const byRegionMap = new Map();
-  for (const h of hogaresSulme) {
-    if (!residentialTypes.has(h.subtipo) || h.price_reference.amount == null) continue;
+  for (const h of residentialHomes) {
+    if (h.price_reference.amount == null) continue;
     if (!byRegionMap.has(h.region)) byRegionMap.set(h.region, []);
     byRegionMap.get(h.region).push(h.price_reference.amount);
   }
@@ -628,7 +751,9 @@ async function run() {
   const costs = {
     verified_on: VERIFIED_ON,
     hogares_sulme: {
-      total_establishments: hogaresSulme.length,
+      total_elder_establishments: hogaresSulme.length,
+      residential_total_count: residentialHomes.length,
+      day_programs_count: dayPrograms.length,
       residential_reporting_count: residentialRates.length,
       hogar_cuidado_reporting_count: hogarCuidadoRates.length,
       median_monthly: quantile(residentialRates, 0.5),
@@ -641,8 +766,8 @@ async function run() {
       source: SOURCES.sulme.name,
       source_url: SOURCES.sulme.url,
       year: Number(VERIFIED_ON.slice(0, 4)),
-      note_es: 'Calculado directamente de las tarifas mensuales auto-reportadas por establecimientos residenciales licenciados en SULME (excluyendo valores atípicos menores de $300 o mayores de $12,000).',
-      note_en: 'Computed directly from self-reported monthly rates for licensed residential homes in SULME (excluding outliers below $300 or above $12,000).',
+      note_es: 'Calculado directamente de las tarifas mensuales auto-reportadas por hogares residenciales de adultos mayores licenciados en SULME (Hogar de Cuidado y Hogar Sustituto para Adultos Mayores; excluye centros diurnos/CAMPEA, hogares de discapacidad y valores atípicos menores de $300 o mayores de $12,000).',
+      note_en: 'Computed directly from self-reported monthly rates for licensed elder-care residential homes in SULME (Hogar de Cuidado and Hogar Sustituto para Adultos Mayores; excludes day centers/CAMPEA, disability homes, and outliers below $300 or above $12,000).',
     },
     home_care: {
       care_com_hourly_min: 16,
@@ -659,10 +784,10 @@ async function run() {
       bls_year: 2025,
     },
     home_health: {
-      medicare_covered_cost: 0,
-      medicare_source: 'Medicare.gov — Home health services',
+      medicare_original_cost: 0,
+      medicare_source: 'Medicare.gov: Home health services',
       medicare_source_url: 'https://www.medicare.gov/coverage/home-health-services',
-      plan_vital_source: 'ASES — Plan Vital (Carta Normativa 24-0828-1)',
+      plan_vital_source: 'ASES: Plan Vital (Carta Normativa 24-0828-1)',
       plan_vital_source_url: 'https://www.ases.pr.gov/plan-vital',
       private_pay_available: false,
       year: 2026,
@@ -679,12 +804,16 @@ async function run() {
     fs.writeFile(path.join(DATA_DIR, 'costs.json'), JSON.stringify(costs, null, 2) + '\n'),
   ]);
 
-  console.log(`Done (${VERIFIED_ON}):`);
-  console.log(`  hospitals.json:         ${hospitals.length} (${hospitals.filter((h) => h.status === 'active').length} active, ${hospitals.filter((h) => h.status === 'closed').length} closed)`);
-  console.log(`  nursing-homes.json:     ${nursingHomes.length}`);
-  console.log(`  hogares-sulme.json:     ${hogaresSulme.length} (residential reporting: ${residentialRates.length}, median: $${costs.hogares_sulme.median_monthly}, IQR: $${costs.hogares_sulme.q1_monthly}-$${costs.hogares_sulme.q3_monthly})`);
-  console.log(`  home-care-support.json: ${homeCareSupport.length}`);
-  console.log(`  home-health.json:       ${homeHealth.length}`);
+  const summaryMarkdown = summaryLines.join('\n');
+  if (process.env.REFRESH_SUMMARY_FILE) {
+    await fs.writeFile(process.env.REFRESH_SUMMARY_FILE, summaryMarkdown + '\n');
+  }
+
+  console.log(`\nDone (${VERIFIED_ON}):`);
+  console.log(summaryMarkdown);
+  console.log(
+    `\nSULME breakdown: residential=${residentialHomes.length} (reporting=${residentialRates.length}, median=$${costs.hogares_sulme.median_monthly}, IQR=$${costs.hogares_sulme.q1_monthly}-$${costs.hogares_sulme.q3_monthly}), day_programs=${dayPrograms.length}, privacy_redacted=${hogaresSulme.filter((h) => h.redacted_privacy).length}, distinct_facility_phone=${hogaresSulme.filter((h) => !h.contact_via_familia).length}`
+  );
 }
 
 run().catch((err) => {

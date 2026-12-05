@@ -19,7 +19,7 @@ export default function CuidoHubPage() {
   const qs = region ? `?region=${encodeURIComponent(region)}` : '';
   const activeHospitals = hospitalsData.filter((h) => h.status === 'active').length;
   const closedHospitals = hospitalsData.filter((h) => h.status === 'closed').length;
-  const totalHogares = costsData.hogares_sulme.total_establishments + nursingHomesData.length;
+  const totalResidentialHogares = costsData.hogares_sulme.residential_total_count + nursingHomesData.length;
   const medianHogar = formatUsd(costsData.hogares_sulme.median_monthly);
 
   const paths = [
@@ -43,8 +43,8 @@ export default function CuidoHubPage() {
         en: 'When living alone is no longer safe or short-term rehab is needed after discharge.',
       },
       fact: {
-        es: `Tarifa típica reportada: ${medianHogar}/mes · ${totalHogares.toLocaleString('en-US')} centros licenciados o certificados`,
-        en: `Typical reported rate: ${medianHogar}/mo · ${totalHogares.toLocaleString('en-US')} licensed or certified homes`,
+        es: `Tarifa típica reportada: ${medianHogar}/mes · ${totalResidentialHogares.toLocaleString('en-US')} hogares residenciales licenciados o certificados`,
+        en: `Typical reported rate: ${medianHogar}/mo · ${totalResidentialHogares.toLocaleString('en-US')} licensed or certified residential homes`,
       },
     },
     {
@@ -67,8 +67,8 @@ export default function CuidoHubPage() {
         en: 'Skilled nursing and therapy at home with a doctor order for homebound patients.',
       },
       fact: {
-        es: `$0 con Medicare o Plan Vital elegible · ${homeHealthData.length} agencias certificadas (CMS)`,
-        en: `$0 with eligible Medicare or Plan Vital · ${homeHealthData.length} certified agencies (CMS)`,
+        es: `Medicare Original: $0 si cualifica; Advantage o Plan Vital según su plan · ${homeHealthData.length} agencias (CMS)`,
+        en: `Original Medicare: $0 if eligible; Advantage or Plan Vital per plan · ${homeHealthData.length} agencies (CMS)`,
       },
     },
   ];
