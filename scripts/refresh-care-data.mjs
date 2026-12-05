@@ -73,12 +73,76 @@ const EXCLUDED_SUBTIPOS = new Set([
 const BUSINESS_WORD_RE =
   /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|campea|casmpea|casm|camed|municipio|municipal|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
 
-// Unincorporated "Inst. / Institución <Person/Surnames>" records lacking any business/facility noun
-const PERSONAL_INST_IDS = new Set([
+// Records whose name contains a private/individual person's name rather than a licensed business
+// (includes sulme-251, sulme-5662, sulme-5678, unincorporated personal Inst. names, and person-named CAMPEA/day centers).
+// Owner decision (Dec 5, 2026): licensed businesses named after their owner (e.g. "Hogar Raul Burgos",
+// "Hogar Ileaner Declet Rosa, INC.", "Inst. Hogar Lara Cotto") stay untouched.
+const REDACTED_PERSON_NAME_IDS = new Set([
+  // Unincorporated personal-name Hogar de Cuidado records
+  'sulme-251',   // Municipio de Hatillo- Carmen Vargas
   'sulme-16042', // Institución Alvarado Colón
   'sulme-2020',  // INST. DE JESUS MELENDEZ
   'sulme-225',   // INST. MANUEL ACEVEDO ROSARIO
+  // Person-named CAMPEA / day-center records
+  'sulme-5662',  // Municipio de Corozal / Petra Marrero Rosado
+  'sulme-5678',  // Casmpea Pilar Mangual II
+  'sulme-5679',  // CAMPEA Pilar Mangual I
+  'sulme-5828',  // CAMPEA Juan García Ducós
+  'sulme-5665',  // CAMPEA Rafael Lasa
+  'sulme-5774',  // Centro David Chapel Betances
+  'sulme-5667',  // CAMPEA Centro Geriatrico Ariel Aponte Marrero
+  'sulme-14952', // CAMPEA Hector Jr. Martí Carrillo
+  'sulme-5671',  // CAMPEA Pedro Lasanta
+  'sulme-16352', // CAMPEA Hato y Pedro La Santa
+  'sulme-5933',  // Centro de Envejecientes Diurno Rosalia ''freddy''roman Ocasio
+  'sulme-5934',  // Centro Manuel Acevedo Rosario
+  'sulme-15900', // CAMPEA Eduardo García Carrillo
+  'sulme-5602',  // CAMPEA Eduardo Garcia Carrillo Satelite Cubuy
+  'sulme-5646',  // Centro Edad Dorada Cecilia Orta
+  'sulme-5656',  // CAMPEA Wilson Ramos
+  'sulme-5612',  // CAMPEA Narciso Matta Gauthier
+  'sulme-5935',  // Centro de Actividades Multiples Don Pedro Mayol
+  'sulme-5615',  // CAMPEA Centro de Envejecientes Victor Alvarado Correa
+  'sulme-5616',  // CAMPEA Florencio Cruz Reyes
+  'sulme-5614',  // CAMPEA Marcelina Diaz Pellot
+  'sulme-5755',  // CAMPEA Municipio Guaynabo Muñoz Rivera
+  'sulme-5937',  // CAMPEA Victor Avila
+  'sulme-5620',  // CAMPEA Centro de Envejecientes Mencita Fontanez Marcano
+  'sulme-5621',  // CAMPEA Catalina Adrover
+  'sulme-5771',  // CAMPEA Enrique Quique Ortiz
+  'sulme-5626',  // CAMPEA Centro de Envejecientes Celia T. de Mondriguez
+  'sulme-5628',  // CAMPEA Jardin de Envejeciente Pablo Suarez
+  'sulme-7481',  // CAMPEA Dolores Natal - Accion Social
+  'sulme-5941',  // CAMPEA PROYECTO HOGAR Blanquita Davila Marrero
+  'sulme-5773',  // CAMPEA Vicente Bayron Velez
+  'sulme-5942',  // Centro Comunal para Envejecientes Rafael "cacho" Pares
+  'sulme-15216', // Campea Cruz Espada
+  'sulme-15188', // CAMPEA Eugenio María de Hostos
+  'sulme-16177', // CAMPEA Luis Biaggi
+  'sulme-5634',  // Centro de Actividades Múltiples Neris M. Rivera Pagán
+  'sulme-5943',  // CAMPEA Wilfredo Iglesias Guzman
+  'sulme-5765',  // CAMPEA Lilliam Torres Ayala
+  'sulme-5729',  // CAMPEA Luis Llorens Torres
+  'sulme-16162', // Centro de Actividades Multiples Pedro Tito Calderon
+  'sulme-5672',  // CAMPEA Municipio de Vega Baja J.a. Perez Melon
+  'sulme-11901', // CAMPEA Luisa Guadalupe
+  'sulme-5635',  // CAMPEA Auriestela Sanchez
+  'sulme-5633',  // CAMPEA Josefina Rivera de Aramburu - Accion Social de PR
+  'sulme-5641',  // CAMPEA Centro de Actividades Multiples Myrna Hernandez
 ]);
+
+function redactedDisplayName(subtipo, municipio, lang = 'es') {
+  if (subtipo.startsWith('Hogar Sustituto')) {
+    return lang === 'en' ? `Licensed Hogar Sustituto · ${municipio}` : `Hogar Sustituto licenciado · ${municipio}`;
+  }
+  if (subtipo.includes('CAMPEA')) {
+    return lang === 'en' ? `Licensed CAMPEA · ${municipio}` : `CAMPEA licenciado · ${municipio}`;
+  }
+  if (subtipo.toLowerCase().includes('diurno')) {
+    return lang === 'en' ? `Licensed day center · ${municipio}` : `Centro diurno licenciado · ${municipio}`;
+  }
+  return lang === 'en' ? `Licensed Hogar de Cuidado · ${municipio}` : `Hogar de Cuidado licenciado · ${municipio}`;
+}
 
 // Official 78 Puerto Rico municipios mapped to their canonical spelling and Departamento de la Familia region.
 const MUNICIPIO_TO_REGION = {
@@ -276,11 +340,9 @@ function stripEmbeddedOwnerFromSlashName(raw) {
   // Drop purely administrative suffixes like "ENMENDADA" or "ENMIENDA EN CAPACIDAD"
   const meaningful = parts.filter((p) => !/^enmiend|^enmendad/i.test(p));
   if (meaningful.length === 0) return parts[0];
-  // If one part contains a business word and another part looks like a private person's name (no business word, no "MUNICIPIO"), keep only the business parts.
+  // If one part contains a business word and another part looks like a private person's name (no business word), keep only the business parts.
   const bizParts = meaningful.filter((p) => BUSINESS_WORD_RE.test(p));
   if (bizParts.length > 0 && bizParts.length < meaningful.length) {
-    // Keep public municipal CAMPEA names like "MUNICIPIO DE COROZAL / PETRA MARRERO ROSADO"
-    if (/^municipio\b/i.test(meaningful[0])) return meaningful.join(' / ');
     return bizParts.join(' / ');
   }
   return meaningful.join(' / ');
@@ -538,18 +600,18 @@ async function run() {
       const subtipo = cleanSpaces(r.TX_SUBTIPO) || 'Hogar de Cuidado';
       const rawName = cleanSpaces(r.NB_ESTABLECIMIENTO);
 
-      // Privacy rule: redact ALL Hogar Sustituto entries AND any entry whose name lacks a business keyword
-      // or is an unincorporated personal-name Institución (private individuals operating from a personal residence).
+      // Privacy rule: redact ALL Hogar Sustituto entries, any entry whose name lacks a business keyword,
+      // and any record in REDACTED_PERSON_NAME_IDS (including person-named CAMPEA and day centers).
       const isHogarSustituto = subtipo.startsWith('Hogar Sustituto');
       const cleanedSlashName = stripEmbeddedOwnerFromSlashName(rawName);
       const hasBusinessWord = BUSINESS_WORD_RE.test(cleanedSlashName);
-      const redactedPrivacy = isHogarSustituto || !hasBusinessWord || PERSONAL_INST_IDS.has(id);
+      const redactedPrivacy = isHogarSustituto || !hasBusinessWord || REDACTED_PERSON_NAME_IDS.has(id);
 
       const displayNameEs = redactedPrivacy
-        ? `Hogar Sustituto licenciado · ${municipio}`
+        ? redactedDisplayName(subtipo, municipio, 'es')
         : normalizeSulmeName(cleanedSlashName);
       const displayNameEn = redactedPrivacy
-        ? `Licensed Hogar Sustituto · ${municipio}`
+        ? redactedDisplayName(subtipo, municipio, 'en')
         : normalizeSulmeName(cleanedSlashName);
 
       // Never output ANY phone on redacted private-residence listings (removes all 35 Hogar Sustituto home phones),

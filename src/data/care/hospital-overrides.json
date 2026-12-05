@@ -46,7 +46,7 @@
             "en": "Advanced Comprehensive Stroke Center"
           },
           "source": "The Joint Commission / Sistema de Salud Menonita (sep 2025)",
-          "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+          "url": "https://sistemamenonita.com/noticias-ssm/acreditacion-como-centro-primario-de-stroke"
         }
       ]
     },
@@ -60,7 +60,7 @@
             "en": "Primary Stroke Center"
           },
           "source": "The Joint Commission / Sistema de Salud Menonita (may 2025)",
-          "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+          "url": "https://sistemamenonita.com/noticias-ssm/acreditacion-como-centro-primario-de-stroke"
         }
       ]
     },
@@ -114,19 +114,6 @@
           },
           "source": "Liga Puertorriqueña Contra el Cáncer",
           "url": "https://ligacancerpr.org/"
-        }
-      ]
-    },
-    "400138": {
-      "verified_specialties": [
-        {
-          "code": "pediatric",
-          "label": {
-            "es": "Pediátrico y mujer",
-            "en": "Pediatric and women's hospital"
-          },
-          "source": "CMS Hospital General Information (nombre oficial licenciado)",
-          "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
         }
       ]
     },

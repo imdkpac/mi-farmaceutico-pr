@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { CaretDown } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 
 /**
@@ -23,9 +23,10 @@ export default function CareDetailsExpander({ summary, notes, sources }) {
             ? (lang === 'es' ? 'Ocultar detalles, fuentes y notas' : 'Hide details, sources, and notes')
             : (summary?.[lang] || (lang === 'es' ? 'Ver detalles, fuentes y notas' : 'View details, sources, and notes'))}
         </span>
-        <ChevronDown
-          className={`w-5 h-5 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-          strokeWidth={2.25}
+        <CaretDown
+          size={18}
+          weight="regular"
+          className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>

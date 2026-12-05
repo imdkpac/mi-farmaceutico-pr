@@ -182,29 +182,29 @@ export default function HogaresPage() {
       {
         value: 'residential',
         label: {
-          es: `Todos los hogares residenciales licenciados (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
-          en: `All licensed residential care homes (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
+          es: `Hogares residenciales (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
+          en: `Residential homes (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
         },
       },
       {
         value: 'Hogar de Cuidado',
         label: {
-          es: 'Hogar de Cuidado (licenciado Familia)',
-          en: 'Hogar de Cuidado (Familia licensed)',
+          es: 'Hogar de Cuidado (863)',
+          en: 'Hogar de Cuidado (863)',
         },
       },
       {
         value: 'Hogar Sustituto',
         label: {
-          es: 'Hogar Sustituto para Adultos Mayores',
-          en: 'Hogar Sustituto for Older Adults',
+          es: 'Hogar Sustituto (152)',
+          en: 'Hogar Sustituto (152)',
         },
       },
       {
         value: 'diurno',
         label: {
-          es: `Centros diurnos y CAMPEA (no residenciales · ${sulmeStats.day_programs_count})`,
-          en: `Day centers and CAMPEA (non-residential · ${sulmeStats.day_programs_count})`,
+          es: `Diurnos y CAMPEA (${sulmeStats.day_programs_count})`,
+          en: `Day & CAMPEA (${sulmeStats.day_programs_count})`,
         },
       },
     ],
@@ -355,7 +355,7 @@ export default function HogaresPage() {
       </section>
 
       {/* Editorial chart: Regional medians computed directly from residential elder-care SULME */}
-      <RegionalHogarChart data={sulmeStats} />
+      <RegionalHogarChart data={sulmeStats} verifiedOn={costsData.verified_on} />
 
       {/* Plain-text visit checklist & who's who behind one tap (no icons) */}
       <section className="mt-6 border-t border-b py-4" style={{ borderColor: 'var(--sand)' }}>
@@ -413,7 +413,7 @@ export default function HogaresPage() {
 
       {/* 4. Thumb-friendly filters for the 1,015+ SULME list */}
       <section aria-label={lang === 'es' ? 'Filtros de hogares licenciados' : 'Licensed care home filters'} className="mt-6 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1.15fr_1fr] gap-3">
           <div>
             <label htmlFor="hogar-type" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Tipo de centro' : 'Facility type'}
@@ -660,8 +660,8 @@ export default function HogaresPage() {
             en: 'Traditional Medicare covers eligible short-term rehab in the 9 Medicare-certified skilled nursing facilities, not long-term custodial care in uncertified residential homes.',
           },
           {
-            es: 'Privacidad: nunca publicamos nombres de personas de contacto, correos personales ni teléfonos que pertenezcan a la persona de contacto registrada en SULME. Para Hogares Sustitutos y registros a nombre de personas naturales, mostramos únicamente "Hogar Sustituto licenciado", su municipio y su número de licencia, sin nombre personal, sin dirección residencial y sin teléfono particular.',
-            en: 'Privacy: we never publish contact-person names, personal emails, or phone numbers belonging to the SULME contact person. For Hogar Sustituto homes and individual-named records, we show only "Licensed Hogar Sustituto", municipality, and license number, with no personal name, home address, or private phone number.',
+            es: 'Privacidad: nunca publicamos nombres de personas de contacto, correos personales ni teléfonos que pertenezcan a la persona de contacto registrada en SULME. Los comercios licenciados aparecen tal como figuran en el mapa público; para Hogares Sustitutos y registros a nombre de personas naturales (incluidos CAMPEA y centros diurnos), mostramos únicamente su tipo licenciado, municipio y número de licencia, sin dirección residencial ni teléfono particular.',
+            en: 'Privacy: we never publish contact-person names, personal emails, or contact-person phone numbers from SULME. Licensed businesses appear as listed on the state public map; for Hogar Sustituto homes and individual-named records (including CAMPEA and day centers), we show only the licensed type, municipality, and license number, with no home address or private phone.',
           },
           {
             es: 'Derechos del residente y querellas: Oficina del Procurador de las Personas de Edad Avanzada (OPPEA), (787) 721-6121.',

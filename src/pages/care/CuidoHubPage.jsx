@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
+import { HubCostComparisonChart } from '../../components/care/EditorialCharts';
 import hospitalsData from '../../data/care/hospitals.json';
 import nursingHomesData from '../../data/care/nursing-homes.json';
 import homeCareData from '../../data/care/home-care-support.json';
@@ -21,6 +22,27 @@ export default function CuidoHubPage() {
   const closedHospitals = hospitalsData.filter((h) => h.status === 'closed').length;
   const totalResidentialHogares = costsData.hogares_sulme.residential_total_count + nursingHomesData.length;
   const medianHogar = formatUsd(costsData.hogares_sulme.median_monthly);
+
+  const steps = [
+    {
+      num: '1',
+      label: { es: 'Haga su lista de medicamentos', en: 'Build your medication list' },
+      href: '/builder',
+      external: true,
+    },
+    {
+      num: '2',
+      label: { es: 'Vea qué cuidado necesita', en: 'See what care you need' },
+      href: '#caminos-cuido',
+      external: false,
+    },
+    {
+      num: '3',
+      label: { es: 'Hable con el farmacéutico (15 min gratis)', en: 'Talk to the pharmacist (15 min free)' },
+      href: '/servicios',
+      external: false,
+    },
+  ];
 
   const paths = [
     {
@@ -75,29 +97,69 @@ export default function CuidoHubPage() {
 
   return (
     <CareLayout showSubNav={false}>
-      <header className="max-w-[68ch] space-y-3">
+      <header className="max-w-[68ch] space-y-2.5">
         <h1 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-[#0F2E30]">
           {lang === 'es'
             ? '¿Qué necesita su ser querido ahora?'
             : 'What does your loved one need right now?'}
         </h1>
-        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Directorios verificados de hospitales, hogares, ayuda en casa y enfermería en Puerto Rico, con fuentes oficiales y costos documentados.'
-            : 'Verified directories of hospitals, care homes, caregivers, and home nursing in Puerto Rico, with official sources and documented costs.'}
+            ? 'Directorios verificados en Puerto Rico con fuentes oficiales y costos documentados.'
+            : 'Verified directories in Puerto Rico with official sources and documented costs.'}
         </p>
       </header>
 
+      {/* 3-step path diagram: plain numbered steps with short labels, no icons in tiles */}
+      <nav
+        aria-label={lang === 'es' ? 'Pasos para organizar el cuido' : 'Steps to organize care'}
+        className="mt-6 p-4 sm:p-5 rounded-lg"
+        style={{ backgroundColor: 'var(--sand)' }}
+      >
+        <ol className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 font-body text-[16px] text-[#0F2E30]">
+          {steps.map((step, idx) => {
+            const inner = (
+              <span className="inline-flex items-baseline gap-2 font-medium hover:underline underline-offset-4">
+                <span className="font-display font-semibold text-[#0F2E30] tabular-nums">{step.num}.</span>
+                <span>{step.label[lang]}</span>
+              </span>
+            );
+            return (
+              <li key={step.num} className="flex items-center gap-3 md:gap-4">
+                {step.external ? (
+                  <a href={step.href} className="min-h-[44px] inline-flex items-center">
+                    {inner}
+                  </a>
+                ) : step.href.startsWith('#') ? (
+                  <a href={step.href} className="min-h-[44px] inline-flex items-center">
+                    {inner}
+                  </a>
+                ) : (
+                  <Link to={step.href} className="min-h-[44px] inline-flex items-center">
+                    {inner}
+                  </Link>
+                )}
+                {idx < steps.length - 1 && (
+                  <span aria-hidden="true" className="hidden md:inline font-semibold" style={{ color: 'var(--muted-ink)' }}>
+                    →
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
       {/* Optional region pre-filter */}
-      <div className="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 pb-6 border-b" style={{ borderColor: 'var(--sand)' }}>
-        <label htmlFor="hub-region" className="font-body text-base font-medium text-[#0F2E30] shrink-0">
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 pb-5 border-b" style={{ borderColor: 'var(--sand)' }}>
+        <label htmlFor="hub-region" className="font-body text-[16px] font-medium text-[#0F2E30] shrink-0">
           {lang === 'es' ? '¿En qué región está su familiar?' : 'Which region is your family member in?'}
         </label>
         <select
           id="hub-region"
           value={region}
           onChange={(e) => setRegion(e.target.value)}
-          className="min-h-[44px] w-full sm:w-64 px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+          className="min-h-[44px] w-full sm:w-64 px-4 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
           style={{ backgroundColor: 'var(--paper)' }}
         >
           <option value="">{lang === 'es' ? 'Todo Puerto Rico' : 'All of Puerto Rico'}</option>
@@ -110,7 +172,7 @@ export default function CuidoHubPage() {
       </div>
 
       {/* Four care paths: clean editorial index rows */}
-      <nav aria-label={lang === 'es' ? 'Opciones de cuido' : 'Care options'}>
+      <nav id="caminos-cuido" aria-label={lang === 'es' ? 'Opciones de cuido' : 'Care options'}>
         {paths.map((item) => (
           <Link
             key={item.to}
@@ -122,41 +184,31 @@ export default function CuidoHubPage() {
               <h2 className="font-display text-2xl font-medium text-[#0F2E30] group-hover:underline underline-offset-4">
                 {item.title[lang]}
               </h2>
-              <p className="font-body text-lg leading-snug max-w-[62ch]" style={{ color: 'var(--muted-ink)' }}>
+              <p className="font-body text-[18px] leading-snug max-w-[62ch]" style={{ color: 'var(--muted-ink)' }}>
                 {item.when[lang]}
               </p>
-              <p className="font-body text-base font-medium text-[#0F2E30]">
+              <p className="font-body text-[16px] font-medium text-[#0F2E30]">
                 {item.fact[lang]}
               </p>
             </div>
-            <ChevronRight
-              className="w-6 h-6 shrink-0 text-[#0F2E30] transition-transform motion-reduce:transition-none group-hover:translate-x-1"
-              strokeWidth={2.25}
-              aria-hidden="true"
-            />
+            <span className="inline-flex items-center gap-1 shrink-0 font-body text-[16px] font-medium text-[#0F2E30]">
+              <span className="hidden sm:inline">{lang === 'es' ? 'Ver' : 'Open'}</span>
+              <CaretRight
+                size={20}
+                weight="regular"
+                className="transition-transform motion-reduce:transition-none group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </span>
           </Link>
         ))}
       </nav>
 
-      {/* Quiet link to the front-door medication list */}
-      <div
-        className="mt-8 p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        style={{ backgroundColor: 'var(--sand)' }}
-      >
-        <p className="font-body text-lg text-[#0F2E30] max-w-[54ch]">
-          {lang === 'es'
-            ? 'Antes de llamar a un hospital, hogar o agencia, tenga a mano todos los medicamentos y dosis.'
-            : 'Before calling a hospital, care home, or agency, keep all medications and doses in one place.'}
-        </p>
-        <a
-          href="/builder"
-          className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full font-body font-semibold text-base shrink-0 border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] transition"
-        >
-          {lang === 'es' ? 'Crear lista de medicamentos' : 'Build medication list'}
-        </a>
-      </div>
+      {/* "¿Cuánto cuesta?" visual comparison on one shared monthly scale */}
+      <HubCostComparisonChart costsData={costsData} />
 
       <CareDetailsExpander
+        summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
         notes={[
           {
             es: `Última verificación de fuentes oficiales: ${formatIsoDate(costsData.verified_on, 'es')}. Los listados se actualizan mensualmente a partir de registros públicos y pasan por revisión antes de publicarse.`,

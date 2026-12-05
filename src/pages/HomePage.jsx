@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone } from 'lucide-react';
+import { Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import Logo3DButton from '../components/Logo3DButton';
 
@@ -52,7 +52,7 @@ export default function HomePage() {
               className="min-h-[44px] inline-flex items-center justify-center gap-2 font-body font-medium text-base transition-colors hover:text-[#F4EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EFE6] rounded-full px-3"
               style={{ color: 'var(--light-sage)' }}
             >
-              <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+              <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
               <span>
                 {t.phonePrompt}{' '}
                 <strong className="font-semibold text-[#F4EFE6] whitespace-nowrap tabular-nums">

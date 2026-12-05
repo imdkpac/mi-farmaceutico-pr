@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Phone } from 'lucide-react';
+import { Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
 import CareFacilityCard from '../../components/care/CareFacilityCard';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
+import PuertoRicoHospitalMap from '../../components/care/PuertoRicoHospitalMap';
 import hospitalsData from '../../data/care/hospitals.json';
 import {
   formatIsoDate,
@@ -34,7 +35,7 @@ const SPECIALTY_FULL_LABELS = {
   stroke: { es: 'Derrame cerebral certificado (Joint Commission)', en: 'Certified Stroke Center (Joint Commission)' },
   cardiac: { es: 'Cardiovascular especializado', en: 'Specialty cardiovascular' },
   oncology: { es: 'Oncología especializada', en: 'Specialty oncology' },
-  pediatric: { es: 'Pediátrico', en: 'Pediatric' },
+  pediatric: { es: 'Pediátrico (CMS Childrens)', en: 'Pediatric (CMS Childrens)' },
   psychiatric: { es: 'Psiquiátrico / salud conductual', en: 'Psychiatric / behavioral health' },
   maternity: { es: 'Maternidad (CMS Birthing-Friendly)', en: 'Maternity (CMS Birthing-Friendly)' },
   va: { es: 'Veteranos (VA)', en: 'Veterans (VA)' },
@@ -52,14 +53,15 @@ const MACRO_REGIONS = [
 ];
 
 // Need-based groups at the top: ONLY hospitals with an official certification/designation in hospitals.json.
+// The 9-1-1 / ambulance note appears once in the top 9-1-1 band (not repeated under every group).
 const NEED_GROUPS = [
   {
     id: 'cardiac',
     specialty: 'cardiac',
-    title: { es: 'Ataque al corazón', en: 'Heart attack' },
+    title: { es: 'Hospital especializado en corazón', en: 'Specialty heart hospital' },
     note: {
-      es: 'Llame al 9-1-1; la ambulancia decide el hospital más adecuado.',
-      en: 'Call 9-1-1; the ambulance decides the right hospital.',
+      es: 'Hospital público dedicado a cuidado cardiovascular.',
+      en: 'Public specialty cardiovascular hospital.',
     },
   },
   {
@@ -67,8 +69,8 @@ const NEED_GROUPS = [
     specialty: 'stroke',
     title: { es: 'Derrame cerebral (stroke)', en: 'Stroke' },
     note: {
-      es: 'Llame al 9-1-1; estos centros tienen certificación oficial de The Joint Commission.',
-      en: 'Call 9-1-1; these centers hold official Joint Commission certification.',
+      es: 'Centros con certificación oficial de The Joint Commission.',
+      en: 'Centers with official Joint Commission certification.',
     },
   },
   {
@@ -76,8 +78,8 @@ const NEED_GROUPS = [
     specialty: 'trauma',
     title: { es: 'Trauma o accidente grave', en: 'Major trauma or accident' },
     note: {
-      es: 'Llame al 9-1-1; la ambulancia coordina el traslado al Centro de Trauma.',
-      en: 'Call 9-1-1; the ambulance coordinates transport to the Trauma Center.',
+      es: 'Centro de trauma designado en el campus de Centro Médico (ASEM).',
+      en: 'Designated trauma center on the Centro Médico campus (ASEM).',
     },
   },
   {
@@ -85,8 +87,8 @@ const NEED_GROUPS = [
     specialty: 'pediatric',
     title: { es: 'Niños', en: 'Children' },
     note: {
-      es: 'Llame al 9-1-1; la ambulancia decide el hospital más adecuado.',
-      en: 'Call 9-1-1; the ambulance decides the right hospital.',
+      es: 'Hospital pediátrico clasificado por CMS como hospital de niños.',
+      en: 'Pediatric hospital classified by CMS as a children’s hospital.',
     },
   },
 ];
@@ -135,8 +137,8 @@ function getShortOffer(h, lang) {
   }
   if (h.facility_id === '400127') {
     return lang === 'es'
-      ? 'Único centro de trauma en Puerto Rico.'
-      : 'Puerto Rico’s only trauma center.';
+      ? 'Único centro de trauma Nivel I en PR, según ASEM.'
+      : 'Only Level I trauma center in PR, per ASEM.';
   }
   if (h.facility_id === '400104') {
     return lang === 'es'
@@ -157,11 +159,6 @@ function getShortOffer(h, lang) {
     return lang === 'es'
       ? 'Hospital pediátrico público de referencia (CMS).'
       : 'Public referral children’s hospital (CMS).';
-  }
-  if (h.facility_id === '400138') {
-    return lang === 'es'
-      ? 'Hospital agudo de mujeres y niños (CMS).'
-      : 'Women’s and children’s acute hospital (CMS).';
   }
   if (h.facility_id === '400135') {
     return lang === 'es'
@@ -308,16 +305,26 @@ export default function HospitalesPage() {
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
 
   // Build need groups dynamically from active hospitals with verified specialty sources
+  // (pediatric strictly requires CMS hospital_type === 'Childrens')
   const populatedNeedGroups = useMemo(() => {
     return NEED_GROUPS.map((group) => ({
       ...group,
-      hospitals: hospitalsData.filter(
-        (h) =>
-          h.status === 'active' &&
-          h.specialties.includes(group.specialty) &&
-          Boolean(h.specialty_sources?.[group.specialty])
-      ),
+      hospitals: hospitalsData.filter((h) => {
+        if (h.status !== 'active') return false;
+        if (group.specialty === 'pediatric') return h.hospital_type === 'Childrens';
+        return h.specialties.includes(group.specialty) && Boolean(h.specialty_sources?.[group.specialty]);
+      }),
     })).filter((g) => g.hospitals.length > 0);
+  }, []);
+
+  const regionCounts = useMemo(() => {
+    const counts = {};
+    for (const mr of MACRO_REGIONS) counts[mr.id] = 0;
+    for (const h of hospitalsData) {
+      const id = getMacroRegionId(h);
+      counts[id] = (counts[id] || 0) + 1;
+    }
+    return counts;
   }, []);
 
   const municipios = useMemo(() => {
@@ -376,14 +383,18 @@ export default function HospitalesPage() {
         </p>
       </header>
 
-      {/* 2. Short 9-1-1 band in one line */}
+      {/* 2. Short 9-1-1 band: pine text on paper (12.61:1 AA/AAA), solid #B5381A button with white text (5.92:1 AA) */}
       <div
         role="note"
         className="mt-4 px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-body text-[18px]"
-        style={{ backgroundColor: 'var(--sand)', border: '1px solid #B5381A' }}
+        style={{
+          backgroundColor: 'var(--paper)',
+          border: '1px solid var(--sand)',
+          borderLeft: '4px solid #B5381A',
+        }}
       >
         <p className="text-[#0F2E30] leading-snug">
-          <strong style={{ color: '#B5381A' }}>
+          <strong className="font-semibold text-[#0F2E30]">
             {lang === 'es' ? '¿Emergencia grave? ' : 'Life-threatening emergency? '}
           </strong>
           {lang === 'es'
@@ -395,7 +406,7 @@ export default function HospitalesPage() {
           className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-body text-[16px] font-semibold shrink-0 self-start sm:self-center transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
           style={{ backgroundColor: '#B5381A', color: '#FFFFFF' }}
         >
-          <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+          <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
           <span>{lang === 'es' ? 'Llamar 9-1-1' : 'Call 9-1-1'}</span>
         </a>
       </div>
@@ -422,7 +433,7 @@ export default function HospitalesPage() {
         ))}
       </section>
 
-      {/* 4. Shortened 2-sentence Centro Médico note */}
+      {/* 4. Shortened 2-sentence Centro Médico note: 9-1-1 first, then ASEM main switchboard */}
       <section
         aria-label={lang === 'es' ? 'Centro Médico de Puerto Rico' : 'Centro Médico de Puerto Rico'}
         className="mt-8 p-4 sm:p-5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -431,24 +442,35 @@ export default function HospitalesPage() {
         <p className="font-body text-[18px] leading-relaxed text-[#0F2E30] max-w-[66ch]">
           <strong>{lang === 'es' ? 'Centro Médico de Puerto Rico (Río Piedras): ' : 'Centro Médico de Puerto Rico (Río Piedras): '}</strong>
           {lang === 'es'
-            ? 'Un solo campus público reúne varios hospitales especializados junto a la sala de emergencias y el Centro de Trauma de ASEM. Para la sala de emergencias de ASEM, llame al (787) 777-3535.'
-            : 'One public campus brings together several specialty hospitals alongside ASEM’s emergency room and Trauma Center. For ASEM’s emergency room, call (787) 777-3535.'}
+            ? 'Un solo campus público reúne varios hospitales especializados junto a la sala de emergencias y el Centro de Trauma de ASEM. En una emergencia, llame al 9-1-1; número principal de ASEM: (787) 777-3535.'
+            : 'One public campus brings together several specialty hospitals alongside ASEM’s emergency room and Trauma Center. In an emergency, call 9-1-1; ASEM main switchboard: (787) 777-3535.'}
         </p>
         <a
           href="tel:7877773535"
           className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-body text-[16px] font-semibold tabular-nums bg-[#0F2E30] text-[#F4EFE6] hover:opacity-90 transition shrink-0 self-start sm:self-center"
         >
-          <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-          <span>(787) 777-3535</span>
+          <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
+          <span>{lang === 'es' ? 'ASEM: (787) 777-3535' : 'ASEM: (787) 777-3535'}</span>
         </a>
       </section>
 
-      {/* 5. All hospitals by region: region chips + Más filtros */}
+      {/* 5. All hospitals by region: interactive PR map + region chips + Más filtros */}
       <section aria-label={lang === 'es' ? 'Todos los hospitales por región' : 'All hospitals by region'} className="mt-10 pt-8 border-t space-y-5" style={{ borderColor: 'var(--sand)' }}>
-        <div className="space-y-3">
+        <div className="space-y-4">
           <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0F2E30]">
             {lang === 'es' ? 'Todos los hospitales por región' : 'All hospitals by region'}
           </h2>
+
+          {/* Simple interactive SVG map of PR (no API key, no tracking; region chips & list are accessible fallback) */}
+          <PuertoRicoHospitalMap
+            regionCounts={regionCounts}
+            selectedRegion={macroRegion}
+            onSelectRegion={(r) => {
+              setMacroRegion(r);
+              setMunicipio('');
+            }}
+            verifiedDate={verifiedDate}
+          />
 
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={lang === 'es' ? 'Regiones de Puerto Rico' : 'Puerto Rico regions'}>
             <button

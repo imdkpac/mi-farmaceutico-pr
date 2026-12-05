@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Phone } from 'lucide-react';
+import { CaretDown, Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 
 const BADGE_STYLES = {
@@ -87,7 +87,7 @@ export default function CareFacilityCard({
             href={phoneHref}
             className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-body text-[16px] font-semibold tabular-nums border border-[#0F2E30]/35 text-[#0F2E30] hover:bg-[#E2D6BF] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
           >
-            <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+            <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
             <span>{phone}</span>
           </a>
         )}
@@ -114,9 +114,10 @@ export default function CareFacilityCard({
               ? (lang === 'es' ? 'Cerrar' : 'Close')
               : (lang === 'es' ? 'Detalles' : 'Details')}
           </span>
-          <ChevronDown
-            className={`w-4 h-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-            strokeWidth={2.25}
+          <CaretDown
+            size={18}
+            weight="regular"
+            className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
         </button>

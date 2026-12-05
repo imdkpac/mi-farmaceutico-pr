@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Phone } from 'lucide-react';
+import { CaretDown, Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 
 /**
@@ -42,9 +42,11 @@ export default function CareListingRow({
             <h3 className="font-body text-lg font-semibold leading-snug text-[#0F2E30]">
               {name}
             </h3>
-            <span className="font-body text-base" style={{ color: 'var(--muted-ink)' }}>
-              {municipio}
-            </span>
+            {municipio && (
+              <span className="font-body text-base" style={{ color: 'var(--muted-ink)' }}>
+                {municipio}
+              </span>
+            )}
           </div>
           {keyFact && (
             <p
@@ -63,11 +65,11 @@ export default function CareListingRow({
               href={phoneHref}
               className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-body text-base font-semibold tabular-nums border border-[#0F2E30]/25 text-[#0F2E30] hover:bg-[#E2D6BF] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
             >
-              <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+              <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
               <span>{phone}</span>
             </a>
           ) : phone ? (
-            <span className="min-h-[44px] inline-flex items-center px-2 font-body text-base tabular-nums" style={{ color: 'var(--muted-ink)' }}>
+            <span className="min-h-[44px] inline-flex items-center px-2 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
               {phone}
             </span>
           ) : null}
@@ -79,9 +81,10 @@ export default function CareListingRow({
             className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-body text-base font-medium text-[#0F2E30] hover:bg-[#E2D6BF] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
           >
             <span>{open ? (lang === 'es' ? 'Cerrar' : 'Close') : (lang === 'es' ? 'Detalles' : 'Details')}</span>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-              strokeWidth={2.25}
+            <CaretDown
+              size={18}
+              weight="regular"
+              className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
           </button>

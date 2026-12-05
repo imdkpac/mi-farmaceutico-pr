@@ -351,16 +351,11 @@
     "status_source": null,
     "status_source_url": null,
     "specialties": [
-      "er",
-      "pediatric"
+      "er"
     ],
     "specialty_sources": {
       "er": {
         "source": "CMS Hospital General Information (Care Compare)",
-        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
-      },
-      "pediatric": {
-        "source": "CMS Hospital General Information (nombre oficial licenciado)",
         "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
       }
     },
@@ -436,7 +431,7 @@
       },
       "stroke": {
         "source": "The Joint Commission / Sistema de Salud Menonita (sep 2025)",
-        "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+        "url": "https://sistemamenonita.com/noticias-ssm/acreditacion-como-centro-primario-de-stroke"
       }
     },
     "cms_rating": null,
@@ -1226,7 +1221,7 @@
       },
       "stroke": {
         "source": "The Joint Commission / Sistema de Salud Menonita (may 2025)",
-        "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+        "url": "https://sistemamenonita.com/noticias-ssm/acreditacion-como-centro-primario-de-stroke"
       }
     },
     "cms_rating": null,

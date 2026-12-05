@@ -5,7 +5,7 @@ import CareLayout from '../../components/care/CareLayout';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
-import { HomeCareRateChart } from '../../components/care/EditorialCharts';
+import { HoursToCostChart } from '../../components/care/EditorialCharts';
 import homeCareSupportData from '../../data/care/home-care-support.json';
 import costsData from '../../data/care/costs.json';
 import {
@@ -50,54 +50,40 @@ export default function EnElHogarPage() {
 
   return (
     <CareLayout>
-      {/* 1. One concise explanation */}
-      <header className="max-w-[68ch] space-y-3">
+      {/* 1. Concise explanation */}
+      <header className="max-w-[68ch] space-y-2.5">
         <h1 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-[#0F2E30]">
           {lang === 'es' ? 'Cuido en el hogar en Puerto Rico' : 'Home care (caregivers) in Puerto Rico'}
         </h1>
-        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Ayuda no médica en casa: compañía, baño, preparación de alimentos y tareas diarias para que un adulto mayor permanezca en su hogar. No sustituye a una enfermera graduada.'
-            : 'Non-medical help at home: companionship, bathing, meal preparation, and daily routines so an older adult can stay home safely. It does not replace skilled nursing.'}
+            ? 'Ayuda diaria no médica en casa (baño, comidas, compañía y tareas del hogar). No sustituye a una enfermera graduada.'
+            : 'Daily non-medical help at home (bathing, meals, companionship, and light housekeeping). It does not replace skilled nursing.'}
         </p>
       </header>
 
-      {/* 2. Key cost line (Care.com platform listings + BLS May 2025 PR wage) */}
-      <section className="mt-6 pt-5 border-t space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
-        <p className="font-body text-lg sm:text-xl font-semibold text-[#0F2E30]">
-          {lang === 'es'
-            ? `Cuidador en PR: $${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hora (tarifas publicadas en Care.com, ${hc.care_com_year})`
-            : `Caregiver in PR: $${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hr (listed rates on Care.com, ${hc.care_com_year})`}
-        </p>
-        <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-          {lang === 'es'
-            ? `Esos montos provienen de anuncios en Care.com y no son una cifra oficial. El salario mediano que recibe el trabajador en Puerto Rico es $${hc.bls_worker_median_hourly.toFixed(2)}/hora (BLS OEWS, mayo ${hc.bls_year}, asistentes de salud y cuidado personal, SOC ${hc.bls_soc}).`
-            : `Those figures come from Care.com platform listings, not an official government survey. Caregivers themselves earn a median $${hc.bls_worker_median_hourly.toFixed(2)}/hr in Puerto Rico (BLS OEWS, May ${hc.bls_year}, home health and personal care aides, SOC ${hc.bls_soc}).`}
-        </p>
-      </section>
+      {/* 2. Single visual replacing multi-paragraph cost text: 4 / 8 / 24 hrs/day monthly estimate */}
+      <HoursToCostChart data={hc} verifiedOn={costsData.verified_on} />
 
-      {/* Editorial comparison chart */}
-      <HomeCareRateChart data={hc} />
-
-      {/* Honest directory scope note */}
+      {/* 3. Municipal programs directory */}
       <section className="mt-6 space-y-2 max-w-[68ch]">
         <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
           {lang === 'es'
-            ? 'Programas municipales de auxiliar en el hogar y ama de llaves'
-            : 'Municipal home-aide and housekeeping support programs'}
+            ? 'Programas municipales de auxiliar en el hogar (ADFAN · 70)'
+            : 'Municipal home-aide programs (ADFAN · 70)'}
         </h2>
-        <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-[16px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
-            ? 'Puerto Rico no cuenta con un registro público oficial de agencias privadas de cuidadores no médicos. Abajo están los 70 programas municipales y públicos publicados por ADFAN (Departamento de la Familia), sujetos a elegibilidad y lista de espera.'
-            : 'Puerto Rico does not publish an official public registry of private non-medical caregiver agencies. Below are the 70 municipal and public programs listed by ADFAN (PR Dept. of the Family), subject to eligibility and waitlists.'}
+            ? 'Puerto Rico no publica un registro oficial de agencias privadas de cuidadores. Abajo figuran los 70 programas públicos publicados por ADFAN, sujetos a elegibilidad y lista de espera.'
+            : 'Puerto Rico does not publish an official registry of private caregiver agencies. Below are the 70 public programs listed by ADFAN, subject to eligibility and waitlists.'}
         </p>
       </section>
 
-      {/* 3. Thumb-friendly filters */}
+      {/* Thumb-friendly filters */}
       <section aria-label={lang === 'es' ? 'Filtros de programas de cuido' : 'Home care program filters'} className="mt-5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label htmlFor="hc-region" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-region" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Región' : 'Region'}
             </label>
             <select
@@ -107,7 +93,7 @@ export default function EnElHogarPage() {
                 setRegion(e.target.value);
                 setMunicipio('');
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todas las regiones' : 'All regions'}</option>
@@ -118,14 +104,14 @@ export default function EnElHogarPage() {
           </div>
 
           <div>
-            <label htmlFor="hc-muni" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-muni" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Municipio' : 'Municipality'}
             </label>
             <select
               id="hc-muni"
               value={municipio}
               onChange={(e) => setMunicipio(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
@@ -136,7 +122,7 @@ export default function EnElHogarPage() {
           </div>
 
           <div>
-            <label htmlFor="hc-search" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-search" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Buscar servicio o pueblo' : 'Search service or town'}
             </label>
             <input
@@ -145,13 +131,13 @@ export default function EnElHogarPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={lang === 'es' ? 'Ej. respiro, citas, Ponce...' : 'e.g. respite, Ponce...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
           <p>
             {lang === 'es'
               ? `Mostrando ${filtered.length} de ${homeCareSupportData.length} programas públicos`
@@ -173,7 +159,7 @@ export default function EnElHogarPage() {
       <section aria-label={lang === 'es' ? 'Listado de programas municipales de cuido' : 'Municipal home care programs'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
         {filtered.length === 0 ? (
           <div className="py-10 space-y-3">
-            <p className="font-body text-lg text-[#0F2E30]">
+            <p className="font-body text-[18px] text-[#0F2E30]">
               {lang === 'es'
                 ? 'No hay programas registrados para ese filtro.'
                 : 'No programs match that filter.'}
@@ -181,7 +167,7 @@ export default function EnElHogarPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-5 py-2 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30]"
+              className="min-h-[44px] px-5 py-2 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30]"
             >
               {lang === 'es' ? 'Ver los 70 programas' : 'Show all 70 programs'}
             </button>
@@ -225,7 +211,7 @@ export default function EnElHogarPage() {
                     : r.price_reference.label_en}
               </p>
 
-              <p className="text-sm pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+              <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                 {lang === 'es' ? 'Fuente: ' : 'Source: '}
                 <a href={r.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                   {r.source}
@@ -240,12 +226,17 @@ export default function EnElHogarPage() {
         )}
       </section>
 
-      {/* 4. Single Ver detalles expander */}
+      {/* 4. Single Ver detalles y fuentes expander (includes exact hours-to-cost estimate formula) */}
       <CareDetailsExpander
+        summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
         notes={[
           {
-            es: 'Tarifas privadas: la encuesta nacional de Genworth/CareScout no incluye a Puerto Rico, por lo que no se usa aquí. El rango de $16–$21/hora refleja tarifas publicadas en Care.com para Puerto Rico y sirve solo como referencia de mercado; el salario mediano al trabajador es $10.50/hora según BLS OEWS (mayo 2025, SOC 31-1120).',
-            en: 'Private-pay rates: the Genworth/CareScout Cost of Care survey does not include Puerto Rico and is not used here. The $16–$21/hr range reflects Care.com platform listings for Puerto Rico (not an official figure); worker median pay is $10.50/hr per BLS OEWS (May 2025, SOC 31-1120).',
+            es: `Fórmula del estimado mensual: horas/día × 30 días × tarifa por hora publicada en Care.com PR ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hora; no es cifra oficial). Ejemplos: 4 hrs/día = 120 hrs/mes; 8 hrs/día = 240 hrs/mes; 24 hrs/día = 720 hrs/mes (usualmente requiere varios cuidadores rotativos). El salario mediano al trabajador es $${hc.bls_worker_median_hourly.toFixed(2)}/hora según BLS OEWS (mayo ${hc.bls_year}, SOC ${hc.bls_soc}).`,
+            en: `Monthly estimate formula: hours/day × 30 days × Care.com PR listed hourly rate ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hr; not an official figure). Examples: 4 hrs/day = 120 hrs/mo; 8 hrs/day = 240 hrs/mo; 24 hrs/day = 720 hrs/mo (typically requires multiple rotating caregivers). Worker median wage is $${hc.bls_worker_median_hourly.toFixed(2)}/hr per BLS OEWS (May ${hc.bls_year}, SOC ${hc.bls_soc}).`,
+          },
+          {
+            es: 'La encuesta nacional de Genworth/CareScout no incluye a Puerto Rico, por lo que no se usa aquí.',
+            en: 'The Genworth/CareScout Cost of Care survey does not include Puerto Rico and is not used here.',
           },
           {
             es: 'Los programas municipales listados provienen del directorio público de servicios de apoyo de ADFAN (Registro de Cuidadores Informales, Ley 82-2023). No publicamos nombres de empleados individuales.',
