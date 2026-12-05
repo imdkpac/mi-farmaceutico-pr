@@ -1,0 +1,156 @@
+{
+  "_comment": "Manual hospital closure checks, renames, phone verification notes, and officially sourced specialties merged into CMS Hospital General Information (xubh-q36u) during refresh. Only add specialties confirmed by an official source.",
+  "checked_on": "2026-12-05",
+  "hospitals": {
+    "400004": {
+      "status": "closed",
+      "status_checked_on": "2026-12-05",
+      "status_note": {
+        "es": "Cerrado por orden del Departamento de Salud de PR el 28 de agosto de 2025 (licencia núm. 42 suspendida; orden mantenida en octubre de 2025). Todavía aparece en CMS; no acuda a esta facilidad.",
+        "en": "Closed by order of the PR Department of Health on August 28, 2025 (license #42 suspended; closure maintained October 2025). Still listed in CMS; do not go to this facility."
+      },
+      "status_source": "Departamento de Salud de PR / El Nuevo Día (oct 2025)",
+      "status_source_url": "https://www.elnuevodia.com/english/business/story/puerto-rico-department-of-health-maintains-closure-order-for-el-maestro-hospital/"
+    },
+    "400005": {
+      "status": "closed",
+      "status_checked_on": "2026-12-05",
+      "former_name": "HIMA San Pablo Humacao",
+      "status_note": {
+        "es": "Cerrado desde diciembre de 2025 (perdió su licencia el 5 de diciembre de 2025). CMS terminó su acuerdo de proveedor de Medicare con vigencia al 29 de septiembre de 2026 (aviso público de CMS del 14 de septiembre de 2026). Todavía aparece en el listado CMS Care Compare; en Humacao, las salas de emergencia abiertas son Ryder Memorial y Menonita Humacao.",
+        "en": "Closed since December 2025 (lost its operating license December 5, 2025). CMS terminated its Medicare provider agreement effective September 29, 2026 (CMS public notice September 14, 2026). Still appears in CMS Care Compare; open ERs in Humacao are Ryder Memorial and Menonita Humacao."
+      },
+      "status_source": "Aviso público de terminación de CMS (14 sep 2026)",
+      "status_source_url": "https://www.cms.gov/files/document/hope-medical-center-llc-pdf.pdf"
+    },
+    "400109": {
+      "former_name": "HIMA San Pablo Bayamón",
+      "verified_specialties": [
+        {
+          "code": "stroke",
+          "label": {
+            "es": "Centro Primario de Derrame Cerebral (Stroke)",
+            "en": "Primary Stroke Center"
+          },
+          "source": "The Joint Commission / Programa de Stroke, Hospital Auxilio Mutuo San Pablo",
+          "url": "https://auxiliosanpablo.com/programa-de-stroke.php"
+        }
+      ]
+    },
+    "400104": {
+      "verified_specialties": [
+        {
+          "code": "stroke",
+          "label": {
+            "es": "Centro Comprensivo Avanzado de Derrame Cerebral (Stroke)",
+            "en": "Advanced Comprehensive Stroke Center"
+          },
+          "source": "The Joint Commission / Sistema de Salud Menonita (sep 2025)",
+          "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+        }
+      ]
+    },
+    "400113": {
+      "former_name": "Hospital San Cristóbal",
+      "verified_specialties": [
+        {
+          "code": "stroke",
+          "label": {
+            "es": "Centro Primario de Derrame Cerebral (Stroke)",
+            "en": "Primary Stroke Center"
+          },
+          "source": "The Joint Commission / Sistema de Salud Menonita (may 2025)",
+          "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+        }
+      ]
+    },
+    "400127": {
+      "display_name": "ASEM: Centro Médico de Puerto Rico (Hospital de Trauma)",
+      "verified_specialties": [
+        {
+          "code": "trauma",
+          "label": {
+            "es": "Centro de Trauma (único designado en PR)",
+            "en": "Trauma Center (sole designated center in PR)"
+          },
+          "source": "Administración de Servicios Médicos de Puerto Rico (ASEM)",
+          "url": "https://www.asem.pr.gov/servicios-medicos"
+        }
+      ]
+    },
+    "400124": {
+      "verified_specialties": [
+        {
+          "code": "cardiac",
+          "label": {
+            "es": "Cardiovascular (hospital especializado)",
+            "en": "Cardiovascular (specialty hospital)"
+          },
+          "source": "Corporación del Centro Cardiovascular de PR y el Caribe / CMS",
+          "url": "https://www.cardiovascular.pr.gov/"
+        }
+      ]
+    },
+    "400135": {
+      "verified_specialties": [
+        {
+          "code": "oncology",
+          "label": {
+            "es": "Oncología (hospital especializado de cáncer)",
+            "en": "Oncology (specialty cancer hospital)"
+          },
+          "source": "Centro Comprensivo de Cáncer UPR (Ley 230-2004)",
+          "url": "https://www.cccupr.org/hospital/"
+        }
+      ]
+    },
+    "400012": {
+      "verified_specialties": [
+        {
+          "code": "oncology",
+          "label": {
+            "es": "Oncología (hospital especializado de cáncer)",
+            "en": "Oncology (specialty cancer hospital)"
+          },
+          "source": "Liga Puertorriqueña Contra el Cáncer",
+          "url": "https://ligacancerpr.org/"
+        }
+      ]
+    },
+    "400138": {
+      "verified_specialties": [
+        {
+          "code": "pediatric",
+          "label": {
+            "es": "Pediátrico y mujer",
+            "en": "Pediatric and women's hospital"
+          },
+          "source": "CMS Hospital General Information (nombre oficial licenciado)",
+          "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+        }
+      ]
+    },
+    "400139": {
+      "former_name": "Hospital San Gerardo"
+    },
+    "400120": {
+      "former_name": "HIMA San Pablo Caguas"
+    },
+    "400141": {
+      "former_name": "HIMA San Pablo Fajardo"
+    },
+    "400011": {
+      "former_name": "Hospital Oriente"
+    },
+    "400134": {
+      "former_name": "San Jorge Children's Hospital",
+      "phone_note": {
+        "es": "Teléfono registrado en CMS con código de Florida (904): teléfono por confirmar.",
+        "en": "Phone listed in CMS has a Florida (904) area code: phone to be confirmed."
+      }
+    },
+    "400137": {
+      "former_name": "Doctors' Center Hospital Dorado"
+    }
+  }
+}

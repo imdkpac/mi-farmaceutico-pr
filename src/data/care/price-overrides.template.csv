@@ -1,0 +1,4 @@
+id,price_confirmed,price_confirmed_on,price_notes
+EXAMPLE-001,$4500/mes,2026-12-05,Ejemplo solamente: reemplace con un ID real antes de importar
+EXAMPLE-002,$2100/mes,2026-12-05,Ejemplo solamente: incluye comidas y lavandería
+EXAMPLE-003,Privado $85/visita,2026-12-05,Ejemplo solamente: reemplace con un ID real antes de importar

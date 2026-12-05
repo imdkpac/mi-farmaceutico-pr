@@ -1,11 +1,20 @@
 {
+  "redirects": [
+    { "source": "/guia", "destination": "/cuido", "permanent": true },
+    { "source": "/guia/:path*", "destination": "/cuido", "permanent": true },
+    { "source": "/aprende", "destination": "/cuido", "permanent": true },
+    { "source": "/aprende/:path*", "destination": "/cuido", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/builder", "destination": "/builder.html" },
     { "source": "/builder/", "destination": "/builder.html" },
     { "source": "/servicios", "destination": "/servicios/index.html" },
-    { "source": "/guia", "destination": "/guia/index.html" },
-    { "source": "/aprende", "destination": "/aprende/index.html" },
-    { "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|servicios/index\\.html$|guia/index\\.html$|aprende/index\\.html$).*)", "destination": "/index.html" }
+    { "source": "/cuido", "destination": "/cuido/index.html" },
+    { "source": "/cuido/hospitales", "destination": "/cuido/hospitales/index.html" },
+    { "source": "/cuido/hogares", "destination": "/cuido/hogares/index.html" },
+    { "source": "/cuido/en-el-hogar", "destination": "/cuido/en-el-hogar/index.html" },
+    { "source": "/cuido/enfermeria", "destination": "/cuido/enfermeria/index.html" },
+    { "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|servicios/index\\.html$|cuido/(?:index\\.html$|hospitales/index\\.html$|hogares/index\\.html$|en-el-hogar/index\\.html$|enfermeria/index\\.html$)).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

@@ -12,37 +12,62 @@ export const OG_IMAGE = {
 };
 
 /** Routes emitted as static HTML shells at build time (head only). */
-export const PUBLIC_HTML_ROUTES = ['/', '/servicios', '/guia', '/aprende'];
+export const PUBLIC_HTML_ROUTES = [
+  '/',
+  '/servicios',
+  '/cuido',
+  '/cuido/hospitales',
+  '/cuido/hogares',
+  '/cuido/en-el-hogar',
+  '/cuido/enfermeria',
+];
 
 export const routeMeta = {
   '/': {
     title: 'Mi Farmacéutico en PR',
     description:
-      'Mi Farmacéutico en PR — Su lista de medicamentos, guía de salud y servicios farmacéuticos en Puerto Rico.',
+      'Empiece aquí su lista de medicamentos gratis y privada. Guía verificada de cuido y servicios farmacéuticos en Puerto Rico.',
+  },
+  '/cuido': {
+    title: 'Cuido en Puerto Rico | Mi Farmacéutico en PR',
+    description:
+      'Directorios verificados de hospitales, hogares licenciados, cuido en el hogar y enfermería en Puerto Rico, con fuentes oficiales y costos documentados.',
+  },
+  '/cuido/hospitales': {
+    title: 'Hospitales en Puerto Rico | Mi Farmacéutico en PR',
+    description:
+      'Directorio verificado de los 59 hospitales de Puerto Rico en CMS, con salas de emergencia, especialidades confirmadas y cierres marcados.',
+  },
+  '/cuido/hogares': {
+    title: 'Hogares y cuidado prolongado en Puerto Rico | Mi Farmacéutico en PR',
+    description:
+      'Hogares licenciados por el Departamento de la Familia (SULME) y centros certificados por Medicare en Puerto Rico, con tarifas reportadas por región.',
+  },
+  '/cuido/en-el-hogar': {
+    title: 'Cuido en el hogar en Puerto Rico | Mi Farmacéutico en PR',
+    description:
+      'Costos documentados de cuidadores en Puerto Rico y programas municipales de auxiliar en el hogar y ama de llaves (ADFAN).',
+  },
+  '/cuido/enfermeria': {
+    title: 'Enfermería en el hogar en Puerto Rico | Mi Farmacéutico en PR',
+    description:
+      'Las 39 agencias de salud en el hogar certificadas por Medicare en Puerto Rico y cubierta de Medicare y Plan Vital.',
   },
   '/servicios': {
-    title: 'Servicios — Mi Farmacéutico en PR',
+    title: 'Servicios | Mi Farmacéutico en PR',
     description:
       'Supervisión profesional para familias de la diáspora manejando cuidado desde 1,000 millas de distancia.',
   },
-  '/guia': {
-    title: 'Guía de Salud PR — Mi Farmacéutico en PR',
-    description: 'Herramientas prácticas para navegar el sistema de salud en Puerto Rico.',
-  },
-  '/aprende': {
-    title: 'Aprende sobre tu Salud — Mi Farmacéutico en PR',
-    description: 'Información clara sobre sus medicamentos y condiciones de salud comunes.',
-  },
   '/acuerdo-de-servicio': {
-    title: 'Acuerdo de servicio — Mi Farmacéutico en PR',
+    title: 'Acuerdo de servicio | Mi Farmacéutico en PR',
     description: 'Acuerdo de servicio y relevo de responsabilidad. Mi Farmacéutico en PR.',
   },
   '/success': {
-    title: 'Pago exitoso — Mi Farmacéutico en PR',
+    title: 'Pago exitoso | Mi Farmacéutico en PR',
     description: 'Gracias por elegir Mi Farmacéutico en PR. Su pago ha sido procesado exitosamente.',
   },
   '/canceled': {
-    title: 'Pago cancelado — Mi Farmacéutico en PR',
+    title: 'Pago cancelado | Mi Farmacéutico en PR',
     description: 'Su pago no fue procesado. No se realizaron cargos a su cuenta.',
   },
 };

@@ -27,17 +27,16 @@ function builderRewritePlugin() {
 }
 
 function routeHtmlPlugin() {
+  const shells = {};
+  for (const routePath of PUBLIC_HTML_ROUTES) {
+    if (routePath === '/') continue;
+    shells[routePath] = `${routePath}/index.html`;
+    shells[`${routePath}/`] = `${routePath}/index.html`;
+  }
+
   const previewRewrite = (req, _res, next) => {
     if (req.url) {
       const [pathname, search] = req.url.split('?');
-      const shells = {
-        '/servicios': '/servicios/index.html',
-        '/servicios/': '/servicios/index.html',
-        '/guia': '/guia/index.html',
-        '/guia/': '/guia/index.html',
-        '/aprende': '/aprende/index.html',
-        '/aprende/': '/aprende/index.html',
-      };
       if (shells[pathname]) {
         req.url = shells[pathname] + (search ? `?${search}` : '');
       }

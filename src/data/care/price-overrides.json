@@ -1,0 +1,5 @@
+{
+  "_comment": "Admin-editable phone-verified prices for nursing homes, hogares, home care agencies, and home health agencies. Keyed by listing id (e.g. 'cms-nh-405030', 'sulme-1234', 'cms-hh-407001'). Edit directly or import via: node scripts/import-price-csv.mjs <file.csv>",
+  "updated_on": "2026-12-05",
+  "overrides": {}
+}

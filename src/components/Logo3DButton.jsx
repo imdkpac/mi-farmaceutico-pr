@@ -416,8 +416,8 @@ export default function Logo3DButton({ to = '/builder', label = 'Toque aquí', c
         <span
           aria-hidden="true"
           data-testid="logo-tap-label"
-          className="mt-4 font-body text-sm sm:text-base font-semibold tracking-wide select-none pointer-events-none"
-          style={{ color: 'var(--flamboyan)' }}
+          className="mt-4 font-body text-base sm:text-lg font-semibold tracking-wide select-none pointer-events-none"
+          style={{ color: '#F27557' }}
         >
           {label}
         </span>
