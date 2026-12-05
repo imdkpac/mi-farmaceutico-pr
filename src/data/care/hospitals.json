@@ -1,0 +1,2070 @@
+[
+  {
+    "id": "cms-hosp-400079",
+    "facility_id": "400079",
+    "name": "Hospital Comunitario Buen Samaritano INC",
+    "former_name": null,
+    "municipio": "Aguadilla",
+    "cms_city": "Aguadilla",
+    "region": "Aguadilla",
+    "address": "Carr Est PR 460 Km 0 2 Bo Caimital Bajo, Aguadilla, PR 00603",
+    "zip_code": "00603",
+    "phone": "(787) 658-0000",
+    "phone_href": "tel:7876580000",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-404009",
+    "facility_id": "404009",
+    "name": "Centro de Salud Conductual Menonita-cima",
+    "former_name": null,
+    "municipio": "Aibonito",
+    "cms_city": "Aibonito",
+    "region": "Ponce",
+    "address": "Carr Estatal 14 Interior Sargento Gerardo Santiago, Aibonito, PR 00705",
+    "zip_code": "00705",
+    "phone": "(787) 714-2462",
+    "phone_href": "tel:7877142462",
+    "hospital_type": "Psychiatric",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": false,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "psychiatric"
+    ],
+    "specialty_sources": {
+      "psychiatric": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400018",
+    "facility_id": "400018",
+    "name": "Hospital Menonita de Aibonito",
+    "former_name": null,
+    "municipio": "Aibonito",
+    "cms_city": "Aibonito",
+    "region": "Ponce",
+    "address": "Calle Jose C Vasquez Bo. Caonillas, Aibonito, PR 00705",
+    "zip_code": "00705",
+    "phone": "(787) 535-1001",
+    "phone_href": "tel:7875351001",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "maternity"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "maternity": {
+        "source": "CMS Birthing-Friendly Designation (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400117",
+    "facility_id": "400117",
+    "name": "Hospital Metropolitano DR Susoni",
+    "former_name": null,
+    "municipio": "Arecibo",
+    "cms_city": "Arecibo",
+    "region": "Arecibo",
+    "address": "Calle Palma Num 55, Arecibo, PR 00612",
+    "zip_code": "00612",
+    "phone": "(787) 650-1030",
+    "phone_href": "tel:7876501030",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400087",
+    "facility_id": "400087",
+    "name": "Hospital Pavia Arecibo",
+    "former_name": null,
+    "municipio": "Arecibo",
+    "cms_city": "Arecibo",
+    "region": "Arecibo",
+    "address": "Carretera 129 Km.1 Avenida San Luis, Arecibo, PR 00612",
+    "zip_code": "00612",
+    "phone": "(787) 650-7272",
+    "phone_href": "tel:7876507272",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400032",
+    "facility_id": "400032",
+    "name": "Bayamon Medical Center",
+    "former_name": null,
+    "municipio": "Bayamón",
+    "cms_city": "Bayamon",
+    "region": "Bayamón",
+    "address": "Carretera #2 Km 11 7, Bayamón, PR 00960",
+    "zip_code": "00960",
+    "phone": "(787) 620-8181",
+    "phone_href": "tel:7876208181",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "maternity"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "maternity": {
+        "source": "CMS Birthing-Friendly Designation (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400102",
+    "facility_id": "400102",
+    "name": "Doctors' Center Bayamon",
+    "former_name": null,
+    "municipio": "Bayamón",
+    "cms_city": "Bayamon",
+    "region": "Bayamón",
+    "address": "Calle J 9 Extension Hermanas Davila, Bayamón, PR 00960",
+    "zip_code": "00960",
+    "phone": "(787) 622-5420",
+    "phone_href": "tel:7876225420",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400109",
+    "facility_id": "400109",
+    "name": "Hospital Espanol Auxilio Mutuo San Pablo",
+    "former_name": "HIMA San Pablo Bayamón",
+    "municipio": "Bayamón",
+    "cms_city": "Bayamon",
+    "region": "Bayamón",
+    "address": "Calle Santa Cruz Num 70 Urb Santa Cruz, Bayamón, PR 00961",
+    "zip_code": "00961",
+    "phone": "(787) 620-4747",
+    "phone_href": "tel:7876204747",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "stroke"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "stroke": {
+        "source": "The Joint Commission (certificación vigente, verificado nov 2026)",
+        "url": "https://www.jointcommission.org/"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400105",
+    "facility_id": "400105",
+    "name": "Hospital Universitario DR Ruiz Arnau",
+    "former_name": null,
+    "municipio": "Bayamón",
+    "cms_city": "Bayamon",
+    "region": "Bayamón",
+    "address": "Laurel Ave Santa Juanita #100, Bayamón, PR 00956",
+    "zip_code": "00956",
+    "phone": "(787) 787-5151",
+    "phone_href": "tel:7877875151",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400138",
+    "facility_id": "400138",
+    "name": "Puerto Rico Women and Children Hospital LLC",
+    "former_name": null,
+    "municipio": "Bayamón",
+    "cms_city": "Bayamon",
+    "region": "Bayamón",
+    "address": "Carr Pr-2 Km11 6 Interior Aledano Hospital Hermano, Bayamón, PR 00959",
+    "zip_code": "00959",
+    "phone": "(787) 474-8282",
+    "phone_href": "tel:7874748282",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "pediatric"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "pediatric": {
+        "source": "CMS Hospital General Information (nombre oficial licenciado)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-404007",
+    "facility_id": "404007",
+    "name": "Hospital Oasis de Vida",
+    "former_name": null,
+    "municipio": "Cabo Rojo",
+    "cms_city": "Cabo Rojo",
+    "region": "Mayagüez",
+    "address": "Munoz Rivera Street 108, Cabo Rojo, PR 00623",
+    "zip_code": "00623",
+    "phone": "(787) 851-2025",
+    "phone_href": "tel:7878512025",
+    "hospital_type": "Psychiatric",
+    "ownership": "Proprietary",
+    "emergency_services": false,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "psychiatric"
+    ],
+    "specialty_sources": {
+      "psychiatric": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400104",
+    "facility_id": "400104",
+    "name": "Hospital Menonita Caguas INC",
+    "former_name": null,
+    "municipio": "Caguas",
+    "cms_city": "Caguas",
+    "region": "Caguas",
+    "address": "Carr 172 Exit 21 Urb Turabo Gardens, Caguas, PR 00726",
+    "zip_code": "00726",
+    "phone": "(787) 653-0550",
+    "phone_href": "tel:7876530550",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "stroke"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "stroke": {
+        "source": "The Joint Commission / Sistema de Salud Menonita (sep 2025)",
+        "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400120",
+    "facility_id": "400120",
+    "name": "Hospital Pavia Caguas",
+    "former_name": "HIMA San Pablo Caguas",
+    "municipio": "Caguas",
+    "cms_city": "Caguas",
+    "region": "Caguas",
+    "address": "Urb Mariolga 100 Ave Luis Munoz Marin, Caguas, PR 00725",
+    "zip_code": "00725",
+    "phone": "(787) 620-9770",
+    "phone_href": "tel:7876209770",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400132",
+    "facility_id": "400132",
+    "name": "Doctors Center Hospital Carolina LLC",
+    "former_name": null,
+    "municipio": "Carolina",
+    "cms_city": "Carolina",
+    "region": "Carolina",
+    "address": "Edif Jesus T Pineiro Ave Fernandez Juncos Bo Puebl, Carolina, PR 00979",
+    "zip_code": "00979",
+    "phone": "(787) 725-6038",
+    "phone_href": "tel:7877256038",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400112",
+    "facility_id": "400112",
+    "name": "Hospital UPR, DR Federico Trilla",
+    "former_name": null,
+    "municipio": "Carolina",
+    "cms_city": "Carolina",
+    "region": "Carolina",
+    "address": "Carr 3 Km 8 3 Ave 65th Infanteria Box 6021, Carolina, PR 00984",
+    "zip_code": "00984",
+    "phone": "(787) 757-1800",
+    "phone_href": "tel:7877571800",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400013",
+    "facility_id": "400013",
+    "name": "Hospital Menonita de Cayey",
+    "former_name": null,
+    "municipio": "Cayey",
+    "cms_city": "Cayey",
+    "region": "Guayama",
+    "address": "Bo. Rincon Sector las Lomas Km.3.1 Carr 14, Cayey, PR 00737",
+    "zip_code": "00737",
+    "phone": "(787) 535-1001",
+    "phone_href": "tel:7875351001",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "maternity"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "maternity": {
+        "source": "CMS Birthing-Friendly Designation (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-404004",
+    "facility_id": "404004",
+    "name": "First Hospital Panamericano",
+    "former_name": null,
+    "municipio": "Cidra",
+    "cms_city": "Cidra",
+    "region": "Caguas",
+    "address": "Carr Estatal Num 787 Km 1 5, Cidra, PR 00739",
+    "zip_code": "00739",
+    "phone": "(787) 739-5555",
+    "phone_href": "tel:7877395555",
+    "hospital_type": "Psychiatric",
+    "ownership": "Proprietary",
+    "emergency_services": false,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "psychiatric"
+    ],
+    "specialty_sources": {
+      "psychiatric": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400137",
+    "facility_id": "400137",
+    "name": "Doctors Center Hospital Orlando Health Dorado",
+    "former_name": "Doctors' Center Hospital Dorado",
+    "municipio": "Dorado",
+    "cms_city": "Dorado",
+    "region": "Bayamón",
+    "address": "900 Carretera 696, Dorado, PR 00646",
+    "zip_code": "00646",
+    "phone": "(787) 625-9386",
+    "phone_href": "tel:7876259386",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 2,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400131",
+    "facility_id": "400131",
+    "name": "Caribbean Medical Center",
+    "former_name": null,
+    "municipio": "Fajardo",
+    "cms_city": "Fajardo",
+    "region": "Humacao",
+    "address": "151 Ave Osvaldo Molina, Fajardo, PR 00738",
+    "zip_code": "00738",
+    "phone": "(787) 801-0081",
+    "phone_href": "tel:7878010081",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400141",
+    "facility_id": "400141",
+    "name": "Centro Medico del Noreste",
+    "former_name": "HIMA San Pablo Fajardo",
+    "municipio": "Fajardo",
+    "cms_city": "Fajardo",
+    "region": "Humacao",
+    "address": "404 Ave General Valero, Fajardo, PR 00738",
+    "zip_code": "00738",
+    "phone": "(787) 863-0505",
+    "phone_href": "tel:7878630505",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400048",
+    "facility_id": "400048",
+    "name": "Hospital Menonita Guayama",
+    "former_name": null,
+    "municipio": "Guayama",
+    "cms_city": "Guayama",
+    "region": "Guayama",
+    "address": "Ave. Pedro Albizu Campos Urb. la Hacienda, Guayama, PR 00785",
+    "zip_code": "00785",
+    "phone": "(787) 864-4300",
+    "phone_href": "tel:7878644300",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400122",
+    "facility_id": "400122",
+    "name": "Professional Hospital Guaynabo INC",
+    "former_name": null,
+    "municipio": "Guaynabo",
+    "cms_city": "Guaynabo",
+    "region": "San Juan",
+    "address": "8 Ave las Cumbres, Guaynabo, PR 00970",
+    "zip_code": "00970",
+    "phone": "(787) 740-8787",
+    "phone_href": "tel:7877408787",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400011",
+    "facility_id": "400011",
+    "name": "Hospital Menonita Humacao, INC",
+    "former_name": "Hospital Oriente",
+    "municipio": "Humacao",
+    "cms_city": "Humacao",
+    "region": "Humacao",
+    "address": "300 Ave Font Martello, Humacao, PR 00791",
+    "zip_code": "00791",
+    "phone": "(787) 850-0505",
+    "phone_href": "tel:7878500505",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400007",
+    "facility_id": "400007",
+    "name": "Ryder Memorial Hospital INC",
+    "former_name": null,
+    "municipio": "Humacao",
+    "cms_city": "Humacao",
+    "region": "Humacao",
+    "address": "355 Ave Font Martelo, Humacao, PR 00791",
+    "zip_code": "00791",
+    "phone": "(787) 852-0768",
+    "phone_href": "tel:7878520768",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400010",
+    "facility_id": "400010",
+    "name": "Hospital General de Castaner",
+    "former_name": null,
+    "municipio": "Lares",
+    "cms_city": "Castaner",
+    "region": "Arecibo",
+    "address": "Carr 135 Km 64 2, Lares, PR 00631",
+    "zip_code": "00631",
+    "phone": "(787) 829-5010",
+    "phone_href": "tel:7878295010",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400118",
+    "facility_id": "400118",
+    "name": "Doctors' Center Hospital, INC",
+    "former_name": null,
+    "municipio": "Manatí",
+    "cms_city": "Manati",
+    "region": "Arecibo",
+    "address": "Marginal Carretera No 2, Km 47.7, Manatí, PR 00674",
+    "zip_code": "00674",
+    "phone": "(787) 853-3322",
+    "phone_href": "tel:7878533322",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 1,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400114",
+    "facility_id": "400114",
+    "name": "Manati Medical Center DR Otero Lopez",
+    "former_name": null,
+    "municipio": "Manatí",
+    "cms_city": "Manati",
+    "region": "Arecibo",
+    "address": "Carr 668 Calle Hernandez Carrion Urb Atenas, Manatí, PR 00674",
+    "zip_code": "00674",
+    "phone": "(787) 621-3700",
+    "phone_href": "tel:7876213700",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "maternity"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "maternity": {
+        "source": "CMS Birthing-Friendly Designation (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 1,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400014",
+    "facility_id": "400014",
+    "name": "Bella Vista Hospital",
+    "former_name": null,
+    "municipio": "Mayagüez",
+    "cms_city": "Mayaguez",
+    "region": "Mayagüez",
+    "address": "Carr 349 Km 2 7 Cerro las Mesas, Mayagüez, PR 00681",
+    "zip_code": "00681",
+    "phone": "(787) 652-6045",
+    "phone_href": "tel:7876526045",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Church",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400123",
+    "facility_id": "400123",
+    "name": "Hospital Perea",
+    "former_name": null,
+    "municipio": "Mayagüez",
+    "cms_city": "Mayaguez",
+    "region": "Mayagüez",
+    "address": "15 DR Basora Street, Mayagüez, PR 00681",
+    "zip_code": "00681",
+    "phone": "(787) 834-0101",
+    "phone_href": "tel:7878340101",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400103",
+    "facility_id": "400103",
+    "name": "Mayaguez Medical Center DR Ramon Emeterio Betances",
+    "former_name": null,
+    "municipio": "Mayagüez",
+    "cms_city": "Mayaguez",
+    "region": "Mayagüez",
+    "address": "Carr 2 Bo Sabalos, Mayagüez, PR 00682",
+    "zip_code": "00682",
+    "phone": "(787) 652-9200",
+    "phone_href": "tel:7876529200",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 1,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400111",
+    "facility_id": "400111",
+    "name": "Hospital San Carlos Borromeo",
+    "former_name": null,
+    "municipio": "Moca",
+    "cms_city": "Moca",
+    "region": "Aguadilla",
+    "address": "Calle Concepcion Vera Ayala #550 S, Moca, PR 00676",
+    "zip_code": "00676",
+    "phone": "(787) 877-8000",
+    "phone_href": "tel:7878778000",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400022",
+    "facility_id": "400022",
+    "name": "Hospital Damas INC",
+    "former_name": null,
+    "municipio": "Ponce",
+    "cms_city": "Ponce",
+    "region": "Ponce",
+    "address": "Ponce By Pass #2213, Ponce, PR 00717",
+    "zip_code": "00717",
+    "phone": "(787) 840-8460",
+    "phone_href": "tel:7878408460",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400044",
+    "facility_id": "400044",
+    "name": "Hospital Episcopal San Lucas II",
+    "former_name": null,
+    "municipio": "Ponce",
+    "cms_city": "Ponce",
+    "region": "Ponce",
+    "address": "917 Ave Tito Castro, Ponce, PR 00716",
+    "zip_code": "00716",
+    "phone": "(787) 844-2080",
+    "phone_href": "tel:7878442080",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400113",
+    "facility_id": "400113",
+    "name": "Hospital Menonita Ponce",
+    "former_name": "Hospital San Cristóbal",
+    "municipio": "Ponce",
+    "cms_city": "Ponce",
+    "region": "Ponce",
+    "address": "Carr PR 506 Km 1 0 Bo Coto Laurel, Ponce, PR 00780",
+    "zip_code": "00780",
+    "phone": "(787) 290-3096",
+    "phone_href": "tel:7872903096",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "maternity",
+      "stroke"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "maternity": {
+        "source": "CMS Birthing-Friendly Designation (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "stroke": {
+        "source": "The Joint Commission / Sistema de Salud Menonita (may 2025)",
+        "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400003",
+    "facility_id": "400003",
+    "name": "Hospital Metropolitano DR Pila",
+    "former_name": null,
+    "municipio": "Ponce",
+    "cms_city": "Ponce",
+    "region": "Ponce",
+    "address": "2435 Boulevard Luis a Ferre, Ponce, PR 00717",
+    "zip_code": "00717",
+    "phone": "(787) 848-6910",
+    "phone_href": "tel:7878486910",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400021",
+    "facility_id": "400021",
+    "name": "Hospital de la Concepcion",
+    "former_name": null,
+    "municipio": "San Germán",
+    "cms_city": "San German",
+    "region": "Mayagüez",
+    "address": "Road Number 2 Km 173.4 Cain Alto, San Germán, PR 00683",
+    "zip_code": "00683",
+    "phone": "(787) 892-1860",
+    "phone_href": "tel:7878921860",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400127",
+    "facility_id": "400127",
+    "name": "ASEM: Centro Médico de Puerto Rico (Hospital de Trauma)",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Edificio Central Julio a Perez Medical Center, San Juan, PR 00935",
+    "zip_code": "00935",
+    "phone": "(787) 777-3535",
+    "phone_href": "tel:7877773535",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "trauma"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "trauma": {
+        "source": "Administración de Servicios Médicos de Puerto Rico (ASEM)",
+        "url": "https://www.asem.pr.gov/servicios-medicos"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400016",
+    "facility_id": "400016",
+    "name": "Auxilio Mutuo Hospital",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Ponce de Leon Avenue 735 Stop 37 1/2, San Juan, PR 00918",
+    "zip_code": "00918",
+    "phone": "(787) 758-2000",
+    "phone_href": "tel:7877582000",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 4,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400124",
+    "facility_id": "400124",
+    "name": "Centro Cardiovascular de Puerto Rico y el Caribe",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Avenida Americo Miranda, Entrada Principal C M, San Juan, PR 00936",
+    "zip_code": "00936",
+    "phone": "(787) 754-8500",
+    "phone_href": "tel:7877548500",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "cardiac"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "cardiac": {
+        "source": "Corporación del Centro Cardiovascular de PR y el Caribe / CMS",
+        "url": "https://www.cardiovascular.pr.gov/"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400006",
+    "facility_id": "400006",
+    "name": "Doctors' Center Hospital San Juan",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "Santurce",
+    "region": "San Juan",
+    "address": "Pda. 20 C/ San Rafael # 1395, San Juan, PR 00909",
+    "zip_code": "00909",
+    "phone": "(787) 723-2950",
+    "phone_href": "tel:7877232950",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400135",
+    "facility_id": "400135",
+    "name": "Hospital Centro Comprensivo del Cancer",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Pr21 Int PR 18 Bo Monacillos Urbano, San Juan, PR 00927",
+    "zip_code": "00927",
+    "phone": "(787) 772-8300",
+    "phone_href": "tel:7877728300",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "oncology"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "oncology": {
+        "source": "Centro Comprensivo de Cáncer UPR (Ley 230-2004)",
+        "url": "https://www.cccupr.org/hospital/"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400139",
+    "facility_id": "400139",
+    "name": "Hospital Episcopal San Lucas Metro",
+    "former_name": "Hospital San Gerardo",
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Carr 844 Km 0 5 Cupey, San Juan, PR 00928",
+    "zip_code": "00928",
+    "phone": "(787) 761-8383",
+    "phone_href": "tel:7877618383",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400012",
+    "facility_id": "400012",
+    "name": "Hospital Oncologico DR Isaac Gonzalez Martinez",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Bo. Monacillos 150 Ave Americo Miranda, San Juan, PR 00936",
+    "zip_code": "00936",
+    "phone": "(787) 763-4149",
+    "phone_href": "tel:7877634149",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": false,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "oncology"
+    ],
+    "specialty_sources": {
+      "oncology": {
+        "source": "Liga Puertorriqueña Contra el Cáncer",
+        "url": "https://ligacancerpr.org/"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400128",
+    "facility_id": "400128",
+    "name": "Hospital Pavia Hato Rey, INC",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "Hato Rey",
+    "region": "San Juan",
+    "address": "Ave Ponce de Leon 435, San Juan, PR 00919",
+    "zip_code": "00919",
+    "phone": "(787) 754-0909",
+    "phone_href": "tel:7877540909",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400019",
+    "facility_id": "400019",
+    "name": "Hospital Pavia Santurce",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Street Profesor Augusto Rodriguez #1462, San Juan, PR 00910",
+    "zip_code": "00910",
+    "phone": "(787) 641-1616",
+    "phone_href": "tel:7876411616",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 1,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400098",
+    "facility_id": "400098",
+    "name": "Hospital San Francisco",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "371 de Diego Ave, San Juan, PR 00923",
+    "zip_code": "00923",
+    "phone": "(787) 767-5100",
+    "phone_href": "tel:7877675100",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400061",
+    "facility_id": "400061",
+    "name": "Hospital Universitario de Adultos",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "Rio Piedras",
+    "region": "San Juan",
+    "address": "Barrio Monacillos Centromedico, San Juan, PR 00927",
+    "zip_code": "00927",
+    "phone": "(787) 754-0101",
+    "phone_href": "tel:7877540101",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400106",
+    "facility_id": "400106",
+    "name": "Metropolitan Hospital",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Carretera 21 1785 Urb las Lomas, San Juan, PR 00915",
+    "zip_code": "00915",
+    "phone": "(787) 782-9999",
+    "phone_href": "tel:7877829999",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400001",
+    "facility_id": "400001",
+    "name": "Presbyterian Community Hospital",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "1451 Ashford Avenue, el Condado, San Juan, PR 00907",
+    "zip_code": "00907",
+    "phone": "(787) 721-2160",
+    "phone_href": "tel:7877212160",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-404005",
+    "facility_id": "404005",
+    "name": "San Juan Capestrano Hospital INC",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "Rio Piedras",
+    "region": "San Juan",
+    "address": "Carr 877 Km 1 6 Camino las Lomas, San Juan, PR 00928",
+    "zip_code": "00928",
+    "phone": "(787) 625-2900",
+    "phone_href": "tel:7876252900",
+    "hospital_type": "Psychiatric",
+    "ownership": "Proprietary",
+    "emergency_services": false,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "psychiatric"
+    ],
+    "specialty_sources": {
+      "psychiatric": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400015",
+    "facility_id": "400015",
+    "name": "San Juan Municipality Hospital",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "Rio Piedras",
+    "region": "San Juan",
+    "address": "Bo Monacillos,centro Medico, San Juan, PR 00926",
+    "zip_code": "00926",
+    "phone": "(787) 748-0270",
+    "phone_href": "tel:7877480270",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Government - Local",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-40003F",
+    "facility_id": "40003F",
+    "name": "San Juan VA Medical Center",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "10 Calle Casia, San Juan, PR 00921",
+    "zip_code": "00921",
+    "phone": "(800) 449-8729",
+    "phone_href": "tel:8004498729",
+    "hospital_type": "Acute Care - Veterans Administration",
+    "ownership": "Veterans Health Administration",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "va"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "va": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": 2,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400134",
+    "facility_id": "400134",
+    "name": "The San Jorge Hospital INC",
+    "former_name": "San Jorge Children's Hospital",
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "258 San Jorge Street, San Juan, PR 00912",
+    "zip_code": "00912",
+    "phone": "(904) 425-1023",
+    "phone_href": "tel:9044251023",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-403301",
+    "facility_id": "403301",
+    "name": "University Pediatric Hospital",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Puerto Rico Medical Center in Rio Piedras, San Juan, PR 00935",
+    "zip_code": "00935",
+    "phone": "(787) 777-3232",
+    "phone_href": "tel:7877773232",
+    "hospital_type": "Childrens",
+    "ownership": "Government - State",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er",
+      "pediatric"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      },
+      "pediatric": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400130",
+    "facility_id": "400130",
+    "name": "Hospital Metropolitano de la Montana",
+    "former_name": null,
+    "municipio": "Utuado",
+    "cms_city": "Bda Nueva",
+    "region": "Arecibo",
+    "address": "Calle Isaac Gonzalez Esquina Ledesma, Utuado, PR 00641",
+    "zip_code": "00641",
+    "phone": "(787) 933-1100",
+    "phone_href": "tel:7879331100",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400115",
+    "facility_id": "400115",
+    "name": "Centro Medico Wilma N Vazquez",
+    "former_name": null,
+    "municipio": "Vega Baja",
+    "cms_city": "Vega Baja",
+    "region": "Bayamón",
+    "address": "Carr. 2 Km 39.5 Road Number 2 Bo Algarrobo, Vega Baja, PR 00693",
+    "zip_code": "00693",
+    "phone": "(787) 858-1580",
+    "phone_href": "tel:7878581580",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400110",
+    "facility_id": "400110",
+    "name": "Hospital Pavia Yauco",
+    "former_name": null,
+    "municipio": "Yauco",
+    "cms_city": "Yauco",
+    "region": "Ponce",
+    "address": "Road 128 Km 1.0, Yauco, PR 00698",
+    "zip_code": "00698",
+    "phone": "(787) 856-1000",
+    "phone_href": "tel:7878561000",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Proprietary",
+    "emergency_services": true,
+    "status": "active",
+    "status_checked_on": "2026-12-05",
+    "status_note": null,
+    "status_source": null,
+    "status_source_url": null,
+    "specialties": [
+      "er"
+    ],
+    "specialty_sources": {
+      "er": {
+        "source": "CMS Hospital General Information (Care Compare)",
+        "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+      }
+    },
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400005",
+    "facility_id": "400005",
+    "name": "HOPE Medical Center",
+    "former_name": "HIMA San Pablo Humacao",
+    "municipio": "Humacao",
+    "cms_city": "Humacao",
+    "region": "Humacao",
+    "address": "3 Calle Font Martelo, Humacao, PR 00791",
+    "zip_code": "00791",
+    "phone": "(787) 852-2424",
+    "phone_href": "tel:7878522424",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Other",
+    "emergency_services": true,
+    "status": "closed",
+    "status_checked_on": "2026-12-05",
+    "status_note": {
+      "es": "Cerrado desde el 3 de diciembre de 2025; el Departamento de Salud confirmó en abril de 2026 que no existe plan de reapertura. Todavía aparece en CMS; en Humacao, las salas de emergencia abiertas son Ryder Memorial y Menonita Humacao.",
+      "en": "Closed since December 3, 2025; the PR Department of Health confirmed in April 2026 there is no reopening plan. Still listed in CMS; open ERs in Humacao are Ryder Memorial and Menonita Humacao."
+    },
+    "status_source": "Departamento de Salud de PR / El Nuevo Día (abr 2026)",
+    "status_source_url": "https://www.elnuevodia.com/negocios/empresas-comercios/notas/sin-plan-de-reapertura-hope-medical-center-a-cuatro-meses-de-su-cierre/",
+    "specialties": [],
+    "specialty_sources": {},
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  },
+  {
+    "id": "cms-hosp-400004",
+    "facility_id": "400004",
+    "name": "Asociacion Hospital del Maestro, INC",
+    "former_name": null,
+    "municipio": "San Juan",
+    "cms_city": "San Juan",
+    "region": "San Juan",
+    "address": "Sergio Cuevas Bustamante Street 550, San Juan, PR 00918",
+    "zip_code": "00918",
+    "phone": "(787) 758-8383",
+    "phone_href": "tel:7877588383",
+    "hospital_type": "Acute Care Hospitals",
+    "ownership": "Voluntary non-profit - Private",
+    "emergency_services": true,
+    "status": "closed",
+    "status_checked_on": "2026-12-05",
+    "status_note": {
+      "es": "Cerrado por orden del Departamento de Salud de PR el 28 de agosto de 2025 (licencia núm. 42 suspendida; orden mantenida en octubre de 2025). Todavía aparece en CMS; no acuda a esta facilidad.",
+      "en": "Closed by order of the PR Department of Health on August 28, 2025 (license #42 suspended; closure maintained October 2025). Still listed in CMS; do not go to this facility."
+    },
+    "status_source": "Departamento de Salud de PR / El Nuevo Día (oct 2025)",
+    "status_source_url": "https://www.elnuevodia.com/english/business/story/puerto-rico-department-of-health-maintains-closure-order-for-el-maestro-hospital/",
+    "specialties": [],
+    "specialty_sources": {},
+    "cms_rating": null,
+    "source": "CMS Hospital General Information (Care Compare)",
+    "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    "verified_on": "2026-12-05"
+  }
+]

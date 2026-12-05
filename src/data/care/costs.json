@@ -1,0 +1,114 @@
+{
+  "verified_on": "2026-12-05",
+  "hogares_sulme": {
+    "total_establishments": 1256,
+    "residential_reporting_count": 1009,
+    "hogar_cuidado_reporting_count": 817,
+    "median_monthly": 1900,
+    "q1_monthly": 1600,
+    "q3_monthly": 2200,
+    "hogar_cuidado_median_monthly": 1900,
+    "hogar_cuidado_q1_monthly": 1600,
+    "hogar_cuidado_q3_monthly": 2200,
+    "regional_medians": [
+      {
+        "region": "Carolina",
+        "count": 53,
+        "median": 2300,
+        "q1": 1900,
+        "q3": 2500
+      },
+      {
+        "region": "San Juan",
+        "count": 151,
+        "median": 2200,
+        "q1": 1800,
+        "q3": 2700
+      },
+      {
+        "region": "Caguas",
+        "count": 107,
+        "median": 2000,
+        "q1": 1850,
+        "q3": 2350
+      },
+      {
+        "region": "Humacao",
+        "count": 71,
+        "median": 2000,
+        "q1": 1800,
+        "q3": 2225
+      },
+      {
+        "region": "Ponce",
+        "count": 124,
+        "median": 1900,
+        "q1": 1600,
+        "q3": 2000
+      },
+      {
+        "region": "Bayamón",
+        "count": 141,
+        "median": 1900,
+        "q1": 1700,
+        "q3": 2100
+      },
+      {
+        "region": "Arecibo",
+        "count": 122,
+        "median": 1800,
+        "q1": 1500,
+        "q3": 2000
+      },
+      {
+        "region": "Guayama",
+        "count": 47,
+        "median": 1700,
+        "q1": 1600,
+        "q3": 2000
+      },
+      {
+        "region": "Mayagüez",
+        "count": 92,
+        "median": 1700,
+        "q1": 1500,
+        "q3": 1900
+      },
+      {
+        "region": "Aguadilla",
+        "count": 101,
+        "median": 1600,
+        "q1": 1300,
+        "q3": 1900
+      }
+    ],
+    "source": "Departamento de la Familia de PR (SULME)",
+    "source_url": "https://sulme.familia.pr.gov/mapaPublico",
+    "year": 2026,
+    "note_es": "Calculado directamente de las tarifas mensuales auto-reportadas por establecimientos residenciales licenciados en SULME (excluyendo valores atípicos menores de $300 o mayores de $12,000).",
+    "note_en": "Computed directly from self-reported monthly rates for licensed residential homes in SULME (excluding outliers below $300 or above $12,000)."
+  },
+  "home_care": {
+    "care_com_hourly_min": 16,
+    "care_com_hourly_max": 21,
+    "care_com_source": "Care.com Puerto Rico (tarifas publicadas en plataforma; no es cifra oficial)",
+    "care_com_source_en": "Care.com Puerto Rico (platform-listed rates; not an official government figure)",
+    "care_com_source_url": "https://www.care.com/cost/senior-care/san-juan-pr",
+    "care_com_year": 2026,
+    "bls_worker_median_hourly": 10.5,
+    "bls_soc": "31-1120",
+    "bls_source": "U.S. Bureau of Labor Statistics (OEWS, mayo 2025, Puerto Rico, SOC 31-1120)",
+    "bls_source_en": "U.S. Bureau of Labor Statistics (OEWS, May 2025, Puerto Rico, SOC 31-1120)",
+    "bls_source_url": "https://www.bls.gov/oes/",
+    "bls_year": 2025
+  },
+  "home_health": {
+    "medicare_covered_cost": 0,
+    "medicare_source": "Medicare.gov — Home health services",
+    "medicare_source_url": "https://www.medicare.gov/coverage/home-health-services",
+    "plan_vital_source": "ASES — Plan Vital (Carta Normativa 24-0828-1)",
+    "plan_vital_source_url": "https://www.ases.pr.gov/plan-vital",
+    "private_pay_available": false,
+    "year": 2026
+  }
+}

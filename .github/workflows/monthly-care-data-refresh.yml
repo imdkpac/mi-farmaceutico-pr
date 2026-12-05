@@ -1,0 +1,54 @@
+name: Monthly care directory data refresh
+
+on:
+  schedule:
+    # First day of every month at 12:00 UTC (8:00 AM AST in Puerto Rico)
+    - cron: '0 12 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Refresh verified datasets from CMS, SULME, and ADFAN
+        run: node scripts/refresh-care-data.mjs
+
+      - name: Check for data changes
+        id: diff
+        run: |
+          if git diff --quiet src/data/care/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open pull request for owner review (never auto-merge)
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          BRANCH="data/care-refresh-${DATE}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/data/care/
+          git commit -m "chore(data): monthly care directory refresh (${DATE})"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "Actualización mensual del directorio de cuido (${DATE})" \
+            --body "Actualización automática desde fuentes oficiales (CMS Care Compare, SULME Departamento de la Familia y ADFAN). Revise los cambios antes de aprobar; nada se publica automáticamente."

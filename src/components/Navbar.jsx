@@ -1,13 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Languages, Phone, Menu, X } from 'lucide-react';
+import { Phone, Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const navItems = [
-  { path: '/', label: { es: 'Inicio', en: 'Home' } },
-  { path: '/guia', label: { es: 'Guía PR', en: 'PR Guide' } },
-  { path: '/aprende', label: { es: 'Aprende', en: 'Learn' } },
-  { path: '/servicios', label: { es: 'Servicios', en: 'Services' } },
+  { path: '/', end: true, label: { es: 'Inicio', en: 'Home' } },
+  { path: '/cuido', end: false, label: { es: 'Cuido', en: 'Care in PR' } },
+  { path: '/servicios', end: true, label: { es: 'Servicios', en: 'Services' } },
 ];
 
 function LogoMark({ className }) {
@@ -34,24 +33,29 @@ export default function Navbar() {
       className="sticky top-0 z-50 border-b-2"
       style={{ backgroundColor: 'var(--paper)', borderColor: 'var(--sand)' }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <NavLink to="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
-            <LogoMark className="w-11 h-11 shrink-0" />
-            <span className="font-display text-base sm:text-2xl font-semibold text-[#0F2E30] tracking-tight leading-tight">
-              Mi Farmacéutico<span style={{ color: 'var(--flamboyan)' }}> en PR</span>
+      <div className="max-w-5xl mx-auto px-4 sm:px-8">
+        <div className="flex items-center justify-between h-20 gap-2 sm:gap-3">
+          {/* Brand */}
+          <NavLink
+            to="/"
+            end
+            className="flex items-center gap-2 sm:gap-3 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4EFE6] rounded-full"
+          >
+            <LogoMark className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" />
+            <span className="font-display text-[15px] sm:text-2xl font-semibold text-[#0F2E30] tracking-tight leading-tight whitespace-nowrap">
+              Mi Farmacéutico<span style={{ color: 'var(--flamboyan-ink)' }}> en PR</span>
             </span>
           </NavLink>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'} className="hidden lg:flex items-center gap-1.5">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.end}
                 className={({ isActive }) =>
-                  `px-5 py-2.5 rounded-full font-body font-medium text-base transition ${
+                  `min-h-[44px] inline-flex items-center px-5 py-2 rounded-full font-body font-medium text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4EFE6] ${
                     isActive
                       ? 'bg-[#0F2E30] text-[#F4EFE6]'
                       : 'text-[#0F2E30] hover:bg-[#E2D6BF]'
@@ -65,45 +69,33 @@ export default function Navbar() {
 
           {/* Right side actions */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Phone - always visible on desktop */}
             <a
               href="tel:7876676560"
-              className="hidden md:flex items-center gap-2 font-body font-bold text-base transition"
+              className="hidden md:inline-flex items-center gap-2 min-h-[44px] px-2 font-body font-semibold text-base rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
               style={{ color: 'var(--pine)' }}
             >
-              <Phone className="w-5 h-5" strokeWidth={2.5} />
-              <span className="hidden xl:inline">(787) 667-6560</span>
+              <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+              <span className="hidden xl:inline tabular-nums">(787) 667-6560</span>
             </a>
 
-            {/* Language toggle — pill outline */}
             <button
+              type="button"
               onClick={toggleLang}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full font-body font-bold text-sm transition"
-              style={{
-                border: '3px solid var(--pine)',
-                color: 'var(--pine)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--pine)';
-                e.currentTarget.style.color = 'var(--paper)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = 'var(--pine)';
-              }}
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[48px] px-4 rounded-full font-body font-semibold text-sm transition border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4EFE6]"
+              aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a español'}
               title={lang === 'es' ? 'Switch to English' : 'Cambiar a español'}
             >
-              <Languages className="w-4 h-4" strokeWidth={2.5} />
               {lang === 'es' ? 'EN' : 'ES'}
             </button>
 
-            {/* Mobile menu toggle */}
             <button
+              type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 rounded-full hover:bg-[#E2D6BF] transition"
-              aria-label="Menu"
+              className="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-[#0F2E30] hover:bg-[#E2D6BF] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30]"
+              aria-label={mobileOpen ? (lang === 'es' ? 'Cerrar menú' : 'Close menu') : (lang === 'es' ? 'Abrir menú' : 'Open menu')}
+              aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="w-6 h-6" strokeWidth={2.5} /> : <Menu className="w-6 h-6" strokeWidth={2.5} />}
+              {mobileOpen ? <X className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" /> : <Menu className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -111,18 +103,20 @@ export default function Navbar() {
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <div
+        <nav
+          aria-label={lang === 'es' ? 'Navegación móvil' : 'Mobile navigation'}
           className="lg:hidden border-t-2"
           style={{ backgroundColor: 'var(--paper)', borderColor: 'var(--sand)' }}
         >
-          <div className="flex max-w-full min-w-0 overflow-x-auto overscroll-x-contain px-3 py-3 gap-2">
+          <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.end}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `whitespace-nowrap px-5 py-3 rounded-full font-body font-semibold text-base transition ${
+                  `min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-full font-body font-medium text-base transition ${
                     isActive
                       ? 'bg-[#0F2E30] text-[#F4EFE6]'
                       : 'text-[#0F2E30] hover:bg-[#E2D6BF]'
@@ -134,14 +128,14 @@ export default function Navbar() {
             ))}
             <a
               href="tel:7876676560"
-              className="whitespace-nowrap px-5 py-3 rounded-full font-body font-bold flex items-center gap-2"
-              style={{ color: 'var(--flamboyan)' }}
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-body font-semibold text-base tabular-nums"
+              style={{ color: 'var(--flamboyan-ink)' }}
             >
-              <Phone className="w-4 h-4" strokeWidth={2.5} />
+              <Phone className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
               (787) 667-6560
             </a>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
