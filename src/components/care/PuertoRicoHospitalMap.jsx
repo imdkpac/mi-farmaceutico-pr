@@ -3,55 +3,50 @@ import { useLanguage } from '../../context/LanguageContext';
 import { formatIsoDate } from '../../utils/careFormat';
 
 /**
- * Simple interactive SVG map of Puerto Rico (zero external APIs, zero tracking)
- * showing the 5 hospital regions with hospital counts and dots for officially
- * sourced specialty centers. Tapping a region filters the hospital cards below;
- * the region chips and directory remain the full accessible fallback.
+ * Schematic interactive SVG map of Puerto Rico (zero external APIs, zero tracking)
+ * shown on screens >= 640px (sm+) so SVG region labels stay >= 16px effective size
+ * and region polygons stay >= 44px tall. On phones (< 640px), the region chips right
+ * below serve as the accessible >= 44px touch controls with counts.
  */
 const REGION_SHAPES = [
   {
     id: 'oeste',
     label: { es: 'Oeste', en: 'West' },
-    // Aguadilla to Cabo Rojo / San Germán
     path: 'M 42,68 L 138,52 L 160,118 L 154,186 L 56,192 L 32,148 L 28,100 Z',
     labelX: 94,
-    labelY: 120,
+    labelY: 118,
   },
   {
     id: 'norte_centro',
     label: { es: 'Norte / Centro', en: 'North / Central' },
-    // Arecibo, Manatí, Lares, Utuado
     path: 'M 138,52 L 296,48 L 290,126 L 160,118 Z',
     labelX: 222,
-    labelY: 86,
+    labelY: 84,
   },
   {
     id: 'sur',
     label: { es: 'Sur', en: 'South' },
-    // Ponce, Yauco, Aibonito, Cayey, Guayama
     path: 'M 160,118 L 290,126 L 378,128 L 386,190 L 252,198 L 154,186 Z',
-    labelX: 288,
-    labelY: 156,
+    labelX: 290,
+    labelY: 154,
   },
   {
     id: 'metro',
     label: { es: 'Metro', en: 'Metro' },
-    // Dorado, Bayamón, San Juan, Carolina
     path: 'M 296,48 L 434,54 L 424,114 L 290,126 Z',
     labelX: 364,
-    labelY: 96,
+    labelY: 94,
   },
   {
     id: 'este',
     label: { es: 'Este', en: 'East' },
-    // Caguas, Cidra, Fajardo, Humacao + Vieques & Culebra
     path: 'M 434,54 L 516,66 L 528,118 L 486,180 L 386,190 L 378,128 L 424,114 Z',
     extraPaths: [
       'M 548,128 L 598,120 L 606,134 L 552,142 Z', // Vieques
       'M 576,84 L 600,80 L 604,92 L 578,94 Z',     // Culebra
     ],
-    labelX: 466,
-    labelY: 132,
+    labelX: 468,
+    labelY: 130,
   },
 ];
 
@@ -80,19 +75,23 @@ export default function PuertoRicoHospitalMap({ regionCounts, selectedRegion, on
   const totalHospitals = Object.values(regionCounts).reduce((a, b) => a + b, 0);
   const ariaDesc =
     lang === 'es'
-      ? `Mapa interactivo de hospitales en Puerto Rico (${totalHospitals} en CMS): Metro ${regionCounts.metro || 0}, Este ${regionCounts.este || 0}, Sur ${regionCounts.sur || 0}, Oeste ${regionCounts.oeste || 0}, Norte y Centro ${regionCounts.norte_centro || 0}. Toque una región para filtrar.`
-      : `Interactive map of Puerto Rico hospitals (${totalHospitals} in CMS): Metro ${regionCounts.metro || 0}, East ${regionCounts.este || 0}, South ${regionCounts.sur || 0}, West ${regionCounts.oeste || 0}, North and Central ${regionCounts.norte_centro || 0}. Select a region to filter.`;
+      ? `Mapa esquemático interactivo de hospitales en Puerto Rico (${totalHospitals} en CMS): Metro ${regionCounts.metro || 0}, Este ${regionCounts.este || 0}, Sur ${regionCounts.sur || 0}, Oeste ${regionCounts.oeste || 0}, Norte y Centro ${regionCounts.norte_centro || 0}. Toque una región para filtrar.`
+      : `Interactive schematic map of Puerto Rico hospitals (${totalHospitals} in CMS): Metro ${regionCounts.metro || 0}, East ${regionCounts.este || 0}, South ${regionCounts.sur || 0}, West ${regionCounts.oeste || 0}, North and Central ${regionCounts.norte_centro || 0}. Select a region to filter.`;
+
+  const dateSuffix = verifiedDate
+    ? (lang === 'es' ? ` · Verificado: ${formatIsoDate(verifiedDate, 'es')}` : ` · Verified: ${formatIsoDate(verifiedDate, 'en')}`)
+    : '';
 
   return (
     <figure
-      className="p-4 sm:p-5 rounded-lg space-y-3"
+      className="hidden sm:block p-4 sm:p-5 rounded-lg space-y-3"
       style={{ backgroundColor: 'var(--paper)', border: '1px solid var(--sand)' }}
     >
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-body text-[16px] font-semibold text-[#0F2E30]">
           {lang === 'es'
-            ? 'Toque una región en el mapa para filtrar los hospitales'
-            : 'Tap a region on the map to filter hospitals'}
+            ? 'Mapa esquemático por región: toque una región para filtrar los hospitales'
+            : 'Schematic map by region: tap a region to filter hospitals'}
         </p>
         {selectedRegion && (
           <button
@@ -152,7 +151,7 @@ export default function PuertoRicoHospitalMap({ regionCounts, selectedRegion, on
                   y={reg.labelY - 4}
                   textAnchor="middle"
                   fill={textColor}
-                  fontSize="14"
+                  fontSize="16"
                   fontWeight="700"
                   fontFamily="DM Sans, sans-serif"
                 >
@@ -160,14 +159,14 @@ export default function PuertoRicoHospitalMap({ regionCounts, selectedRegion, on
                 </text>
                 <text
                   x={reg.labelX}
-                  y={reg.labelY + 15}
+                  y={reg.labelY + 17}
                   textAnchor="middle"
                   fill={textColor}
-                  fontSize="14"
+                  fontSize="16"
                   fontWeight="500"
                   fontFamily="DM Sans, sans-serif"
                 >
-                  {count} {lang === 'es' ? 'hosp.' : 'hosp.'}
+                  {count} hosp.
                 </text>
               </g>
             );
@@ -190,23 +189,23 @@ export default function PuertoRicoHospitalMap({ regionCounts, selectedRegion, on
         </svg>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-sm" style={{ color: 'var(--muted-ink)' }}>
-        <p className="flex items-center gap-2">
+      <div className="space-y-1.5 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+        <p className="flex items-start gap-2 break-words">
           <span
-            className="inline-block w-3 h-3 rounded-full shrink-0"
+            className="inline-block w-3 h-3 mt-1.5 rounded-full shrink-0"
             style={{ backgroundColor: '#B5381A', border: '1px solid #0F2E30' }}
             aria-hidden="true"
           />
-          <span>
+          <span className="min-w-0">
             {lang === 'es'
               ? 'Puntos rojos: centros con certificación o designación oficial (Trauma, Corazón y Pediátrico en San Juan; Stroke en Bayamón, Caguas y Ponce).'
               : 'Red dots: centers with official certification or designation (Trauma, Heart, and Children in San Juan; Stroke in Bayamón, Caguas, and Ponce).'}
           </span>
         </p>
-        <p className="shrink-0">
+        <p className="break-words">
           {lang === 'es'
-            ? `Fuentes: CMS, ASEM, Joint Commission · Verificado: ${formatIsoDate(verifiedDate, 'es')}`
-            : `Sources: CMS, ASEM, Joint Commission · Verified: ${formatIsoDate(verifiedDate, 'en')}`}
+            ? `Fuentes: CMS, ASEM, Joint Commission${dateSuffix}`
+            : `Sources: CMS, ASEM, Joint Commission${dateSuffix}`}
         </p>
       </div>
     </figure>

@@ -30,7 +30,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405018",
@@ -63,7 +63,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405023",
@@ -96,7 +96,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405032",
@@ -129,7 +129,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405000",
@@ -162,7 +162,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405033",
@@ -195,7 +195,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405030",
@@ -228,7 +228,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405034",
@@ -261,7 +261,7 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-nh-405025",
@@ -294,6 +294,6 @@
     "price_notes": null,
     "source": "CMS Nursing Home Provider Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/4pq5-n9py",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   }
 ]

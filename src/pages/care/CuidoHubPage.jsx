@@ -110,41 +110,41 @@ export default function CuidoHubPage() {
         </p>
       </header>
 
-      {/* 3-step path diagram: plain numbered steps with short labels, no icons in tiles */}
+      {/* 3-step path diagram: plain numbered steps at 18px with clear spacing and arrows, no icons in tiles */}
       <nav
         aria-label={lang === 'es' ? 'Pasos para organizar el cuido' : 'Steps to organize care'}
-        className="mt-6 p-4 sm:p-5 rounded-lg"
+        className="mt-6 p-5 sm:p-6 rounded-lg"
         style={{ backgroundColor: 'var(--sand)' }}
       >
-        <ol className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 font-body text-[16px] text-[#0F2E30]">
+        <ol className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-5 font-body text-[18px] leading-snug text-[#0F2E30]">
           {steps.map((step, idx) => {
             const inner = (
-              <span className="inline-flex items-baseline gap-2 font-medium hover:underline underline-offset-4">
-                <span className="font-display font-semibold text-[#0F2E30] tabular-nums">{step.num}.</span>
+              <span className="inline-flex items-baseline gap-2.5 font-medium hover:underline underline-offset-4">
+                <span className="font-display text-2xl font-semibold text-[#0F2E30] tabular-nums shrink-0">
+                  {step.num}.
+                </span>
                 <span>{step.label[lang]}</span>
               </span>
             );
             return (
-              <li key={step.num} className="flex items-center gap-3 md:gap-4">
-                {step.external ? (
-                  <a href={step.href} className="min-h-[44px] inline-flex items-center">
-                    {inner}
-                  </a>
-                ) : step.href.startsWith('#') ? (
-                  <a href={step.href} className="min-h-[44px] inline-flex items-center">
-                    {inner}
-                  </a>
-                ) : (
-                  <Link to={step.href} className="min-h-[44px] inline-flex items-center">
-                    {inner}
-                  </Link>
-                )}
+              <React.Fragment key={step.num}>
+                <li className="flex-1 min-w-0">
+                  {step.external || step.href.startsWith('#') ? (
+                    <a href={step.href} className="min-h-[44px] inline-flex items-center">
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link to={step.href} className="min-h-[44px] inline-flex items-center">
+                      {inner}
+                    </Link>
+                  )}
+                </li>
                 {idx < steps.length - 1 && (
-                  <span aria-hidden="true" className="hidden md:inline font-semibold" style={{ color: 'var(--muted-ink)' }}>
+                  <li aria-hidden="true" className="hidden md:flex items-center shrink-0 text-xl font-semibold" style={{ color: 'var(--muted-ink)' }}>
                     →
-                  </span>
+                  </li>
                 )}
-              </li>
+              </React.Fragment>
             );
           })}
         </ol>

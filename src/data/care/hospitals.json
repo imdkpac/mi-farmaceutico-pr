@@ -32,7 +32,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-404009",
@@ -67,7 +67,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400018",
@@ -107,7 +107,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400117",
@@ -142,7 +142,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400087",
@@ -177,7 +177,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400032",
@@ -217,7 +217,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400102",
@@ -252,7 +252,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400109",
@@ -292,7 +292,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400105",
@@ -327,7 +327,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400138",
@@ -362,7 +362,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-404007",
@@ -397,7 +397,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400104",
@@ -431,13 +431,13 @@
       },
       "stroke": {
         "source": "The Joint Commission / Sistema de Salud Menonita (sep 2025)",
-        "url": "https://sistemamenonita.com/noticias-ssm/acreditacion-como-centro-primario-de-stroke"
+        "url": "https://www.sistemamenonita.com/noticias-ssm/extraordinario-logro"
       }
     },
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400120",
@@ -472,7 +472,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400132",
@@ -507,7 +507,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400112",
@@ -542,7 +542,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400013",
@@ -582,7 +582,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-404004",
@@ -617,7 +617,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400137",
@@ -652,7 +652,7 @@
     "cms_rating": 2,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400131",
@@ -687,7 +687,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400141",
@@ -722,7 +722,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400048",
@@ -757,7 +757,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400122",
@@ -792,7 +792,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400011",
@@ -827,7 +827,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400007",
@@ -862,7 +862,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400010",
@@ -897,7 +897,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400118",
@@ -932,7 +932,7 @@
     "cms_rating": 1,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400114",
@@ -972,7 +972,7 @@
     "cms_rating": 1,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400014",
@@ -1007,7 +1007,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400123",
@@ -1042,7 +1042,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400103",
@@ -1077,7 +1077,7 @@
     "cms_rating": 1,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400111",
@@ -1112,7 +1112,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400022",
@@ -1147,7 +1147,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400044",
@@ -1182,7 +1182,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400113",
@@ -1227,7 +1227,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400003",
@@ -1262,7 +1262,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400021",
@@ -1297,7 +1297,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400127",
@@ -1337,7 +1337,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400016",
@@ -1372,7 +1372,7 @@
     "cms_rating": 4,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400124",
@@ -1412,7 +1412,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400006",
@@ -1447,7 +1447,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400135",
@@ -1487,7 +1487,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400139",
@@ -1522,7 +1522,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400012",
@@ -1557,7 +1557,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400128",
@@ -1592,7 +1592,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400019",
@@ -1627,7 +1627,7 @@
     "cms_rating": 1,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400098",
@@ -1662,7 +1662,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400061",
@@ -1697,7 +1697,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400106",
@@ -1732,7 +1732,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400001",
@@ -1767,7 +1767,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-404005",
@@ -1802,7 +1802,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400015",
@@ -1837,7 +1837,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-40003F",
@@ -1877,7 +1877,7 @@
     "cms_rating": 2,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400134",
@@ -1915,7 +1915,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-403301",
@@ -1955,7 +1955,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400130",
@@ -1990,7 +1990,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400115",
@@ -2025,7 +2025,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400110",
@@ -2060,7 +2060,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400005",
@@ -2091,7 +2091,7 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   },
   {
     "id": "cms-hosp-400004",
@@ -2122,6 +2122,6 @@
     "cms_rating": null,
     "source": "CMS Hospital General Information (Care Compare)",
     "source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-    "verified_on": "2026-12-05"
+    "verified_on": "2026-12-06"
   }
 ]

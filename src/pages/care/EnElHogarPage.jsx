@@ -211,7 +211,7 @@ export default function EnElHogarPage() {
                     : r.price_reference.label_en}
               </p>
 
-              <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+              <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                 {lang === 'es' ? 'Fuente: ' : 'Source: '}
                 <a href={r.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                   {r.source}

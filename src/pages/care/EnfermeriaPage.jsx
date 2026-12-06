@@ -61,7 +61,7 @@ export default function EnfermeriaPage() {
   };
   const hasFilters = Boolean(region || municipio || serviceFilter || query);
   const hhCost = costsData.home_health;
-  const verifiedDate = homeHealthData[0]?.verified_on || '2026-12-05';
+  const verifiedDate = homeHealthData[0]?.verified_on || null;
 
   const summarizeFact = (a) => {
     if (a.price_confirmed) {
@@ -298,7 +298,13 @@ export default function EnfermeriaPage() {
           },
         ]}
         sources={[
-          { label: { es: `CMS Care Compare: Home Health Care Agencies (6jpm-sxkc, verificado ${formatIsoDate(verifiedDate, 'es')})`, en: `CMS Care Compare: Home Health Care Agencies (6jpm-sxkc, verified ${formatIsoDate(verifiedDate, 'en')})` }, url: 'https://data.cms.gov/provider-data/dataset/6jpm-sxkc' },
+          {
+            label: {
+              es: `CMS Care Compare: Home Health Care Agencies (6jpm-sxkc${verifiedDate ? `, verificado ${formatIsoDate(verifiedDate, 'es')}` : ''})`,
+              en: `CMS Care Compare: Home Health Care Agencies (6jpm-sxkc${verifiedDate ? `, verified ${formatIsoDate(verifiedDate, 'en')}` : ''})`,
+            },
+            url: 'https://data.cms.gov/provider-data/dataset/6jpm-sxkc',
+          },
           { label: { es: 'Medicare.gov: Home health services', en: 'Medicare.gov: Home health services' }, url: 'https://www.medicare.gov/coverage/home-health-services' },
           { label: { es: 'ASES: Plan Vital (Carta Normativa 24-0828-1, Servicios de Salud en el Hogar)', en: 'ASES: Plan Vital (Normative Letter 24-0828-1, Home Health Services)' }, url: 'https://www.ases.pr.gov/plan-vital' },
         ]}

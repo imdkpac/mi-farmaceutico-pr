@@ -70,7 +70,7 @@ export function HubCostComparisonChart({ costsData }) {
               aria-hidden="true"
             />
           </div>
-          <p className="font-body text-[15px]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
               ? 'Orden médica y confinado al hogar. Medicare Advantage o Plan Vital: según su plan.'
               : 'Doctor order and homebound. Medicare Advantage or Plan Vital: depends on your plan.'}
@@ -106,10 +106,10 @@ export function HubCostComparisonChart({ costsData }) {
               aria-hidden="true"
             />
           </div>
-          <p className="font-body text-[15px]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
-              ? `Mitad central entre ${sulme.residential_reporting_count.toLocaleString('en-US')} hogares residenciales (tarifas auto-reportadas).`
-              : `Middle half across ${sulme.residential_reporting_count.toLocaleString('en-US')} residential homes (self-reported rates).`}
+              ? `Mitad central entre ${sulme.residential_reporting_count.toLocaleString('en-US')} hogares residenciales (cuidado todo el día; tarifas auto-reportadas).`
+              : `Middle half across ${sulme.residential_reporting_count.toLocaleString('en-US')} residential homes (round-the-clock care; self-reported rates).`}
           </p>
         </div>
 
@@ -117,7 +117,7 @@ export function HubCostComparisonChart({ costsData }) {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 font-body text-[16px]">
             <span className="font-semibold text-[#0F2E30]">
-              {lang === 'es' ? 'Cuidador en el hogar (estimado 4 hrs/día)' : 'Home caregiver (4 hrs/day estimate)'}
+              {lang === 'es' ? 'Cuidador en el hogar (estimado · 4 hrs/día)' : 'Home caregiver (estimate · 4 hrs/day)'}
             </span>
             <span className="font-semibold tabular-nums" style={{ color: '#B5381A' }}>
               {lang === 'es'
@@ -137,10 +137,10 @@ export function HubCostComparisonChart({ costsData }) {
               aria-hidden="true"
             />
           </div>
-          <p className="font-body text-[15px]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
-              ? `Anuncios en Care.com PR (no oficial); salario mediano al cuidador: $${hc.bls_worker_median_hourly.toFixed(2)}/hr (BLS PR, mayo ${hc.bls_year}).`
-              : `Care.com PR listings (not official); caregiver median wage: $${hc.bls_worker_median_hourly.toFixed(2)}/hr (BLS PR, May ${hc.bls_year}).`}
+              ? `Solo 4 horas al día; el hogar incluye cuidado todo el día. Anuncios en Care.com PR (no oficial); salario mediano al cuidador: $${hc.bls_worker_median_hourly.toFixed(2)}/hr (BLS PR, mayo ${hc.bls_year}).`
+              : `4 hours a day only; a care home includes round-the-clock care. Care.com PR listings (not official); caregiver median wage: $${hc.bls_worker_median_hourly.toFixed(2)}/hr (BLS PR, May ${hc.bls_year}).`}
           </p>
         </div>
 
@@ -161,10 +161,10 @@ export function HubCostComparisonChart({ costsData }) {
         </div>
       </div>
 
-      <p className="mt-4 font-body text-sm" style={{ color: 'var(--muted-ink)' }}>
+      <p className="mt-4 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es'
-          ? `Fuentes: Departamento de la Familia (SULME ${sulme.year}), Care.com PR (${hc.care_com_year}), BLS OEWS (mayo ${hc.bls_year}, SOC ${hc.bls_soc}) y Medicare.gov · Consultado: ${formatIsoDate(costsData.verified_on, 'es')}.`
-          : `Sources: PR Dept. of the Family (SULME ${sulme.year}), Care.com PR (${hc.care_com_year}), BLS OEWS (May ${hc.bls_year}, SOC ${hc.bls_soc}), and Medicare.gov · Retrieved: ${formatIsoDate(costsData.verified_on, 'en')}.`}
+          ? `Fuentes: Departamento de la Familia (SULME ${sulme.year}), Care.com PR (${hc.care_com_year}), BLS OEWS (mayo ${hc.bls_year}, SOC ${hc.bls_soc}) y Medicare.gov${costsData.verified_on ? ` · Consultado: ${formatIsoDate(costsData.verified_on, 'es')}` : ''}.`
+          : `Sources: PR Dept. of the Family (SULME ${sulme.year}), Care.com PR (${hc.care_com_year}), BLS OEWS (May ${hc.bls_year}, SOC ${hc.bls_soc}), and Medicare.gov${costsData.verified_on ? ` · Retrieved: ${formatIsoDate(costsData.verified_on, 'en')}` : ''}.`}
       </p>
     </figure>
   );
@@ -292,10 +292,10 @@ export function RegionalHogarChart({ data, verifiedOn }) {
         </div>
       </div>
 
-      <p className="mt-4 font-body text-sm" style={{ color: 'var(--muted-ink)' }}>
+      <p className="mt-4 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es'
-          ? `Fuente: ${data.source} (${data.year}), tarifas auto-reportadas · Consultado: ${formatIsoDate(verifiedOn || '2026-12-05', 'es')}.`
-          : `Source: ${data.source} (${data.year}), self-reported monthly rates · Retrieved: ${formatIsoDate(verifiedOn || '2026-12-05', 'en')}.`}
+          ? `Fuente: ${data.source} (${data.year}), tarifas auto-reportadas${verifiedOn ? ` · Consultado: ${formatIsoDate(verifiedOn, 'es')}` : ''}.`
+          : `Source: ${data.source} (${data.year}), self-reported monthly rates${verifiedOn ? ` · Retrieved: ${formatIsoDate(verifiedOn, 'en')}` : ''}.`}
       </p>
     </figure>
   );
@@ -413,10 +413,10 @@ export function HoursToCostChart({ data, verifiedOn }) {
         </div>
       </div>
 
-      <p className="mt-4 font-body text-sm" style={{ color: 'var(--muted-ink)' }}>
+      <p className="mt-4 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es'
-          ? `Estimado mensual (fórmula en Ver detalles). Fuentes: Care.com PR (${data.care_com_year}, no oficial) y BLS OEWS (mayo ${data.bls_year}, SOC ${data.bls_soc}) · Consultado: ${formatIsoDate(verifiedOn || '2026-12-05', 'es')}.`
-          : `Monthly estimate (formula in View details). Sources: Care.com PR (${data.care_com_year}, not official) and BLS OEWS (May ${data.bls_year}, SOC ${data.bls_soc}) · Retrieved: ${formatIsoDate(verifiedOn || '2026-12-05', 'en')}.`}
+          ? `Estimado mensual (fórmula en Ver detalles). Fuentes: Care.com PR (${data.care_com_year}, no oficial) y BLS OEWS (mayo ${data.bls_year}, SOC ${data.bls_soc})${verifiedOn ? ` · Consultado: ${formatIsoDate(verifiedOn, 'es')}` : ''}.`
+          : `Monthly estimate (formula in View details). Sources: Care.com PR (${data.care_com_year}, not official) and BLS OEWS (May ${data.bls_year}, SOC ${data.bls_soc})${verifiedOn ? ` · Retrieved: ${formatIsoDate(verifiedOn, 'en')}` : ''}.`}
       </p>
     </figure>
   );

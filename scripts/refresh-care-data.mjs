@@ -869,6 +869,18 @@ async function run() {
     },
   };
 
+  // Flag newly added SULME records so reviewers can check for personal names before merging
+  let previousSulmeIds = new Set();
+  try {
+    const prevSulme = JSON.parse(await fs.readFile(path.join(DATA_DIR, 'hogares-sulme.json'), 'utf8'));
+    if (Array.isArray(prevSulme)) previousSulmeIds = new Set(prevSulme.map((r) => r.id));
+  } catch {
+    // No prior file
+  }
+  const newSulmeRecords = hogaresSulme.filter((r) => !previousSulmeIds.has(r.id));
+  const newNonRedacted = newSulmeRecords.filter((r) => !r.redacted_privacy);
+  const newNoBizWord = newSulmeRecords.filter((r) => !BUSINESS_WORD_RE.test(r.name));
+
   await fs.mkdir(DATA_DIR, { recursive: true });
   await Promise.all([
     fs.writeFile(path.join(DATA_DIR, 'hospitals.json'), JSON.stringify(hospitals, null, 2) + '\n'),
@@ -878,6 +890,17 @@ async function run() {
     fs.writeFile(path.join(DATA_DIR, 'home-health.json'), JSON.stringify(homeHealth, null, 2) + '\n'),
     fs.writeFile(path.join(DATA_DIR, 'costs.json'), JSON.stringify(costs, null, 2) + '\n'),
   ]);
+
+  summaryLines.push('');
+  summaryLines.push('New records need a person-name review before merging the refresh PR.');
+  if (newSulmeRecords.length > 0) {
+    summaryLines.push('');
+    summaryLines.push(`New SULME records (${newSulmeRecords.length} total; ${newNonRedacted.length} non-redacted; ${newNoBizWord.length} without business word):`);
+    for (const r of newNonRedacted.slice(0, 30)) {
+      const flag = BUSINESS_WORD_RE.test(r.name) ? '' : ' [FLAG: no business word]';
+      summaryLines.push(`- \`${r.id}\` (${r.subtipo}, ${r.municipio}): ${r.name}${flag}`);
+    }
+  }
 
   const summaryMarkdown = summaryLines.join('\n');
   if (process.env.REFRESH_SUMMARY_FILE) {

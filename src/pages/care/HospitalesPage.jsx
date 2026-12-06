@@ -59,10 +59,7 @@ const NEED_GROUPS = [
     id: 'cardiac',
     specialty: 'cardiac',
     title: { es: 'Hospital especializado en corazón', en: 'Specialty heart hospital' },
-    note: {
-      es: 'Hospital público dedicado a cuidado cardiovascular.',
-      en: 'Public specialty cardiovascular hospital.',
-    },
+    note: null,
   },
   {
     id: 'stroke',
@@ -273,15 +270,15 @@ function HospitalCard({ h, lang }) {
         </div>
       )}
 
-      <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+      <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es' ? 'Fuente: ' : 'Source: '}
         <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {h.source}
         </a>
         {' · '}
         {lang === 'es'
-          ? `CCN ${h.facility_id} · Verificado: ${formatIsoDate(h.verified_on, 'es')} · Estado revisado: ${formatIsoDate(h.status_checked_on, 'es')}`
-          : `CCN ${h.facility_id} · Verified: ${formatIsoDate(h.verified_on, 'en')} · Status checked: ${formatIsoDate(h.status_checked_on, 'en')}`}
+          ? `CCN ${h.facility_id}${h.verified_on ? ` · Verificado: ${formatIsoDate(h.verified_on, 'es')}` : ''}${h.status_checked_on ? ` · Estado revisado: ${formatIsoDate(h.status_checked_on, 'es')}` : ''}`
+          : `CCN ${h.facility_id}${h.verified_on ? ` · Verified: ${formatIsoDate(h.verified_on, 'en')}` : ''}${h.status_checked_on ? ` · Status checked: ${formatIsoDate(h.status_checked_on, 'en')}` : ''}`}
         {h.status_source_url && (
           <>
             {' · '}
@@ -358,7 +355,7 @@ export default function HospitalesPage() {
   const activeCount = hospitalsData.filter((h) => h.status === 'active').length;
   const erActiveCount = hospitalsData.filter((h) => h.status === 'active' && h.emergency_services).length;
   const closedCount = hospitalsData.filter((h) => h.status === 'closed').length;
-  const verifiedDate = hospitalsData[0]?.verified_on || '2026-12-05';
+  const verifiedDate = hospitalsData[0]?.verified_on || null;
   const secondaryFilterCount = [municipio, specialty, query].filter(Boolean).length;
 
   const clearFilters = () => {
@@ -419,9 +416,11 @@ export default function HospitalesPage() {
               <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
                 {group.title[lang]}
               </h2>
-              <p className="font-body text-[18px] leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-                {group.note[lang]}
-              </p>
+              {group.note && (
+                <p className="font-body text-[18px] leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+                  {group.note[lang]}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
@@ -461,7 +460,7 @@ export default function HospitalesPage() {
             {lang === 'es' ? 'Todos los hospitales por región' : 'All hospitals by region'}
           </h2>
 
-          {/* Simple interactive SVG map of PR (no API key, no tracking; region chips & list are accessible fallback) */}
+          {/* Schematic interactive SVG map of PR (shown on >= 640px; region chips below serve phones at >= 44px) */}
           <PuertoRicoHospitalMap
             regionCounts={regionCounts}
             selectedRegion={macroRegion}
@@ -486,7 +485,7 @@ export default function HospitalesPage() {
                   : 'border border-[#0F2E30]/30 text-[#0F2E30] hover:bg-[#E2D6BF]'
               }`}
             >
-              {lang === 'es' ? 'Todas' : 'All'}
+              {lang === 'es' ? `Todas (${hospitalsData.length})` : `All (${hospitalsData.length})`}
             </button>
             {MACRO_REGIONS.map((mr) => {
               const active = macroRegion === mr.id;
@@ -505,7 +504,7 @@ export default function HospitalesPage() {
                       : 'border border-[#0F2E30]/30 text-[#0F2E30] hover:bg-[#E2D6BF]'
                   }`}
                 >
-                  {mr.label[lang]}
+                  {mr.label[lang]} ({regionCounts[mr.id] || 0})
                 </button>
               );
             })}
@@ -660,7 +659,13 @@ export default function HospitalesPage() {
           },
         ]}
         sources={[
-          { label: { es: `CMS Hospital General Information (xubh-q36u, verificado ${formatIsoDate(verifiedDate, 'es')})`, en: `CMS Hospital General Information (xubh-q36u, verified ${formatIsoDate(verifiedDate, 'en')})` }, url: 'https://data.cms.gov/provider-data/dataset/xubh-q36u' },
+          {
+            label: {
+              es: `CMS Hospital General Information (xubh-q36u${verifiedDate ? `, verificado ${formatIsoDate(verifiedDate, 'es')}` : ''})`,
+              en: `CMS Hospital General Information (xubh-q36u${verifiedDate ? `, verified ${formatIsoDate(verifiedDate, 'en')}` : ''})`,
+            },
+            url: 'https://data.cms.gov/provider-data/dataset/xubh-q36u',
+          },
           { label: { es: 'ASEM: Administración de Servicios Médicos de PR (Centro de Trauma)', en: 'ASEM: PR Medical Services Administration (Trauma Center)' }, url: 'https://www.asem.pr.gov/servicios-medicos' },
           { label: { es: 'The Joint Commission Quality Check (certificaciones de Stroke)', en: 'The Joint Commission Quality Check (Stroke certifications)' }, url: 'https://www.qualitycheck.org/' },
           { label: { es: 'CMS: Aviso de terminación de Medicare para HOPE Medical Center (14 sep 2026)', en: 'CMS: Medicare Termination Notice for HOPE Medical Center (Sept 14, 2026)' }, url: 'https://www.cms.gov/files/document/hope-medical-center-llc-pdf.pdf' },

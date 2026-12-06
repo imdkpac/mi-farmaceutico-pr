@@ -52,6 +52,8 @@ jobs:
           {
             echo "Actualización mensual desde fuentes oficiales (CMS Care Compare, SULME Departamento de la Familia y ADFAN). Revise los cambios antes de aprobar; nada se publica automáticamente."
             echo ""
+            echo "> **Review note:** New records need a person-name review before merging the refresh PR."
+            echo ""
             echo "### Conteo de registros"
             cat /tmp/refresh-summary.md
           } > /tmp/pr-refresh-body.md

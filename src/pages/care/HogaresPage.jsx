@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
@@ -8,7 +8,6 @@ import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
 import { RegionalHogarChart } from '../../components/care/EditorialCharts';
 import nursingHomesData from '../../data/care/nursing-homes.json';
-import hogaresSulmeData from '../../data/care/hogares-sulme.json';
 import costsData from '../../data/care/costs.json';
 import {
   PR_REGIONS,
@@ -151,15 +150,19 @@ function MedicareSnfCard({ h, lang }) {
           ? `${h.price_confirmed}${h.price_confirmed_on ? ` (${formatIsoDate(h.price_confirmed_on, lang)})` : ''}${h.price_notes ? `: ${h.price_notes}` : ''}`
           : (lang === 'es' ? h.price_reference?.label_es : h.price_reference?.label_en)}
       </p>
-      <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+      <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es' ? 'Fuente: ' : 'Source: '}
         <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {h.source}
         </a>
-        {' · '}
-        {lang === 'es'
-          ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
-          : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
+        {h.verified_on && (
+          <>
+            {' · '}
+            {lang === 'es'
+              ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
+              : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
+          </>
+        )}
       </p>
     </CareFacilityCard>
   );
@@ -174,6 +177,20 @@ export default function HogaresPage() {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [visitGuideOpen, setVisitGuideOpen] = useState(false);
+  const [sulmeHomes, setSulmeHomes] = useState([]);
+  const [sulmeLoaded, setSulmeLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    import('../../data/care/hogares-sulme.json').then((mod) => {
+      if (!active) return;
+      setSulmeHomes(mod.default || []);
+      setSulmeLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const sulmeStats = costsData.hogares_sulme;
 
@@ -217,18 +234,18 @@ export default function HogaresPage() {
   }, [region]);
 
   const municipios = useMemo(() => {
-    const base = hogaresSulmeData.filter((h) => {
+    const base = sulmeHomes.filter((h) => {
       if (facilityType === 'residential' && !h.is_residential) return false;
       if (facilityType === 'diurno' && h.is_residential) return false;
       if (region && h.region !== region) return false;
       return true;
     });
     return uniqueSortedMunicipios(base);
-  }, [region, facilityType]);
+  }, [sulmeHomes, region, facilityType]);
 
   const filteredSulme = useMemo(() => {
     const q = normalizeText(query);
-    return hogaresSulmeData.filter((h) => {
+    return sulmeHomes.filter((h) => {
       if (region && h.region !== region) return false;
       if (municipio && h.municipio !== municipio) return false;
       if (facilityType === 'residential' && !h.is_residential) return false;
@@ -241,7 +258,7 @@ export default function HogaresPage() {
       }
       return true;
     });
-  }, [region, municipio, facilityType, query]);
+  }, [sulmeHomes, region, municipio, facilityType, query]);
 
   const visibleSulme = filteredSulme.slice(0, limit);
   const selectedRegionStat = region
@@ -402,7 +419,7 @@ export default function HogaresPage() {
                   <div key={entry.role} className="space-y-0.5">
                     <dt className="font-semibold text-[#0F2E30]">{entry.role}</dt>
                     <dd style={{ color: 'var(--muted-ink)' }}>{entry.who}</dd>
-                    <dd className="text-[15px] font-medium text-[#0F2E30]">{entry.ask}</dd>
+                    <dd className="text-[16px] font-medium text-[#0F2E30]">{entry.ask}</dd>
                   </div>
                 ))}
               </dl>
@@ -514,9 +531,13 @@ export default function HogaresPage() {
         </div>
       </section>
 
-      {/* 5. SULME Listings (rows with search) */}
+      {/* 5. SULME Listings (lazy-loaded rows with search) */}
       <section aria-label={lang === 'es' ? 'Listado de hogares licenciados' : 'Licensed care homes list'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
-        {visibleSulme.length === 0 ? (
+        {!sulmeLoaded ? (
+          <p className="py-8 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+            {lang === 'es' ? 'Cargando listado de hogares licenciados…' : 'Loading licensed care homes…'}
+          </p>
+        ) : visibleSulme.length === 0 ? (
           <div className="py-10 space-y-3">
             <p className="font-body text-[18px] text-[#0F2E30]">
               {lang === 'es'
@@ -617,15 +638,19 @@ export default function HogaresPage() {
                   </p>
                 )}
 
-                <p className="text-[15px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+                <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                   {lang === 'es' ? 'Fuente: ' : 'Source: '}
                   <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                     {h.source}
                   </a>
-                  {' · '}
-                  {lang === 'es'
-                    ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
-                    : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
+                  {h.verified_on && (
+                    <>
+                      {' · '}
+                      {lang === 'es'
+                        ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
+                        : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
+                    </>
+                  )}
                 </p>
               </CareListingRow>
             );
