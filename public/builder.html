@@ -490,6 +490,47 @@ body.has-action-bar .undo-toast { bottom: calc(var(--action-bar-height) + var(--
 .reveal { animation: slideUp 0.25s ease-out both; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
+/* ─── NEXT STEP (STATIC NAVIGATION POINTER, NO DATA SHARED) ─── */
+.next-step-panel {
+  margin-top: 28px;
+  padding: 20px 22px;
+  background: var(--deep-pine);
+  border-radius: var(--radius-xs);
+  border-top: 2px solid var(--sand);
+  text-align: left;
+}
+.next-step-panel p {
+  color: var(--paper);
+  font-size: 18px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.next-step-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.next-step-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.next-step-link-primary {
+  background: var(--paper);
+  color: var(--pine);
+}
+.next-step-link-secondary {
+  background: transparent;
+  color: var(--paper);
+  border: 2px solid var(--sage);
+}
+
 /* ─── FOOTER ─── */
 footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 14px; }
 
@@ -568,6 +609,13 @@ footer { text-align: center; padding: 40px 16px; color: var(--sage); font-size: 
 <div class="wizard-screen no-print" id="review-screen" style="display:none">
   <h2 class="question-title" data-t="titleReview">Su lista de medicamentos</h2>
   <div id="review-content"></div>
+  <nav class="next-step-panel no-print" aria-label="Siguiente paso">
+    <p data-t="nextStepLead">¿Busca hospital, hogar o ayuda en casa en Puerto Rico?</p>
+    <div class="next-step-links">
+      <a class="next-step-link next-step-link-primary" href="/cuido" data-t="nextStepCare">¿Qué cuidado necesita?</a>
+      <a class="next-step-link next-step-link-secondary" href="/servicios" data-t="nextStepConsult">Consulta gratuita de 15 min</a>
+    </div>
+  </nav>
 </div>
 
 <!-- ═══ CONTINUOUS LIST ═══ -->
@@ -764,6 +812,9 @@ const T = {
     dialogCancel: 'Cancelar',
     footerBrand: 'Mi Farmacéutico en PR | (787) 667-6560',
     footerDisclaimer: 'Este documento es para referencia. Siga siempre las instrucciones de su farmacia.',
+    nextStepLead: '¿Busca hospital, hogar o ayuda en casa en Puerto Rico?',
+    nextStepCare: '¿Qué cuidado necesita?',
+    nextStepConsult: 'Consulta gratuita de 15 min',
     undoText: 'Elemento eliminado',
     undoBtn: 'Deshacer',
     edit: 'Editar',
@@ -920,6 +971,9 @@ const T = {
     dialogCancel: 'Cancel',
     footerBrand: 'Mi Farmacéutico en PR | (787) 667-6560',
     footerDisclaimer: 'This document is for reference. Always follow your pharmacy label instructions.',
+    nextStepLead: 'Looking for a hospital, care home, or help at home in Puerto Rico?',
+    nextStepCare: 'What care do they need?',
+    nextStepConsult: 'Free 15-min consult',
     undoText: 'Item removed',
     undoBtn: 'Undo',
     edit: 'Edit',

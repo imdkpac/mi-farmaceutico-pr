@@ -1,88 +1,27 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Pill, BookOpen, Stethoscope, Phone, ChevronRight, Heart } from 'lucide-react';
+import { Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import Logo3DButton from '../components/Logo3DButton';
 
-
 const translations = {
   es: {
-    hero: {
-      heading: 'Empiece aquí su lista de medicamentos, gratis y privada',
-      tapHint: 'Toque aquí',
-      privacy: 'Su información nunca sale de su dispositivo.',
-    },
-    builder: {
-      phoneCta: '¿Prefiere hablar con un farmacéutico?',
-      phoneNumber: '(787) 667-6560',
-    },
-    features: {
-      title: 'Más herramientas para su salud',
-      pill: {
-        title: 'Lista de Medicamentos',
-        desc: 'La herramienta más popular. Cree una lista imprimible con todos sus medicamentos, dosis y horarios.',
-      },
-      guide: {
-        title: 'Guía de Salud PR',
-        desc: 'Encuentre hospitales, hogares de ancianos, compare costos y prepare su próxima cita médica.',
-      },
-      learn: {
-        title: 'Aprende sobre tu salud',
-        desc: 'Información clara sobre enfermedades comunes, sus medicamentos y cómo usarlos correctamente.',
-      },
-      services: {
-        title: 'Servicios Profesionales',
-        desc: 'Consulta farmacéutica personalizada para usted o sus padres. Supervisión remota y visitas a domicilio.',
-      },
-    },
-    trust: {
-      title: 'Por qué confían en nosotros',
-      licensed: 'Farmacéutico licenciado en Puerto Rico y Florida',
-      independent: 'Práctica independiente — sin conflictos de interés',
-      bilingual: 'Atención en español e inglés',
-      secure: 'Su información se guarda solo en su dispositivo',
-    },
-    emergency: 'Emergencias: llame al 9-1-1',
-    crisis: 'Línea PAS (salud mental 24/7): 1-888-672-7622',
+    heading: 'Empiece aquí su lista de medicamentos, gratis y privada',
+    tapHint: 'Toque aquí',
+    privacy: 'Su información nunca sale de este dispositivo.',
+    phonePrompt: '¿Prefiere hablar con un farmacéutico?',
+    agreement: 'Acuerdo de servicio',
+    emergency: 'Emergencias: 9-1-1',
+    license: 'Práctica farmacéutica independiente',
   },
   en: {
-    hero: {
-      heading: 'Start your free, private medication list here',
-      tapHint: 'Tap here',
-      privacy: 'Your information never leaves this device.',
-    },
-    builder: {
-      phoneCta: 'Prefer to talk to a pharmacist?',
-      phoneNumber: '(787) 667-6560',
-    },
-    features: {
-      title: 'More Tools for Your Health',
-      pill: {
-        title: 'Medication List',
-        desc: 'Our most popular tool. Create a printable list with all your medications, doses, and schedules.',
-      },
-      guide: {
-        title: 'PR Health Guide',
-        desc: 'Find hospitals, nursing homes, compare costs, and prepare for your next medical appointment.',
-      },
-      learn: {
-        title: 'Learn About Your Health',
-        desc: 'Clear information about common conditions, their medications, and how to use them correctly.',
-      },
-      services: {
-        title: 'Professional Services',
-        desc: 'Personalized pharmacy consultation for you or your parents. Remote monitoring and home visits.',
-      },
-    },
-    trust: {
-      title: 'Why Families Trust Us',
-      licensed: 'Licensed pharmacist in Puerto Rico and Florida',
-      independent: 'Independent practice — no conflicts of interest',
-      bilingual: 'Care in Spanish and English',
-      secure: 'Your information is stored only on your device',
-    },
-    emergency: 'Emergencies: call 9-1-1',
-    crisis: 'PAS Helpline (mental health 24/7): 1-888-672-7622',
+    heading: 'Start your free, private medication list here',
+    tapHint: 'Tap here',
+    privacy: 'Your information never leaves this device.',
+    phonePrompt: 'Prefer to speak with a pharmacist?',
+    agreement: 'Service agreement',
+    emergency: 'Emergencies: 9-1-1',
+    license: 'Independent pharmacy practice',
   },
 };
 
@@ -91,161 +30,69 @@ export default function HomePage() {
   const t = translations[lang];
 
   return (
-    <div style={{ backgroundColor: 'var(--paper)' }}>
-      {/* Single-entry Hero — 3D Logo opens the Builder */}
-      <section className="pt-12 pb-10 sm:pt-16 sm:pb-12 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
-        <div className="max-w-2xl mx-auto text-center flex flex-col items-center">
-          <h1 className="font-display text-2xl sm:text-4xl font-medium text-[#F4EFE6] leading-snug tracking-tight max-w-xl">
-            {t.hero.heading}
+    <div className="flex flex-col min-h-[calc(100dvh-5rem)]" style={{ backgroundColor: 'var(--pine)' }}>
+      {/* Single-entry Hero: clickable 3D logo is the only path to /builder */}
+      <section className="flex-1 flex items-center justify-center px-4 sm:px-8 py-6 sm:py-8">
+        <div className="max-w-2xl w-full mx-auto text-center flex flex-col items-center">
+          <h1 className="font-display text-[1.75rem] sm:text-4xl font-medium text-[#F4EFE6] leading-snug tracking-tight max-w-xl">
+            {t.heading}
           </h1>
 
-          <div className="mt-9 mb-5 sm:mt-12 sm:mb-6">
-            <Logo3DButton to="/builder" label={t.hero.tapHint} />
+          <div className="mt-7 mb-4 sm:mt-9 sm:mb-5">
+            <Logo3DButton to="/builder" label={t.tapHint} />
           </div>
 
-          <p className="font-body text-sm sm:text-base" style={{ color: 'var(--sage)' }}>
-            {t.hero.privacy}
+          <p className="font-body text-base sm:text-lg" style={{ color: 'var(--light-sage)' }}>
+            {t.privacy}
           </p>
 
-          {/* Quiet phone link, lower so it does not compete with the logo */}
-          <div className="mt-10 sm:mt-14 pt-5 border-t border-[#1A4A4D]/70 w-full max-w-sm">
+          <div className="mt-7 sm:mt-9 pt-4 border-t border-[#1E4C4D] w-full max-w-sm">
             <a
               href="tel:7876676560"
-              className="inline-flex items-center justify-center gap-1.5 font-body font-medium text-sm transition-colors hover:text-[#F4EFE6]"
-              style={{ color: 'var(--sage)' }}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 font-body font-medium text-base transition-colors hover:text-[#F4EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EFE6] rounded-full px-3"
+              style={{ color: 'var(--light-sage)' }}
             >
-              <Phone className="w-4 h-4 shrink-0" strokeWidth={2} />
+              <Phone size={18} weight="regular" className="shrink-0" aria-hidden="true" />
               <span>
-                {t.builder.phoneCta}{' '}
-                <strong className="font-semibold text-[#F4EFE6] whitespace-nowrap">{t.builder.phoneNumber}</strong>
+                {t.phonePrompt}{' '}
+                <strong className="font-semibold text-[#F4EFE6] whitespace-nowrap tabular-nums">
+                  (787) 667-6560
+                </strong>
               </span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* Quick Access Cards — Sand surfaces on paper */}
-      <section className="py-16 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
-        <div className="max-w-6xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#0F2E30] text-center mb-12">
-            {t.features.title}
-          </h2>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Slim legal footer */}
+      <footer
+        className="border-t border-[#1E4C4D] px-4 sm:px-8 py-3.5"
+        style={{ backgroundColor: 'var(--deep-pine)' }}
+      >
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 text-sm font-body" style={{ color: 'var(--light-sage)' }}>
+          <p className="text-center md:text-left">{t.license}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <Link
+              to="/acuerdo-de-servicio"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap underline underline-offset-4 hover:text-[#F4EFE6] transition"
+            >
+              {t.agreement}
+            </Link>
             <a
-              href="/builder"
-              className="group p-8 transition"
-              style={{ backgroundColor: 'var(--paper)', borderRadius: '28px', textDecoration: 'none', display: 'block' }}
+              href="mailto:portalatin@mifarmaceuticopr.com"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap hover:text-[#F4EFE6] transition"
             >
-              <div
-                className="w-14 h-14 rounded-full flex items-center justify-center mb-5 transition"
-                style={{ backgroundColor: 'var(--pine)' }}
-              >
-                <Pill className="w-7 h-7 text-[#F4EFE6]" strokeWidth={2} />
-              </div>
-              <h3 className="font-display text-xl font-medium text-[#0F2E30] mb-2">{t.features.pill.title}</h3>
-              <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{t.features.pill.desc}</p>
+              portalatin@mifarmaceuticopr.com
             </a>
-
-            <Link
-              to="/guia"
-              className="group p-8 transition"
-              style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}
-            >
-              <div
-                className="w-14 h-14 rounded-full flex items-center justify-center mb-5 transition"
-                style={{ backgroundColor: 'var(--deep-pine)' }}
-              >
-                <Stethoscope className="w-7 h-7 text-[#F4EFE6]" strokeWidth={2} />
-              </div>
-              <h3 className="font-display text-xl font-medium text-[#0F2E30] mb-2">{t.features.guide.title}</h3>
-              <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{t.features.guide.desc}</p>
-            </Link>
-
-            <Link
-              to="/aprende"
-              className="group p-8 transition"
-              style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}
-            >
-              <div
-                className="w-14 h-14 rounded-full flex items-center justify-center mb-5 transition"
-                style={{ backgroundColor: 'var(--sage)' }}
-              >
-                <BookOpen className="w-7 h-7 text-[#0F2E30]" strokeWidth={2} />
-              </div>
-              <h3 className="font-display text-xl font-medium text-[#0F2E30] mb-2">{t.features.learn.title}</h3>
-              <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{t.features.learn.desc}</p>
-            </Link>
-
-            <Link
-              to="/servicios"
-              className="group p-8 transition"
-              style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}
-            >
-              <div
-                className="w-14 h-14 rounded-full flex items-center justify-center mb-5 transition"
-                style={{ backgroundColor: 'var(--flamboyan)' }}
-              >
-                <Heart className="w-7 h-7 text-[#F4EFE6]" strokeWidth={2} />
-              </div>
-              <h3 className="font-display text-xl font-medium text-[#0F2E30] mb-2">{t.features.services.title}</h3>
-              <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{t.features.services.desc}</p>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust Bar — Paper bg, sand cards */}
-      <section className="py-16 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0F2E30] text-center mb-10">
-            {t.trust.title}
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {[t.trust.licensed, t.trust.independent, t.trust.bilingual, t.trust.secure].map((text, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-4 p-6"
-                style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}
-              >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: 'var(--pine)' }}
-                >
-                  <Heart className="w-5 h-5 text-[#F4EFE6]" strokeWidth={2} />
-                </div>
-                <p className="font-body font-medium text-base text-[#0F2E30] leading-relaxed pt-1">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Emergency Footer — Pine */}
-      <section className="py-12 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <p className="font-display text-xl font-medium" style={{ color: 'var(--flamboyan)' }}>{t.emergency}</p>
-          <p className="font-body text-base" style={{ color: 'var(--sage)' }}>{t.crisis}</p>
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href="tel:911"
-              className="btn-capsule"
-              style={{ backgroundColor: 'var(--flamboyan)', color: 'var(--paper)' }}
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap font-semibold text-[#F4EFE6] hover:underline underline-offset-4"
             >
-              <Phone className="w-5 h-5" strokeWidth={2.5} />
-              9-1-1
-            </a>
-            <a
-              href="tel:18886727622"
-              className="btn-capsule"
-              style={{ backgroundColor: 'var(--deep-pine)', color: 'var(--paper)' }}
-            >
-              <Phone className="w-5 h-5" strokeWidth={2.5} />
-              1-888-672-7622
+              {t.emergency}
             </a>
           </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
