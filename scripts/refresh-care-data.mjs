@@ -32,7 +32,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../src/data/care');
 
-const VERIFIED_ON = new Date().toISOString().slice(0, 10);
+export function formatPuertoRicoDate(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Puerto_Rico' }).format(date);
+}
+
+const VERIFIED_ON = formatPuertoRicoDate();
 const FORCE = process.argv.includes('--force');
 
 const SOURCES = {
@@ -72,6 +76,12 @@ const EXCLUDED_SUBTIPOS = new Set([
 // and excludes "dba" so "DBA <Owner Name> / <Business Name>" strips the owner half cleanly.
 const BUSINESS_WORD_RE =
   /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|campea|casmpea|casm|camed|municipio|municipal|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
+
+// Stricter business-word check used ONLY for flagging newly added SULME records for monthly
+// person-name review: intentionally excludes CAMPEA/CASMPEA/CASM/CAMED and Municipio/Municipal
+// (including "Municipio de ...") so person-named municipal or CAMPEA programs are always flagged.
+const REVIEW_BUSINESS_WORD_RE =
+  /(\b(hogar|hogares|inc|incorporado|corp|corporation|llc|ltd|centro|centros|residencial|residencia|egida|égida|home|homes|care|inst|institucion|institución|instituto|institute|casa|casas|villa|villas|hacienda|asilo|nursing|senior|elderly|gobierno|departamento|iglesia|fundacion|fundación|asociacion|asociación|sociedad|estancia|estancias|palacio|jardin|jardín|jardines|remanso|refugio|servicios|servicio|club|programa|proyecto|albergue|living|manor|resort|cuido|cuidado|salud|medical|health|enterprise|enterprises|group|grupo|solution|solutions|adulto|adultos|ancianos|envejecientes|abuelos|abuelitos|geriatric|geriatrico|geriátrico|diurno|diurnos|respiro|rehabilitacion|rehabilitación|asistencia|golden|oasis|paraiso|paraíso|mansion|mansión|retiro|posada|atardecer|atardeceres|amanecer|manantial|misericordia|primavera|armonia|armonía|serenidad|tranquilidad|cabaña|cabana|brisas|cielo|tesoro|vivir|cultivando|renaciendo|cristo|projimo|prójimo)\b|careinc|homecare|nursinghome|esperanza de vida)/i;
 
 // Records whose name contains a private/individual person's name rather than a licensed business
 // (includes sulme-251, sulme-5662, sulme-5678, unincorporated personal Inst. names, and person-named CAMPEA/day centers).
@@ -348,6 +358,99 @@ function stripEmbeddedOwnerFromSlashName(raw) {
   return meaningful.join(' / ');
 }
 
+const NAME_PARTICLES = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e', 'da', 'do', 'el']);
+const NON_PERSON_SEGMENT_RE =
+  /^(enmiend|enmendad|sat[eé]lite|acci[oó]n\s+social|puerto\s+rico\b|pr\b|bo\.?\b|barrio\b|urb\.?\b|sector\b|carr\.?\b|fase\b|edificio\b|piso\b|alcald[ií]a\b|gobierno\b|departamento\b|municipio\b)/i;
+
+function looksLikePersonNameSegment(segment) {
+  const cleaned = cleanSpaces(String(segment || '').replace(/^[\s"'“”‘’(),.;:]+|[\s"'“”‘’(),.;:]+$/g, ''));
+  if (!cleaned || /\d/.test(cleaned)) return false;
+  if (REVIEW_BUSINESS_WORD_RE.test(cleaned)) return false;
+  if (NON_PERSON_SEGMENT_RE.test(cleaned)) return false;
+  const asciiKey = stripAccents(cleaned);
+  if (CANONICAL_BY_ASCII[asciiKey] || CITY_ALIASES[asciiKey]) return false;
+
+  const tokens = cleaned
+    .replace(/["'“”‘’(),;:]/g, ' ')
+    .split(/[\s.]+/)
+    .map((t) => t.trim())
+    .filter((t) => /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(t));
+
+  const substantive = tokens.filter((t) => t.length >= 2 && !NAME_PARTICLES.has(t.toLowerCase()));
+  const initials = tokens.filter((t) => t.length === 1);
+  return substantive.length >= 2 || (substantive.length >= 1 && initials.length >= 1);
+}
+
+/**
+ * Checks an ORIGINAL (pre-redaction) SULME establishment name for monthly person-name review.
+ * Does NOT count CAMPEA, Municipio, or "Municipio de" as business words, and also flags
+ * any name with a hyphen or slash followed by what looks like a person's name.
+ */
+export function checkSulmeNameForPersonReview(rawName) {
+  const cleaned = cleanSpaces(rawName);
+  if (!cleaned) return { needsReview: true, reasons: ['empty_name'] };
+
+  const reasons = [];
+  if (!REVIEW_BUSINESS_WORD_RE.test(cleaned)) {
+    reasons.push('no_business_word');
+  }
+
+  if (/[-–—/]/.test(cleaned)) {
+    const segments = cleaned
+      .split(/[-–—/]+/)
+      .map((s) => cleanSpaces(s))
+      .filter(Boolean);
+    if (segments.slice(1).some((seg) => looksLikePersonNameSegment(seg))) {
+      reasons.push('hyphen_or_slash_person_name');
+    }
+  }
+
+  return { needsReview: reasons.length > 0, reasons };
+}
+
+/**
+ * Finds newly added SULME records that need a human person-name review using their ORIGINAL
+ * source names (before redaction). Returned objects omit all names so nothing leaks to logs or PRs.
+ */
+export function findNewSulmeRecordsForReview(hogaresSulme, previousSulmeIds, rawSulmeNameById) {
+  const newRecords = hogaresSulme.filter((r) => !previousSulmeIds.has(r.id));
+  const flagged = [];
+  for (const record of newRecords) {
+    const originalName = rawSulmeNameById.get(record.id) ?? '';
+    const check = checkSulmeNameForPersonReview(originalName);
+    if (check.needsReview) {
+      flagged.push({
+        id: record.id,
+        subtipo: record.subtipo,
+        municipio: record.municipio,
+        reasons: check.reasons,
+      });
+    }
+  }
+  return { newRecordsCount: newRecords.length, flagged };
+}
+
+/**
+ * Formats the monthly refresh review summary lines. Lists each flagged new record by ID, type,
+ * and municipio ONLY — never prints original source names.
+ */
+export function formatSulmeReviewSummaryLines({ newRecordsCount, flagged }) {
+  const lines = ['', 'New records need a person-name review before merging the refresh PR.'];
+  if (newRecordsCount > 0) {
+    lines.push('');
+    lines.push(
+      `New SULME records: ${newRecordsCount} total; ${flagged.length} flagged for person-name review.`
+    );
+    if (flagged.length > 0) {
+      lines.push('Look up these IDs in SULME before merging (source names omitted):');
+      for (const item of flagged) {
+        lines.push(`- \`${item.id}\` · ${item.subtipo} · ${item.municipio}`);
+      }
+    }
+  }
+  return lines;
+}
+
 function normalizeDigits(raw) {
   const d = String(raw || '').replace(/\D/g, '');
   return d.length === 11 && d.startsWith('1') ? d.slice(1) : d;
@@ -587,6 +690,8 @@ async function run() {
     .sort((a, b) => a.municipio.localeCompare(b.municipio, 'es') || a.name.localeCompare(b.name, 'es'));
 
   // ─── 3. SULME LICENSED ELDER-CARE ESTABLISHMENTS (strict privacy & elder-care only!) ───
+  // Keep original source names in memory only (never written to JSON, logs, or PRs) for pre-redaction review checks.
+  const rawSulmeNameById = new Map();
   const hogaresSulme = sulmeRaw
     .filter((r) => {
       const isElder = r.CO_TIPO === 'A' || r.CO_TIPO === 'ANCIANOS_CERTIFICADO';
@@ -599,6 +704,7 @@ async function run() {
       const region = normalizeRegion(r.TX_REGION, municipio);
       const subtipo = cleanSpaces(r.TX_SUBTIPO) || 'Hogar de Cuidado';
       const rawName = cleanSpaces(r.NB_ESTABLECIMIENTO);
+      rawSulmeNameById.set(id, rawName);
 
       // Privacy rule: redact ALL Hogar Sustituto entries, any entry whose name lacks a business keyword,
       // and any record in REDACTED_PERSON_NAME_IDS (including person-named CAMPEA and day centers).
@@ -869,7 +975,8 @@ async function run() {
     },
   };
 
-  // Flag newly added SULME records so reviewers can check for personal names before merging
+  // Flag newly added SULME records using their ORIGINAL pre-redaction source names
+  // so reviewers can look up flagged IDs in SULME before merging (names are never printed).
   let previousSulmeIds = new Set();
   try {
     const prevSulme = JSON.parse(await fs.readFile(path.join(DATA_DIR, 'hogares-sulme.json'), 'utf8'));
@@ -877,9 +984,7 @@ async function run() {
   } catch {
     // No prior file
   }
-  const newSulmeRecords = hogaresSulme.filter((r) => !previousSulmeIds.has(r.id));
-  const newNonRedacted = newSulmeRecords.filter((r) => !r.redacted_privacy);
-  const newNoBizWord = newSulmeRecords.filter((r) => !BUSINESS_WORD_RE.test(r.name));
+  const sulmeReview = findNewSulmeRecordsForReview(hogaresSulme, previousSulmeIds, rawSulmeNameById);
 
   await fs.mkdir(DATA_DIR, { recursive: true });
   await Promise.all([
@@ -891,16 +996,7 @@ async function run() {
     fs.writeFile(path.join(DATA_DIR, 'costs.json'), JSON.stringify(costs, null, 2) + '\n'),
   ]);
 
-  summaryLines.push('');
-  summaryLines.push('New records need a person-name review before merging the refresh PR.');
-  if (newSulmeRecords.length > 0) {
-    summaryLines.push('');
-    summaryLines.push(`New SULME records (${newSulmeRecords.length} total; ${newNonRedacted.length} non-redacted; ${newNoBizWord.length} without business word):`);
-    for (const r of newNonRedacted.slice(0, 30)) {
-      const flag = BUSINESS_WORD_RE.test(r.name) ? '' : ' [FLAG: no business word]';
-      summaryLines.push(`- \`${r.id}\` (${r.subtipo}, ${r.municipio}): ${r.name}${flag}`);
-    }
-  }
+  summaryLines.push(...formatSulmeReviewSummaryLines(sulmeReview));
 
   const summaryMarkdown = summaryLines.join('\n');
   if (process.env.REFRESH_SUMMARY_FILE) {
@@ -914,7 +1010,12 @@ async function run() {
   );
 }
 
-run().catch((err) => {
-  console.error('Refresh failed:', err);
-  process.exit(1);
-});
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  run().catch((err) => {
+    console.error('Refresh failed:', err);
+    process.exit(1);
+  });
+}

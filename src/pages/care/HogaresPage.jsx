@@ -194,39 +194,56 @@ export default function HogaresPage() {
 
   const sulmeStats = costsData.hogares_sulme;
 
-  const typeOptions = useMemo(
-    () => [
+  const typeCounts = useMemo(() => {
+    if (!sulmeLoaded) return null;
+    let residential = 0;
+    let hogarDeCuidado = 0;
+    let hogarSustituto = 0;
+    let diurno = 0;
+    for (const h of sulmeHomes) {
+      if (h.is_residential) residential += 1;
+      else diurno += 1;
+      if (h.subtipo === 'Hogar de Cuidado') hogarDeCuidado += 1;
+      else if (h.subtipo === 'Hogar Sustituto para Adultos Mayores') hogarSustituto += 1;
+    }
+    return { residential, hogarDeCuidado, hogarSustituto, diurno };
+  }, [sulmeHomes, sulmeLoaded]);
+
+  const typeOptions = useMemo(() => {
+    const withCount = (label, count) =>
+      count != null ? `${label} (${count.toLocaleString('es-PR')})` : label;
+
+    return [
       {
         value: 'residential',
         label: {
-          es: `Hogares residenciales (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
-          en: `Residential homes (${sulmeStats.residential_total_count.toLocaleString('en-US')})`,
+          es: withCount('Hogares residenciales', typeCounts?.residential),
+          en: withCount('Residential homes', typeCounts?.residential),
         },
       },
       {
         value: 'Hogar de Cuidado',
         label: {
-          es: 'Hogar de Cuidado (863)',
-          en: 'Hogar de Cuidado (863)',
+          es: withCount('Hogar de Cuidado', typeCounts?.hogarDeCuidado),
+          en: withCount('Hogar de Cuidado', typeCounts?.hogarDeCuidado),
         },
       },
       {
         value: 'Hogar Sustituto',
         label: {
-          es: 'Hogar Sustituto (152)',
-          en: 'Hogar Sustituto (152)',
+          es: withCount('Hogar Sustituto', typeCounts?.hogarSustituto),
+          en: withCount('Hogar Sustituto', typeCounts?.hogarSustituto),
         },
       },
       {
         value: 'diurno',
         label: {
-          es: `Diurnos y CAMPEA (${sulmeStats.day_programs_count})`,
-          en: `Day & CAMPEA (${sulmeStats.day_programs_count})`,
+          es: withCount('Diurnos y CAMPEA', typeCounts?.diurno),
+          en: withCount('Day & CAMPEA', typeCounts?.diurno),
         },
       },
-    ],
-    [sulmeStats.residential_total_count, sulmeStats.day_programs_count]
-  );
+    ];
+  }, [typeCounts]);
 
   const filteredSnfs = useMemo(() => {
     if (!region) return nursingHomesData;
@@ -513,22 +530,26 @@ export default function HogaresPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
-          <p>
-            {lang === 'es'
-              ? `Mostrando ${visibleSulme.length} de ${filteredSulme.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'centros diurnos y CAMPEA' : 'hogares residenciales licenciados'}`
-              : `Showing ${visibleSulme.length} of ${filteredSulme.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'day centers and CAMPEA' : 'licensed residential homes'}`}
-          </p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
-            >
-              {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
-            </button>
-          )}
-        </div>
+        {(sulmeLoaded || hasFilters) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+            {sulmeLoaded && (
+              <p>
+                {lang === 'es'
+                  ? `Mostrando ${visibleSulme.length.toLocaleString('es-PR')} de ${filteredSulme.length.toLocaleString('es-PR')} ${facilityType === 'diurno' ? 'centros diurnos y CAMPEA' : 'hogares residenciales licenciados'}`
+                  : `Showing ${visibleSulme.length.toLocaleString('en-US')} of ${filteredSulme.length.toLocaleString('en-US')} ${facilityType === 'diurno' ? 'day centers and CAMPEA' : 'licensed residential homes'}`}
+              </p>
+            )}
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+              >
+                {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 5. SULME Listings (lazy-loaded rows with search) */}
