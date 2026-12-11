@@ -56,7 +56,7 @@ export const routeMeta = {
   '/servicios': {
     title: 'Servicios | Mi Farmacéutico en PR',
     description:
-      'Supervisión profesional para familias de la diáspora manejando cuidado desde 1,000 millas de distancia.',
+      'Supervisión profesional para familias de la diáspora, a 1,000 millas de distancia.',
   },
   '/acuerdo-de-servicio': {
     title: 'Acuerdo de servicio | Mi Farmacéutico en PR',
