@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Phone, Mail, Shield, CheckCircle, Clipboard,
-  Award, Globe, ChevronDown,
+  Phone, EnvelopeSimple, Shield, ShieldCheck, CheckCircle, ClipboardText,
+  Medal, Globe, CaretDown,
   MapPin,
-  Calendar, ArrowUpRight
-} from 'lucide-react';
+  CalendarBlank, ArrowUpRight
+} from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import CheckoutModal from '../components/CheckoutModal';
 import { refundCopy } from '../lib/refundPolicy';
@@ -58,10 +58,7 @@ const translations = {
       perMonth: '/mo',
       oneTimeLabel: 'one-time',
       badges: {
-        founding: 'Founding price',
         popular: 'Most chosen',
-        once: 'One-time',
-        sameDay: 'Same day',
       },
       subscriptions: {
         foundation: {
@@ -228,10 +225,7 @@ const translations = {
       perMonth: '/mes',
       oneTimeLabel: 'pago único',
       badges: {
-        founding: 'Precio fundador',
         popular: 'Más elegido',
-        once: 'Pago único',
-        sameDay: 'Mismo día',
       },
       subscriptions: {
         foundation: {
@@ -390,7 +384,7 @@ function PriceTag({ amount, period }) {
   );
 }
 
-function PlanCard({ badges, name, forWhom, prices, includes, note, children }) {
+function PlanCard({ badges = [], name, forWhom, prices, includes, note, children }) {
   return (
     <article className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
       {badges.length > 0 && (
@@ -399,17 +393,17 @@ function PlanCard({ badges, name, forWhom, prices, includes, note, children }) {
         </div>
       )}
       <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
-      <p className="font-body text-base mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
+      <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
       <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">{prices}</div>
       <ul className="mt-5 space-y-2">
         {includes.map((item) => (
-          <li key={item} className="flex items-start gap-3 font-body text-base leading-snug text-[#0F2E30]">
-            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
+          <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
+            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
             <span>{item}</span>
           </li>
         ))}
       </ul>
-      {note && <p className="font-body text-base mt-3 text-[#0F2E30]">{note}</p>}
+      {note && <p className="font-body text-lg mt-3 text-[#0F2E30]">{note}</p>}
       <div className="mt-auto pt-6 space-y-3">{children}</div>
     </article>
   );
@@ -509,17 +503,17 @@ export default function LandingPage() {
 
               <div className="grid sm:grid-cols-2 gap-4 mb-8">
                 {Object.values(t.trust).map((item, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--sage)' }} strokeWidth={2.5} />
-                    <span className="text-base" style={{ color: 'var(--sage)' }}>{item}</span>
+                  <div key={i} className="inline-flex items-start gap-2">
+                    <CheckCircle size={20} weight="regular" className="shrink-0 mt-1" style={{ color: 'var(--sage)' }} aria-hidden="true" />
+                    <span className="font-body text-lg" style={{ color: 'var(--sage)' }}>{item}</span>
                   </div>
                 ))}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <button type="button" data-action="calendly" data-plan="hero-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary text-lg px-8 py-4 inline-flex items-center justify-center gap-2">
-                  <Calendar className="w-5 h-5" strokeWidth={2.5} />
-                  {t.hero.ctaPrimary}
+                <button type="button" data-action="calendly" data-plan="hero-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary min-h-[44px] text-lg px-8 py-4 inline-flex items-center justify-center gap-2">
+                  <CalendarBlank size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>{t.hero.ctaPrimary}</span>
                 </button>
               </div>
               <p className="font-body text-base mt-4 max-w-xl" style={{ color: 'var(--sage)' }}>{t.hero.ctaNote}</p>
@@ -532,11 +526,11 @@ export default function LandingPage() {
               </div>
               <div className="text-center">
                 <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">Christian Alexis Portalatín Cordero, Pharm.D.</h2>
-                <p className="font-body font-medium mb-4" style={{ color: 'var(--sage)' }}>Clinical Pharmacist</p>
+                <p className="font-body text-lg font-medium mb-4" style={{ color: 'var(--sage)' }}>Clinical Pharmacist</p>
                 <div className="p-3 mb-4 rounded-xl" style={{ backgroundColor: 'var(--flamboyan)' }}>
-                  <p className="text-base font-semibold text-[#F4EFE6]">{t.hero.credCentro}</p>
+                  <p className="font-body text-lg font-semibold text-[#F4EFE6]">{t.hero.credCentro}</p>
                 </div>
-                <div className="text-left space-y-2 text-base" style={{ color: 'var(--sage)' }}>
+                <div className="text-left space-y-2 font-body text-lg" style={{ color: 'var(--sage)' }}>
                   <p>✓ Puerto Rico & Florida Licensed Pharmacist</p>
                   <p>✓ Community and Hospital Pharmacy Experience</p>
                   <p>✓ Nova Southeastern University Pharm.D. (2020)</p>
@@ -559,39 +553,39 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             {[
-              { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, color: 'var(--pine)', t: t.howItWorks.step1, action: 'builder' },
-              { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: Clipboard, color: 'var(--deep-pine)', t: t.howItWorks.step2, action: 'calendly' },
-              { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, color: 'var(--sage)', t: t.howItWorks.step3, action: 'scroll' },
+              { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, t: t.howItWorks.step1, action: 'builder' },
+              { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: ClipboardText, t: t.howItWorks.step2, action: 'calendly' },
+              { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, t: t.howItWorks.step3, action: 'scroll' },
             ].map((item, i) => {
               const Icon = item.icon;
               return (
                 <div key={i} className="p-8 flex flex-col" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-                  <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: item.color }}>
-                    <Icon className="w-10 h-10 text-[#F4EFE6]" strokeWidth={2} />
-                  </div>
-                  <div className="font-body font-bold text-lg mb-2 text-center" style={{ color: 'var(--flamboyan)' }}>{item.step}</div>
-                  <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-4 text-center">{item.t.title}</h3>
-                  <p className="font-body text-base text-center mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
+                  <div className="font-body font-bold text-lg mb-2" style={{ color: 'var(--flamboyan)' }}>{item.step}</div>
+                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-4">
+                    <Icon size={28} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                    <span>{item.t.title}</span>
+                  </h3>
+                  <p className="font-body text-lg mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
                   <div className="mt-auto text-center">
                     {item.action === 'builder' && (
-                      <a href="/builder" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <Clipboard className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <a href="/builder" className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <ClipboardText size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </a>
                     )}
                     {item.action === 'calendly' && (
-                      <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <Calendar className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <CalendarBlank size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </button>
                     )}
                     {item.action === 'scroll' && (
-                      <a href="#services" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <ArrowUpRight className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <a href="#services" className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <ArrowUpRight size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </a>
                     )}
-                    <p className="text-base mt-3 min-h-[1.25rem]" style={{ color: 'var(--muted-ink)' }}>{item.t.ctaSub || ''}</p>
+                    <p className="font-body text-base mt-3 min-h-[1.25rem]" style={{ color: 'var(--muted-ink)' }}>{item.t.ctaSub || ''}</p>
                   </div>
                 </div>
               );
@@ -599,9 +593,9 @@ export default function LandingPage() {
           </div>
 
           <div className="text-center p-6" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-            <p className="font-body" style={{ color: 'var(--muted-ink)' }}>
-              <MapPin className="w-5 h-5 inline mr-2" style={{ color: 'var(--pine)' }} strokeWidth={2.5} />
-              {t.howItWorks.serviceArea}
+            <p className="font-body text-lg inline-flex items-start sm:items-center justify-center gap-2 text-left sm:text-center" style={{ color: 'var(--muted-ink)' }}>
+              <MapPin size={20} weight="regular" className="shrink-0 mt-1 sm:mt-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+              <span>{t.howItWorks.serviceArea}</span>
             </p>
           </div>
         </div>
@@ -615,14 +609,14 @@ export default function LandingPage() {
           </div>
 
           <div className="mb-8 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-            <p className="font-body text-base text-[#0F2E30]">{t.pricing.freeConsult.line}</p>
-            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary shrink-0">
+            <p className="font-body text-lg text-[#0F2E30]">{t.pricing.freeConsult.line}</p>
+            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary min-h-[44px] shrink-0">
               {t.pricing.freeConsult.cta}
             </button>
           </div>
 
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.startTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.startIntro}</p>
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.startIntro}</p>
           <div className="grid md:grid-cols-2 gap-6 mb-14">
             {[
               ['consult', t.pricing.oneTime.consultation],
@@ -630,13 +624,13 @@ export default function LandingPage() {
             ].map(([key, service]) => (
               <PlanCard
                 key={key}
-                badges={[t.pricing.badges.once, t.pricing.badges.founding]}
+                badges={[]}
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
                 includes={service.includes}
               >
-                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full">
+                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                   {service.cta}
                 </button>
               </PlanCard>
@@ -644,60 +638,60 @@ export default function LandingPage() {
           </div>
 
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.monthlyTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.monthlyIntro}</p>
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.monthlyIntro}</p>
           <div className="grid lg:grid-cols-3 gap-6 mb-14">
             <PlanCard
-              badges={[t.pricing.badges.founding]}
+              badges={[]}
               name={t.pricing.subscriptions.foundation.name}
               forWhom={t.pricing.subscriptions.foundation.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.foundation.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.foundation.includes}
             >
-              <button type="button" data-action="checkout" data-plan="foundation" onClick={() => setCheckoutPlan('foundation')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="foundation" onClick={() => setCheckoutPlan('foundation')} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                 {t.pricing.subscriptions.foundation.cta}
               </button>
             </PlanCard>
             <PlanCard
-              badges={[t.pricing.badges.popular, t.pricing.badges.founding]}
+              badges={[t.pricing.badges.popular]}
               name={t.pricing.subscriptions.enhanced.name}
               forWhom={t.pricing.subscriptions.enhanced.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.enhanced.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.enhanced.includes}
             >
-              <button type="button" data-action="checkout" data-plan="enhanced" onClick={() => setCheckoutPlan('enhanced')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="enhanced" onClick={() => setCheckoutPlan('enhanced')} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                 {t.pricing.subscriptions.enhanced.cta}
               </button>
             </PlanCard>
             <PlanCard
-              badges={[t.pricing.badges.founding]}
+              badges={[]}
               name={t.pricing.subscriptions.concierge.name}
               forWhom={t.pricing.subscriptions.concierge.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.concierge.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.concierge.includes}
               note={t.pricing.subscriptions.concierge.spots}
             >
-              <button type="button" data-action="checkout" data-plan="concierge" onClick={() => setCheckoutPlan('concierge')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="concierge" onClick={() => setCheckoutPlan('concierge')} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                 {t.pricing.subscriptions.concierge.cta}
               </button>
             </PlanCard>
           </div>
 
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.transitionTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.transitionIntro}</p>
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.transitionIntro}</p>
           <div className="grid md:grid-cols-2 gap-6 mb-14">
             {[
-              ['transition', t.pricing.oneTime.transition, [t.pricing.badges.once, t.pricing.badges.founding]],
-              ['transitionExpress', t.pricing.oneTime.express, [t.pricing.badges.sameDay, t.pricing.badges.founding]],
-            ].map(([key, service, badges]) => (
+              ['transition', t.pricing.oneTime.transition],
+              ['transitionExpress', t.pricing.oneTime.express],
+            ].map(([key, service]) => (
               <PlanCard
                 key={key}
-                badges={badges}
+                badges={[]}
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
                 includes={service.includes}
               >
-                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full">
+                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                   {service.cta}
                 </button>
               </PlanCard>
@@ -705,7 +699,7 @@ export default function LandingPage() {
           </div>
 
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.b2b.title}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.b2b.subtitle}</p>
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.b2b.subtitle}</p>
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             {[
               ['b2b-review', t.pricing.b2b.review10],
@@ -713,24 +707,24 @@ export default function LandingPage() {
             ].map(([plan, item]) => (
               <article key={plan} className="p-6 sm:p-8 flex flex-col" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
                 <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
-                <p className="font-body text-base mt-2 text-[#0F2E30]">{item.desc}</p>
+                <p className="font-body text-lg mt-2 text-[#0F2E30]">{item.desc}</p>
                 <div className="mt-4 mb-6">
                   <PriceTag amount={item.price} period={item.period} />
                 </div>
-                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full mt-auto">
+                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
                   {item.cta}
                 </button>
               </article>
             ))}
           </div>
-          <p className="font-body text-base mb-4 text-[#0F2E30]">{t.pricing.b2b.custom}</p>
-          <a href="mailto:portalatin@mifarmaceuticopr.com" className="btn-capsule inline-flex items-center gap-2 mb-10" style={{ backgroundColor: 'var(--pine)', color: 'var(--paper)' }}>
-            <Mail className="w-5 h-5" strokeWidth={2.5} />
-            {t.pricing.b2b.cta}
+          <p className="font-body text-lg mb-4 text-[#0F2E30]">{t.pricing.b2b.custom}</p>
+          <a href="mailto:portalatin@mifarmaceuticopr.com" className="btn-capsule min-h-[44px] inline-flex items-center gap-2 mb-10" style={{ backgroundColor: 'var(--pine)', color: 'var(--paper)' }}>
+            <EnvelopeSimple size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.pricing.b2b.cta}</span>
           </a>
 
           {/* PENDING LEGAL REVIEW by Natalie Ramos. See src/lib/refundPolicy.js. Stated once on this page. */}
-          <p className="font-body text-base max-w-3xl text-[#0F2E30]">{t.pricing.refund}</p>
+          <p className="font-body text-lg max-w-3xl text-[#0F2E30]">{t.pricing.refund}</p>
         </div>
       </section>
 
@@ -740,18 +734,18 @@ export default function LandingPage() {
           <div className="text-center mb-16"><h2 className="font-display text-4xl font-medium text-[#0F2E30]">{t.trustSection.title}</h2></div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Shield, t: t.trustSection.independent, bg: 'var(--pine)' },
-              { icon: Award, t: t.trustSection.licensed, bg: 'var(--deep-pine)' },
-              { icon: Globe, t: t.trustSection.diaspora, bg: 'var(--sage)' },
+              { icon: ShieldCheck, t: t.trustSection.independent },
+              { icon: Medal, t: t.trustSection.licensed },
+              { icon: Globe, t: t.trustSection.diaspora },
             ].map((item, i) => {
               const Icon = item.icon;
               return (
                 <div key={i} className="p-8" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: item.bg }}>
-                    <Icon className="w-8 h-8 text-[#F4EFE6]" strokeWidth={2} />
-                  </div>
-                  <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-4">{item.t.title}</h3>
-                  <p className="font-body" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
+                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-4">
+                    <Icon size={24} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                    <span>{item.t.title}</span>
+                  </h3>
+                  <p className="font-body text-lg" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
                 </div>
               );
             })}
@@ -768,9 +762,9 @@ export default function LandingPage() {
               <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-6">{t.scope.do.title}</h3>
               <ul className="space-y-3">
                 {t.scope.do.items.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--sage)' }} strokeWidth={2.5} />
-                    <span className="font-body" style={{ color: 'var(--muted-ink)' }}>{item}</span>
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle size={20} weight="regular" className="shrink-0 mt-1" style={{ color: 'var(--sage)' }} aria-hidden="true" />
+                    <span className="font-body text-lg" style={{ color: 'var(--muted-ink)' }}>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -780,8 +774,8 @@ export default function LandingPage() {
               <ul className="space-y-3">
                 {t.scope.dont.items.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="font-bold text-lg leading-none" style={{ color: 'var(--flamboyan)' }}>×</span>
-                    <span className="font-body" style={{ color: 'var(--muted-ink)' }}>{item}</span>
+                    <span className="font-bold text-lg leading-none mt-1" style={{ color: 'var(--flamboyan)' }}>×</span>
+                    <span className="font-body text-lg" style={{ color: 'var(--muted-ink)' }}>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -802,13 +796,13 @@ export default function LandingPage() {
                   aria-expanded={faqOpen === i}
                   aria-controls={`faq-answer-${i}`}
                   onClick={() => setFaqOpen(faqOpen === i ? null : i)}
-                  className="w-full flex items-center justify-between p-6 text-left"
+                  className="w-full min-h-[44px] flex items-center justify-between gap-2 p-6 text-left"
                 >
-                  <span className="font-display text-lg font-medium text-[#0F2E30] pr-4">{faq.q}</span>
-                  <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: 'var(--muted-ink)' }} strokeWidth={2.5} />
+                  <span className="font-display text-xl font-medium text-[#0F2E30] pr-4">{faq.q}</span>
+                  <CaretDown size={20} weight="regular" className={`shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: 'var(--muted-ink)' }} aria-hidden="true" />
                 </button>
                 <div id={`faq-answer-${i}`} hidden={faqOpen !== i}>
-                  <div className="px-6 pb-6"><p className="font-body leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{faq.a}</p></div>
+                  <div className="px-6 pb-6"><p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{faq.a}</p></div>
                 </div>
               </div>
             ))}
@@ -821,9 +815,9 @@ export default function LandingPage() {
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="font-display text-4xl font-medium text-[#F4EFE6] mb-4">{t.finalCta.title}</h2>
           <p className="text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.finalCta.subtitle}</p>
-          <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule inline-flex items-center gap-2" style={{ backgroundColor: 'var(--paper)', color: 'var(--pine)' }}>
-            <Calendar className="w-5 h-5" strokeWidth={2.5} />
-            {t.finalCta.cta}
+          <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule min-h-[44px] inline-flex items-center gap-2" style={{ backgroundColor: 'var(--paper)', color: 'var(--pine)' }}>
+            <CalendarBlank size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.finalCta.cta}</span>
           </button>
         </div>
       </section>
@@ -834,22 +828,28 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-8 mb-8">
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.contact}</h3>
-              <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
-                <p className="flex items-center gap-2"><Phone className="w-4 h-4" strokeWidth={2.5} />(787) 667-6560</p>
-                <p className="flex items-center gap-2"><Mail className="w-4 h-4" strokeWidth={2.5} />portalatin@mifarmaceuticopr.com</p>
+              <div className="flex flex-col items-start gap-2 font-body text-base" style={{ color: 'var(--sage)' }}>
+                <p className="inline-flex items-center gap-2">
+                  <Phone size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>(787) 667-6560</span>
+                </p>
+                <p className="inline-flex items-center gap-2">
+                  <EnvelopeSimple size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>portalatin@mifarmaceuticopr.com</span>
+                </p>
               </div>
             </div>
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.quickLinks}</h3>
-              <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
-                <a href="/#how-it-works" className="block hover:text-[#F4EFE6] transition">{t.howItWorks.title}</a>
-                <a href="/#services" className="block hover:text-[#F4EFE6] transition">{t.pricing.sectionTitle}</a>
+              <div className="flex flex-col items-start font-body text-base" style={{ color: 'var(--sage)' }}>
+                <a href="/#how-it-works" className="min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition">{t.howItWorks.title}</a>
+                <a href="/#services" className="min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition">{t.pricing.sectionTitle}</a>
               </div>
             </div>
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.legal}</h3>
               <p className="font-body text-base mb-2" style={{ color: 'var(--sage)' }}>{t.footer.license}</p>
-              <Link to="/acuerdo-de-servicio" className="font-body text-base block hover:text-[#F4EFE6] transition" style={{ color: 'var(--sage)' }}>
+              <Link to="/acuerdo-de-servicio" className="font-body text-base min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition" style={{ color: 'var(--sage)' }}>
                 {lang === 'es' ? 'Acuerdo de servicio' : 'Service agreement'}
               </Link>
             </div>

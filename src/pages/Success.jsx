@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle, Home, Mail, Calendar, Loader } from 'lucide-react';
+import { CheckCircle, House, EnvelopeSimple, CalendarBlank, CircleNotch } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 
 function formatAmount(cents, currency, lang) {
@@ -99,10 +99,10 @@ export default function Success() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-sky-50 flex items-center justify-center">
-        <div className="text-center">
-          <Loader className="w-12 h-12 text-teal-600 animate-spin mx-auto mb-4" />
-          <p className="text-slate-600">{t.loading}</p>
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-sky-50 flex items-center justify-center p-6">
+        <div className="inline-flex items-center gap-3">
+          <CircleNotch size={48} weight="regular" className="text-teal-600 animate-spin shrink-0" aria-hidden="true" />
+          <p className="text-lg text-slate-600">{t.loading}</p>
         </div>
       </div>
     );
@@ -111,46 +111,43 @@ export default function Success() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-sky-50 to-emerald-50 flex items-center justify-center p-6">
       <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 max-w-2xl w-full">
-        <div className="mb-8 flex justify-center">
-          <div className="bg-gradient-to-br from-teal-100 to-emerald-100 rounded-full p-8">
-            <CheckCircle className="w-20 h-20 text-teal-600" />
-          </div>
-        </div>
-
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">{t.title}</h1>
+          <h1 className="inline-flex items-center justify-center gap-3 text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <CheckCircle size={48} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+            <span>{t.title}</span>
+          </h1>
           <p className="text-xl text-slate-600 mb-2">{t.thankYou}</p>
-          <p className="text-slate-500">{t.paymentProcessed}</p>
+          <p className="text-lg text-slate-500">{t.paymentProcessed}</p>
         </div>
 
         {sessionData && (
           <div className="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-700 mb-4 uppercase tracking-wide">{t.orderDetails}</h2>
+            <h2 className="text-s16 font-semibold text-slate-700 mb-4 uppercase tracking-wide">{t.orderDetails}</h2>
             <div className="space-y-3">
               {sessionData.customer_email && (
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-teal-600 mt-0.5" />
+                  <EnvelopeSimple size={20} weight="regular" className="text-teal-600 shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">{t.email}</p>
-                    <p className="text-slate-900 font-medium">{sessionData.customer_email}</p>
+                    <p className="text-s16 text-slate-500 uppercase tracking-wide mb-1">{t.email}</p>
+                    <p className="text-lg text-slate-900 font-medium">{sessionData.customer_email}</p>
                   </div>
                 </div>
               )}
               {amountLabel && (
                 <div className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-teal-600 mt-0.5" />
+                  <CheckCircle size={20} weight="regular" className="text-teal-600 shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">{t.amountPaid}</p>
+                    <p className="text-s16 text-slate-500 uppercase tracking-wide mb-1">{t.amountPaid}</p>
                     <p className="text-slate-900 font-bold text-lg">{amountLabel}</p>
                   </div>
                 </div>
               )}
               {planName && (
                 <div className="flex items-start gap-3">
-                  <Calendar className="w-5 h-5 text-teal-600 mt-0.5" />
+                  <CalendarBlank size={20} weight="regular" className="text-teal-600 shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">{t.serviceSelected}</p>
-                    <p className="text-slate-900 font-medium">{planName}</p>
+                    <p className="text-s16 text-slate-500 uppercase tracking-wide mb-1">{t.serviceSelected}</p>
+                    <p className="text-lg text-slate-900 font-medium">{planName}</p>
                   </div>
                 </div>
               )}
@@ -160,7 +157,7 @@ export default function Success() {
 
         <div className="mb-8 p-6 bg-gradient-to-br from-teal-50 to-sky-50 rounded-2xl border border-teal-100">
           <h2 className="text-lg font-bold text-slate-900 mb-3">{t.whatsNext}</h2>
-          <ul className="space-y-3 text-slate-700">
+          <ul className="space-y-3 text-lg text-slate-700">
             {t.steps.map((step, i) => (
               <li key={i} className="flex gap-3">
                 <span className="text-teal-600 font-bold">{i + 1}.</span>
@@ -171,23 +168,24 @@ export default function Success() {
         </div>
 
         <div className="mb-8 text-center p-4 bg-amber-50 rounded-xl border border-amber-200">
-          <p className="text-sm text-amber-900">
+          <p className="text-lg text-amber-900">
             <strong>{t.needHelp}</strong> {t.contactUs}{' '}
-            <a href="mailto:portalatin@mifarmaceuticopr.com" className="underline hover:text-amber-700">portalatin@mifarmaceuticopr.com</a>
+            <a href="mailto:portalatin@mifarmaceuticopr.com" className="inline-flex items-center min-h-[44px] max-w-full break-all underline hover:text-amber-700">portalatin@mifarmaceuticopr.com</a>
             {' '}{t.orCall}{' '}
-            <a href="tel:+17876676560" className="underline hover:text-amber-700">(787) 667-6560</a>
+            <a href="tel:+17876676560" className="inline-flex items-center min-h-[44px] underline hover:text-amber-700">(787) 667-6560</a>
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleGoHome}
-          className="w-full bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl"
+          className="w-full min-h-[44px] bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white text-lg font-bold py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl"
         >
-          <Home className="w-5 h-5" />
-          {t.returnHome}
+          <House size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+          <span>{t.returnHome}</span>
         </button>
 
-        <p className="text-center text-xs text-slate-500 mt-6">
+        <p className="text-center text-s16 text-slate-500 mt-6">
           {t.transactionId}: {sessionData?.id || 'Processing...'}
         </p>
       </div>
