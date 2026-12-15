@@ -1,5 +1,5 @@
 import React, { useEffect, useReducer, useState } from 'react';
-import { X, Loader, Shield } from 'lucide-react';
+import { X, CircleNotch, ShieldCheck } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useCheckout } from '../hooks/useCheckout';
 import { checkoutReducer, CHECKOUT_INITIAL, isBusy, canClose } from '../lib/checkoutMachine';
@@ -115,15 +115,15 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full"
+            className="absolute top-4 right-4 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full"
             style={{ color: 'var(--pine)' }}
             aria-label={t.close}
           >
-            <X className="w-5 h-5" />
+            <X size={20} weight="regular" aria-hidden="true" />
           </button>
         )}
 
-        <h2 id="checkout-title" className="font-display text-3xl font-medium text-[#0F2E30] pr-10 mb-4">
+        <h2 id="checkout-title" className="font-display text-3xl font-medium text-[#0F2E30] pr-12 mb-4">
           {plan.name}
         </h2>
 
@@ -135,17 +135,17 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
             )}
           </p>
           {plan.mode === 'payment' && (
-            <p className="font-body text-sm mt-2" style={{ color: 'var(--muted-ink)' }}>{t.oneTime}</p>
+            <p className="font-body text-s16 mt-2" style={{ color: 'var(--muted-ink)' }}>{t.oneTime}</p>
           )}
         </div>
 
         {/* PENDING LEGAL REVIEW by Natalie Ramos. See src/lib/refundPolicy.js */}
-        <p className="font-body text-sm leading-relaxed mb-5" style={{ color: 'var(--pine)' }}>
+        <p className="font-body text-s16 leading-relaxed mb-5" style={{ color: 'var(--pine)' }}>
           {plan.mode === 'subscription' ? policy.combined : policy.refund}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
             <input
               type="checkbox"
               checked={agreed}
@@ -155,16 +155,16 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
               }}
               disabled={loading}
               required
-              className="mt-1 h-5 w-5 flex-shrink-0"
+              className="h-5 w-5 flex-shrink-0"
               style={{ accentColor: 'var(--pine)' }}
             />
-            <span className="font-body text-base" style={{ color: 'var(--pine)' }}>
-              {t.agreeBefore}
+            <span className="font-body text-lg inline-flex flex-wrap items-center gap-x-1" style={{ color: 'var(--pine)' }}>
+              <span>{t.agreeBefore}</span>
               <a
                 href={SERVICE_AGREEMENT_HREF}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline font-semibold"
+                className="inline-flex items-center min-h-[44px] underline font-semibold"
                 style={{ color: 'var(--flamboyan)' }}
               >
                 {t.agreeLink}
@@ -173,7 +173,7 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
           </label>
 
           {errorText && (
-            <p role="alert" className="font-body text-sm" style={{ color: 'var(--flamboyan)' }}>
+            <p role="alert" className="font-body text-s16" style={{ color: 'var(--flamboyan)' }}>
               {errorText}
             </p>
           )}
@@ -181,11 +181,11 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
           <button
             type="submit"
             disabled={loading || !agreed}
-            className="btn-capsule btn-capsule-primary w-full text-base px-6 py-3 inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            className="btn-capsule btn-capsule-primary w-full min-h-[44px] text-base px-6 py-3 inline-flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <>
-                <Loader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <CircleNotch size={20} weight="regular" className="animate-spin shrink-0" aria-hidden="true" />
                 <span>{t.starting}</span>
               </>
             ) : (
@@ -194,9 +194,9 @@ export default function CheckoutModal({ isOpen, onClose, plan }) {
           </button>
         </form>
 
-        <p className="mt-5 flex items-center justify-center gap-2 font-body text-xs" style={{ color: 'var(--muted-ink)' }}>
-          <Shield className="w-4 h-4" aria-hidden="true" />
-          {t.redirect}
+        <p className="mt-5 inline-flex w-full items-center justify-center gap-2 font-body text-s16" style={{ color: 'var(--muted-ink)' }}>
+          <ShieldCheck size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+          <span>{t.redirect}</span>
         </p>
       </div>
     </div>

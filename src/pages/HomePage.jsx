@@ -46,7 +46,7 @@ export default function HomePage() {
             {t.privacy}
           </p>
 
-          <div className="mt-7 sm:mt-9 pt-4 border-t border-[#1E4C4D] w-full max-w-sm">
+          <div className="mt-7 sm:mt-9 pt-4 border-t border-[#1A4A4D] w-full max-w-sm">
             <a
               href="tel:7876676560"
               className="min-h-[44px] inline-flex items-center justify-center gap-2 font-body font-medium text-base transition-colors hover:text-[#F4EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EFE6] rounded-full px-3"
@@ -66,7 +66,7 @@ export default function HomePage() {
 
       {/* Slim legal footer */}
       <footer
-        className="border-t border-[#1E4C4D] px-4 sm:px-8 py-3.5"
+        className="border-t border-[#1A4A4D] px-4 sm:px-8 py-3.5"
         style={{ backgroundColor: 'var(--deep-pine)' }}
       >
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 text-sm font-body" style={{ color: 'var(--light-sage)' }}>

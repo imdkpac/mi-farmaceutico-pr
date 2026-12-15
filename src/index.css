@@ -7,7 +7,7 @@
 @layer base {
   :root {
     --pine: #0F2E30;
-    --deep-pine: #1E4C4D;
+    --deep-pine: #1A4A4D;
     --paper: #F4EFE6;
     --sand: #E2D6BF;
     --sage: #A8BDA6;
@@ -54,6 +54,10 @@
   h1, h2, h3, h4, h5, h6, .font-display {
     font-family: 'Fraunces', serif;
     font-weight: 500;
+  }
+
+  h1, h2 {
+    text-wrap: balance;
   }
 }
 

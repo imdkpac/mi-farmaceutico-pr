@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@phosphor-icons/react';
 
 export default function CalendlyModal({
   isOpen,
@@ -51,11 +51,12 @@ export default function CalendlyModal({
       <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full h-[600px] relative shadow-2xl animate-in fade-in zoom-in duration-200">
         {/* Close button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 z-10 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors bg-white dark:bg-slate-900 shadow-lg"
+          className="absolute top-6 right-6 z-10 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors bg-white dark:bg-slate-900 shadow-lg"
           aria-label="Close modal"
         >
-          <X className="w-6 h-6 text-slate-500" />
+          <X size={24} weight="regular" className="text-slate-500" aria-hidden="true" />
         </button>
 
         {/* Header */}

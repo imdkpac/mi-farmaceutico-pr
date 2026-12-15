@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Phone, Mail, Shield, CheckCircle, Clipboard,
-  Award, Globe, ChevronDown,
+  Phone, EnvelopeSimple, Shield, ShieldCheck, CheckCircle, ClipboardText,
+  Medal, Globe, CaretDown,
   MapPin,
-  Calendar, ArrowUpRight
-} from 'lucide-react';
+  CalendarBlank, ArrowUpRight
+} from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import CheckoutModal from '../components/CheckoutModal';
 import { refundCopy } from '../lib/refundPolicy';
@@ -29,51 +29,71 @@ const translations = {
   en: {
     hero: {
       title: "Your Parents' Medication Guardian in ", location: 'Puerto Rico',
-      subtitle: 'Professional oversight for diaspora families managing care from 1,000 miles away. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
+      subtitle: 'Clinical pharmacist oversight for families caring for aging parents in Puerto Rico — locally or from afar.',
       ctaPrimary: 'Schedule Free Consultation',
-      ctaNote: 'Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
-      credCentro: 'Currently: Independent Contractor Pharmacist at Centro Médico de Puerto Rico',
+      credRole: 'Clinical Pharmacist',
+      credCentro: 'Independent Contractor Pharmacist at Centro Médico de Puerto Rico',
+      creds: [
+        'Puerto Rico & Florida Licensed Pharmacist',
+        'Pharm.D., Nova Southeastern University',
+        'Hospital, community & former nuclear pharmacy experience',
+      ],
     },
     trust: {
-      licensed: 'Puerto Rico and Florida Licensed Pharmacist', hipaa: 'HIPAA Compliant',
-      bilingual: 'English/Spanish Bilingual', focused: '100% Focused on Medication Safety'
+      licensed: 'PR & FL Licensed Pharmacist', hipaa: 'HIPAA Compliant',
+      bilingual: 'English / Spanish Bilingual', focused: '100% Medication Safety Focused',
     },
     howItWorks: {
       title: 'How It Works',
-      subtitle: 'Three simple steps to professional medication oversight for your loved ones',
-      step1: { title: 'You Share', desc: "Build your parent's medication list using our free, private tool. No account needed—everything stays on your device. Then share it with us during your consultation.", cta: 'Create Medication List', ctaSub: 'Free & private. No download required.' },
-      step2: { title: 'Free 15-Min Consult', desc: "Schedule a free 15-minute video call. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time). We'll review your parent's medication history, discuss concerns, and recommend the right service level. No commitment required.", cta: 'Schedule Free Consult', ctaSub: 'Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).' },
-      step3: { title: 'You Relax', desc: "Choose the service that fits your family's needs. Start with one conversation, or keep a pharmacist looking at the medications every month.", cta: 'See the services' },
-      serviceArea: 'Serving families in NY, FL, Chicago, and beyond. Core service area: San Juan Metro, Bayamón, Carolina, Guaynabo.'
+      subtitle: 'Three simple steps to get a clinical pharmacist on your side.',
+      step1: {
+        title: 'You Share',
+        desc: "Build your parent's medication list in our free tool. Your information never leaves this device.",
+        cta: 'Create Medication List',
+      },
+      step2: {
+        title: 'Free 15-Min Call',
+        desc: 'We review the list together on a brief video call and recommend the right level of care.',
+        cta: 'Schedule Free Call',
+      },
+      step3: {
+        title: 'Ongoing Support',
+        desc: 'Start with a single session or keep a dedicated pharmacist reviewing medications every month.',
+        cta: 'See the Services',
+      },
+      serviceArea: 'In-person core area: San Juan Metro, Bayamón, Carolina, and Guaynabo. Remote support for families anywhere.',
     },
     pricing: {
       sectionTitle: 'Services',
-      sectionSubtitle: 'Choose the service that fits your family.',
+      sectionSubtitle: 'Start small or choose ongoing monthly oversight.',
       startTitle: 'To start',
-      startIntro: 'An hour with the pharmacist, or a visit at home.',
-      monthlyTitle: 'Each month',
-      monthlyIntro: 'A pharmacist stays with the medications.',
+      startIntro: 'A focused session or an in-person home audit.',
+      monthlyTitle: 'Monthly oversight',
+      monthlyIntro: 'A clinical pharmacist follows every medication change month to month.',
+      compareTitle: 'Compare monthly plans',
+      compareRows: [
+        { label: 'Reply time', foundation: 'Next business day', enhanced: 'Same business day', concierge: 'Within 4 business hours' },
+        { label: 'Home visits', foundation: 'Remote', enhanced: '2 visits / year', concierge: '1 visit / month' },
+        { label: 'Coordination', foundation: 'Pharmacy', enhanced: 'Pharmacy & doctors', concierge: 'Family, pharmacy & doctors' },
+        { label: 'Clinical review', foundation: 'Monthly', enhanced: 'Monthly + pillbox', concierge: 'Monthly, quarterly & annual' },
+      ],
       transitionTitle: 'After the hospital',
-      transitionIntro: 'For the days after coming home.',
+      transitionIntro: 'Focused medication reconciliation during the first 14 days back home.',
       perMonth: '/mo',
       oneTimeLabel: 'one-time',
       badges: {
-        founding: 'Founding price',
         popular: 'Most chosen',
-        once: 'One-time',
-        sameDay: 'Same day',
       },
       subscriptions: {
         foundation: {
           name: 'Foundation',
           amount: '$110',
           period: '/mo',
-          forWhom: 'For a stable set of medications. The follow-up is remote.',
+          forWhom: 'Stable medications with remote monthly oversight.',
           includes: [
-            'A medication review every month',
-            'Coordination with the pharmacy',
-            'A written report for the family',
-            'A reply the next business day',
+            'Monthly medication review',
+            'Pharmacy coordination and family report',
+            'Next business day reply',
           ],
           cta: 'Get started',
         },
@@ -81,13 +101,12 @@ const translations = {
           name: 'Enhanced',
           amount: '$195',
           period: '/mo',
-          forWhom: 'For several medications, more than one doctor, or a recent hospital stay.',
+          forWhom: 'Multiple medications, doctors, or a recent hospital stay.',
           includes: [
-            'Monthly review, pharmacy coordination, and a family report',
-            'A reply the same business day',
-            'Two home visits a year',
-            'Pillbox, storage, and how to use the devices',
-            'The pharmacist talks with the prescribers',
+            'Monthly review, pharmacy coordination, and family report',
+            'Same business day reply',
+            '2 home visits a year (pillbox and devices)',
+            'Direct coordination with prescribers',
           ],
           cta: 'Get started',
         },
@@ -95,155 +114,206 @@ const translations = {
           name: 'Concierge',
           amount: '$325',
           period: '/mo',
-          forWhom: 'For many medications, several specialists, or worry about memory.',
+          forWhom: 'Complex care, several specialists, or memory concerns.',
           includes: [
-            'The same pharmacist, with a reply within 4 business hours',
-            'A home visit every month',
-            'A deeper review each quarter, and the yearly review',
-            'Coordination with family, pharmacy, and doctors',
-            'First in line after a hospital stay',
+            'Reply within 4 business hours',
+            '1 home visit every month',
+            'Quarterly deep review and annual audit',
+            'Priority scheduling after a hospital stay',
           ],
           spots: '3 openings through December 2026.',
           cta: 'Get started',
         },
       },
       freeConsult: {
-        line: 'If you are not sure which service fits, there is a 15-minute conversation. It is free and does not ask for a card. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).',
-        cta: 'Reserve',
+        line: 'Not sure which option fits? Start with a free 15-minute call — no card, no commitment.',
+        cta: 'Schedule free call',
       },
       oneTime: {
         transition: {
           name: 'Transition of care',
           amount: '$650',
-          forWhom: 'For the first days at home after the hospital.',
+          forWhom: 'For the first 14 days at home after a hospital discharge.',
           includes: [
-            'Calls on days 1, 3, 7, and 14',
-            'One home visit',
-            'Compares the discharge list, the earlier medicines, and the pharmacy',
-            'Looks for duplicates, expired medicines, and higher-risk ones',
-            'A closing report and a plan for the family',
+            'Check-in calls on days 1, 3, 7, and 14',
+            '1 in-person home visit',
+            'Full reconciliation of discharge list, prior meds, and pharmacy',
+            'Closing report and clear plan for the family',
           ],
           cta: 'Reserve',
         },
         express: {
           name: 'Expedited transition',
           amount: '$850',
-          forWhom: 'For a discharge that cannot wait.',
+          forWhom: 'For a hospital discharge that needs same-day action.',
           includes: [
-            'The first call and the home visit are scheduled the same day',
-            'Calls on days 1, 3, 7, and 14',
-            'Compares the discharge list, the earlier medicines, and the pharmacy',
-            'Looks for duplicates, expired medicines, and higher-risk ones',
-            'A closing report and a plan for the family',
+            'First call and home visit scheduled the same day',
+            'Check-in calls on days 1, 3, 7, and 14',
+            'Full reconciliation of discharge list, prior meds, and pharmacy',
+            'Closing report and clear plan for the family',
           ],
           cta: 'Reserve',
         },
         homeVisit: {
           name: 'Home visit and audit',
           amount: '$350',
-          forWhom: 'One visit to review the medications and the home.',
+          forWhom: 'One in-person visit to review medications and home safety.',
           includes: [
-            'The pharmacist comes to the home at a time you agree on',
-            'An in-person medication review',
-            'Looks at interactions, duplicates, and what may no longer be needed',
-            'Checks fall risks',
-            'Checks storage, labels, and how the medicines are organized',
+            'In-person medication review at your parent’s home',
+            'Screening for interactions, duplicates, and fall risks',
+            'Storage, label, and pillbox organization check',
           ],
           cta: 'Reserve',
         },
         consultation: {
           name: '1-hour consultation',
           amount: '$70',
-          forWhom: 'One sitting, with the list and the questions.',
+          forWhom: 'One focused hour with the medication list and your questions.',
           includes: [
-            'One hour with the pharmacist',
-            'Goes through the medications one by one',
-            'You leave with the questions answered',
+            'One hour with the clinical pharmacist',
+            'Line-by-line medication review',
+            'Clear answers and practical next steps',
           ],
           cta: 'Reserve',
         },
       },
       b2b: {
-        title: 'For hospitals and homes',
-        subtitle: 'A pharmacist for a group of patients.',
+        title: 'For hospitals and senior homes',
+        subtitle: 'Clinical pharmacist coverage for a group of patients or residents.',
         transition10: {
           name: '10-patient transition', price: '$3,000', period: '/mo',
-          desc: 'Up to 10 patients leaving the hospital each month, with follow-up and a report.',
+          desc: 'Post-discharge follow-up and reports for up to 10 patients each month.',
           cta: 'Write to us',
         },
         review10: {
           name: '10-resident review', price: '$2,000', period: '/mo',
-          desc: 'A monthly medication review for up to 10 residents.',
+          desc: 'Monthly clinical medication review for up to 10 residents.',
           cta: 'Write to us',
         },
-        custom: 'If the group is a different size, write and we will talk it through.',
+        custom: 'Need coverage for a different group size? Write to us.',
         cta: 'Write to us',
       },
       refund: refundCopy('en').refund,
     },
     trustSection: {
       title: 'Why Families Trust Us',
-      independent: { title: 'Independent Practice', desc: "No insurance companies. No conflicts of interest. Clinical decisions based solely on your parent's needs." },
-      licensed: { title: 'Licensed & Experienced', desc: 'Christian Portalatín is a Puerto Rico-licensed pharmacist with specialized training in medication therapy management, HIV care, and nuclear pharmacy. Former Nuclear Pharmacist at Cardinal Health PR. Currently serving at Centro Médico de Puerto Rico.' },
-      diaspora: { title: 'Diaspora-Focused', desc: 'We speak your language—literally. English for you, Spanish for island providers. We understand the 1,000-mile worry.' },
+      independent: {
+        title: 'Independent Practice',
+        desc: 'No insurance companies or pharmacy quotas. Every clinical recommendation puts your parent first.',
+      },
+      licensed: {
+        title: 'Licensed & Clinical',
+        desc: 'Led by Christian Portalatín, Pharm.D., licensed in PR and FL with hospital, community, and Centro Médico experience.',
+      },
+      diaspora: {
+        title: 'Built for Distance',
+        desc: 'English for you, Spanish for doctors and pharmacies on the island — bridging care from afar.',
+      },
     },
     scope: {
       title: "What We Do (And Don't Do)",
-      do: { title: 'What We Do', items: ['Medication reconciliation and safety monitoring', 'Pharmacy and prescriber coordination', 'In-home medication organization (Enhanced/Concierge)', 'Family communication and monthly reporting', 'Post-hospitalization transition support'] },
-      dont: { title: "What We Don't Do", items: ['Emergency or after-hours medical care (call 911)', 'Diagnose conditions or prescribe medications', "Replace your parent's physician", 'Provide caregiving or daily living assistance', 'Bill insurance (keeps us independent)'] }
+      do: {
+        title: 'What We Do',
+        items: [
+          'Medication reconciliation and safety monitoring',
+          'Pharmacy and prescriber coordination',
+          'In-home medication organization (Enhanced / Concierge)',
+          'Monthly written family reports and post-hospital follow-up',
+        ],
+      },
+      dont: {
+        title: "What We Don't Do",
+        items: [
+          'Emergency or urgent medical care (call 9-1-1)',
+          'Diagnose conditions or prescribe medications',
+          "Replace your parent's primary doctor",
+          'Bill insurance or provide daily caregiving',
+        ],
+      },
     },
     faq: { title: 'Frequently Asked Questions' },
-    finalCta: { title: 'Ready to Get Started?', subtitle: "Schedule a free 15-minute consultation to discuss your parent's medication needs. Weekdays 6:00–8:00 a.m. or after 5:00 p.m., or weekends (Puerto Rico time).", cta: 'Schedule Free Consultation' },
-    footer: { contact: 'Contact', quickLinks: 'Quick Links', legal: 'Legal', copyright: '© 2026 Lucesnegras LLC', license: 'Licensed Clinical Pharmacy Practice in Puerto Rico', creds: 'Professional pharmaceutical services by Christian Alexis Portalatín Cordero, Pharm.D. | Puerto Rico & Florida Licensed Pharmacist' },
+    finalCta: {
+      title: 'Ready to Get Started?',
+      subtitle: 'Schedule a free 15-minute call to review your parent’s medications and options.',
+      cta: 'Schedule Free Consultation',
+    },
+    footer: {
+      contact: 'Contact',
+      quickLinks: 'Quick Links',
+      legal: 'Legal',
+      copyright: '© 2026 Lucesnegras LLC',
+      license: 'Licensed Clinical Pharmacy Practice in Puerto Rico',
+      creds: 'Professional pharmaceutical services by Christian Alexis Portalatín Cordero, Pharm.D. | Puerto Rico & Florida Licensed Pharmacist',
+    },
   },
   es: {
     hero: {
       title: 'El Guardián de Medicamentos de Tus Padres en ', location: 'Puerto Rico',
-      subtitle: 'Supervisión profesional para familias de la diáspora manejando cuidado desde 1,000 millas de distancia. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
+      subtitle: 'Supervisión de un farmacéutico clínico para familias que cuidan a sus padres en Puerto Rico — desde la isla o desde lejos.',
       ctaPrimary: 'Agendar Consulta Gratis',
-      ctaNote: 'De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
-      credCentro: 'Actualmente: Farmacéutico Contratista Independiente en el Centro Médico de Puerto Rico',
+      credRole: 'Farmacéutico Clínico',
+      credCentro: 'Farmacéutico Contratista Independiente en el Centro Médico de Puerto Rico',
+      creds: [
+        'Farmacéutico licenciado en Puerto Rico y Florida',
+        'Pharm.D., Nova Southeastern University',
+        'Experiencia en farmacia hospitalaria, comunitaria y nuclear',
+      ],
     },
     trust: {
-      licensed: 'Farmacéutico Licenciado en Puerto Rico y Florida', hipaa: 'Cumplimiento HIPAA',
-      bilingual: 'Bilingüe Inglés/Español', focused: '100% Enfocado en Seguridad de Medicamentos'
+      licensed: 'Licenciado en PR y Florida', hipaa: 'Cumplimiento HIPAA',
+      bilingual: 'Bilingüe Inglés / Español', focused: '100% Seguridad de Medicamentos',
     },
     howItWorks: {
       title: 'Cómo Funciona',
-      subtitle: 'Tres pasos simples para obtener supervisión profesional de medicamentos para tus seres queridos',
-      step1: { title: 'Tú Compartes', desc: 'Crea la lista de medicamentos de tu padre/madre usando nuestra herramienta gratuita y privada. No necesitas cuenta—todo se queda en tu dispositivo. Luego compártela con nosotros durante tu consulta.', cta: 'Crear Lista de Medicamentos', ctaSub: 'Gratis y privada. Sin descarga.' },
-      step2: { title: 'Consulta Gratis 15 Min', desc: 'Agenda una videollamada gratuita de 15 minutos. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico). Revisamos el historial de medicamentos de tu padre/madre, discutimos preocupaciones, y recomendamos el nivel de servicio adecuado. Sin compromiso.', cta: 'Agendar Consulta Gratis', ctaSub: 'De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).' },
-      step3: { title: 'Tú descansas', desc: 'Elige el servicio que le hace falta a tu familia. Empieza con una conversación, o deja que el farmacéutico mire los medicamentos cada mes.', cta: 'Ver los servicios' },
-      serviceArea: 'Sirviendo familias en NY, FL, Chicago y más. Área de servicio principal: Metro San Juan, Bayamón, Carolina, Guaynabo.'
+      subtitle: 'Tres pasos claros para tener un farmacéutico clínico de tu lado.',
+      step1: {
+        title: 'Tú compartes',
+        desc: 'Crea la lista de medicamentos en nuestra herramienta gratuita. Su información nunca sale de este dispositivo.',
+        cta: 'Crear lista de medicamentos',
+      },
+      step2: {
+        title: 'Consulta gratis (15 min)',
+        desc: 'Revisamos la lista en una breve videollamada, aclaramos dudas y te orientamos sin compromiso.',
+        cta: 'Agendar consulta gratis',
+      },
+      step3: {
+        title: 'Tú descansas',
+        desc: 'Eliges si empiezas con una sola sesión o con seguimiento mensual continuo de los medicamentos.',
+        cta: 'Ver los servicios',
+      },
+      serviceArea: 'Visitas presenciales en Metro San Juan, Bayamón, Carolina y Guaynabo. Seguimiento remoto para familias en cualquier lugar.',
     },
     pricing: {
       sectionTitle: 'Servicios',
-      sectionSubtitle: 'Elige el servicio que le hace falta a tu familia.',
+      sectionSubtitle: 'Empieza con una sesión puntual o elige seguimiento mensual.',
       startTitle: 'Para empezar',
-      startIntro: 'Una hora con el farmacéutico, o una visita a la casa.',
-      monthlyTitle: 'Cada mes',
-      monthlyIntro: 'Un farmacéutico sigue los medicamentos.',
+      startIntro: 'Una sesión enfocada o una visita presencial al hogar.',
+      monthlyTitle: 'Seguimiento mensual',
+      monthlyIntro: 'Un farmacéutico clínico acompaña los medicamentos mes a mes.',
+      compareTitle: 'Compara los planes mensuales',
+      compareRows: [
+        { label: 'Respuesta', foundation: 'Próximo día laborable', enhanced: 'Mismo día laborable', concierge: 'En 4 horas laborables' },
+        { label: 'Visitas al hogar', foundation: 'Remoto', enhanced: '2 visitas al año', concierge: '1 visita cada mes' },
+        { label: 'Coordinación', foundation: 'Farmacia', enhanced: 'Farmacia y médicos', concierge: 'Familia, farmacia y médicos' },
+        { label: 'Revisiones', foundation: 'Mensual', enhanced: 'Mensual + pastillero', concierge: 'Mensual, trimestral y anual' },
+      ],
       transitionTitle: 'Después del hospital',
-      transitionIntro: 'Para los días que siguen al alta.',
+      transitionIntro: 'Reconciliación clínica durante los primeros 14 días de regreso a casa.',
       perMonth: '/mes',
       oneTimeLabel: 'pago único',
       badges: {
-        founding: 'Precio fundador',
         popular: 'Más elegido',
-        once: 'Pago único',
-        sameDay: 'Mismo día',
       },
       subscriptions: {
         foundation: {
           name: 'Fundación',
           amount: '$110',
           period: '/mes',
-          forWhom: 'Para un tratamiento estable. El seguimiento es a distancia.',
+          forWhom: 'Tratamiento estable con seguimiento mensual a distancia.',
           includes: [
-            'Revisión de los medicamentos cada mes',
-            'Coordinación con la farmacia',
-            'Un informe para la familia',
-            'Respuesta al día siguiente laborable',
+            'Revisión mensual de medicamentos',
+            'Coordinación con la farmacia e informe familiar',
+            'Respuesta al próximo día laborable',
           ],
           cta: 'Empezar',
         },
@@ -251,13 +321,12 @@ const translations = {
           name: 'Mejorado',
           amount: '$195',
           period: '/mes',
-          forWhom: 'Para varios medicamentos, más de un médico, o una salida reciente del hospital.',
+          forWhom: 'Varios medicamentos, médicos o salida reciente del hospital.',
           includes: [
-            'Revisión mensual, farmacia e informe a la familia',
+            'Revisión mensual, farmacia e informe familiar',
             'Respuesta el mismo día laborable',
-            'Dos visitas al año en la casa',
-            'Pastillero, almacenamiento y cómo usar los dispositivos',
-            'Habla con los médicos que recetan',
+            '2 visitas al hogar al año (pastillero y dispositivos)',
+            'Comunicación directa con los médicos',
           ],
           cta: 'Empezar',
         },
@@ -265,13 +334,12 @@ const translations = {
           name: 'Concierge',
           amount: '$325',
           period: '/mes',
-          forWhom: 'Para muchos medicamentos, varios especialistas, o preocupación por la memoria.',
+          forWhom: 'Muchos medicamentos, especialistas o preocupación por memoria.',
           includes: [
-            'El mismo farmacéutico, con respuesta en 4 horas laborables',
-            'Una visita en la casa cada mes',
-            'Una revisión más a fondo cada trimestre, y la revisión del año',
-            'Coordinación con la familia, la farmacia y los médicos',
-            'Agenda primero después de una hospitalización',
+            'Respuesta en 4 horas laborables',
+            '1 visita al hogar cada mes',
+            'Revisión profunda trimestral y auditoría anual',
+            'Prioridad después de una hospitalización',
           ],
           get spots() {
             return conciergeSpotsEs();
@@ -280,100 +348,132 @@ const translations = {
         },
       },
       freeConsult: {
-        line: 'Si todavía no sabes cuál servicio encaja, hay una conversación de 15 minutos. Es gratis y no pide tarjeta. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).',
-        cta: 'Reservar',
+        line: '¿No sabes cuál servicio encaja? Empieza con una llamada gratis de 15 minutos, sin tarjeta ni compromiso.',
+        cta: 'Agendar consulta gratis',
       },
       oneTime: {
         transition: {
           name: 'Transición de cuidado',
           amount: '$650',
-          forWhom: 'Para los primeros días en la casa después del hospital.',
+          forWhom: 'Para los primeros 14 días en casa después del alta hospitalaria.',
           includes: [
-            'Llamadas los días 1, 3, 7 y 14',
-            'Una visita en la casa',
-            'Compara el alta, los medicamentos de antes y la farmacia',
-            'Busca duplicados, medicamentos vencidos y los de más riesgo',
-            'Un informe de cierre y un plan para la familia',
+            'Llamadas de seguimiento los días 1, 3, 7 y 14',
+            '1 visita presencial en el hogar',
+            'Reconciliación del alta, medicamentos previos y farmacia',
+            'Informe de cierre y plan claro para la familia',
           ],
           cta: 'Reservar',
         },
         express: {
           name: 'Transición expedita',
           amount: '$850',
-          forWhom: 'Para un alta que no puede esperar.',
+          forWhom: 'Para un alta hospitalaria que necesita atención el mismo día.',
           includes: [
-            'La primera llamada y la visita se agendan el mismo día',
-            'Llamadas los días 1, 3, 7 y 14',
-            'Compara el alta, los medicamentos de antes y la farmacia',
-            'Busca duplicados, medicamentos vencidos y los de más riesgo',
-            'Un informe de cierre y un plan para la familia',
+            'Primera llamada y visita agendadas el mismo día',
+            'Llamadas de seguimiento los días 1, 3, 7 y 14',
+            'Reconciliación del alta, medicamentos previos y farmacia',
+            'Informe de cierre y plan claro para la familia',
           ],
           cta: 'Reservar',
         },
         homeVisit: {
           name: 'Visita y auditoría en el hogar',
           amount: '$350',
-          forWhom: 'Una visita para revisar los medicamentos y la casa.',
+          forWhom: 'Una visita presencial para revisar medicamentos y seguridad en casa.',
           includes: [
-            'El farmacéutico va a la casa, en un horario que se acuerda',
-            'Revisión de los medicamentos en persona',
-            'Mira interacciones, duplicados y lo que ya no hace falta',
-            'Revisa el riesgo de caídas',
-            'Revisa cómo están guardados, las etiquetas y la organización',
+            'Revisión presencial de medicamentos en el hogar',
+            'Evaluación de interacciones, duplicados y riesgo de caídas',
+            'Revisión de almacenamiento, etiquetas y organización',
           ],
           cta: 'Reservar',
         },
         consultation: {
           name: 'Consulta de 1 hora',
           amount: '$70',
-          forWhom: 'Para sentarte una vez, con la lista y las preguntas.',
+          forWhom: 'Una hora enfocada con la lista de medicamentos y tus preguntas.',
           includes: [
-            'Una hora con el farmacéutico',
-            'Repasa los medicamentos uno por uno',
-            'Sales con las dudas aclaradas',
+            'Una hora con el farmacéutico clínico',
+            'Repaso de los medicamentos uno por uno',
+            'Respuestas claras y próximos pasos concretos',
           ],
           cta: 'Reservar',
         },
       },
       b2b: {
         title: 'Para hospitales y hogares',
-        subtitle: 'Un farmacéutico para un grupo de pacientes.',
+        subtitle: 'Cobertura de farmacia clínica para grupos de pacientes o residentes.',
         transition10: {
           name: 'Transición para 10 pacientes', price: '$3,000', period: '/mes',
-          desc: 'Hasta 10 pacientes que salen del hospital cada mes, con seguimiento e informe.',
+          desc: 'Seguimiento post-alta e informes para hasta 10 pacientes cada mes.',
           cta: 'Escribir',
         },
         review10: {
           name: 'Revisión para 10 residentes', price: '$2,000', period: '/mes',
-          desc: 'Revisión mensual de medicamentos para hasta 10 residentes.',
+          desc: 'Revisión clínica mensual de medicamentos para hasta 10 residentes.',
           cta: 'Escribir',
         },
-        custom: 'Si el grupo es de otro tamaño, escribe y lo vemos.',
+        custom: '¿Necesitas cobertura para otro tamaño de grupo? Escríbenos.',
         cta: 'Escribir',
       },
       refund: refundCopy('es').refund,
     },
     trustSection: {
       title: 'Por Qué las Familias Confían en Nosotros',
-      independent: { title: 'Práctica Independiente', desc: 'Sin compañías de seguros. Sin conflictos de interés. Decisiones clínicas basadas únicamente en las necesidades de tu padre/madre.' },
-      licensed: { title: 'Licenciado y Experimentado', desc: 'Christian Portalatín es un farmacéutico licenciado en Puerto Rico con entrenamiento especializado en manejo de terapia de medicamentos, cuidado de VIH, y farmacia nuclear. Ex Farmacéutico Nuclear en Cardinal Health PR. Actualmente sirviendo en el Centro Médico de Puerto Rico.' },
-      diaspora: { title: 'Enfocado en la Diáspora', desc: 'Hablamos tu idioma—literalmente. Inglés para ti, español para proveedores en la isla. Entendemos la preocupación de las 1,000 millas.' },
+      independent: {
+        title: 'Práctica Independiente',
+        desc: 'Sin seguros ni cuotas de farmacia. Cada recomendación clínica responde solo a lo que necesita tu familiar.',
+      },
+      licensed: {
+        title: 'Licenciado y Clínico',
+        desc: 'Dirigido por Christian Portalatín, Pharm.D., licenciado en PR y FL con experiencia hospitalaria y en el Centro Médico.',
+      },
+      diaspora: {
+        title: 'Hecho para la Distancia',
+        desc: 'Inglés para ti, español para médicos y farmacias en la isla — cuidando los detalles aunque estés lejos.',
+      },
     },
     scope: {
       title: 'Qué Hacemos (Y No Hacemos)',
-      do: { title: 'Qué Hacemos', items: ['Reconciliación de medicamentos y monitoreo de seguridad', 'Coordinación de farmacia y prescriptores', 'Organización de medicamentos en casa (Mejorado/Concierge)', 'Comunicación familiar y reportes mensuales', 'Apoyo de transición post-hospitalización'] },
-      dont: { title: 'Qué No Hacemos', items: ['Cuidado médico de emergencia o fuera de horario (llama al 911)', 'Diagnosticar condiciones o prescribir medicamentos', 'Reemplazar al médico de tu padre/madre', 'Proveer cuidado o asistencia de vida diaria', 'Facturar seguros (nos mantiene independientes)'] }
+      do: {
+        title: 'Qué Hacemos',
+        items: [
+          'Reconciliación de medicamentos y monitoreo de seguridad',
+          'Coordinación con farmacias y médicos prescriptores',
+          'Organización de medicamentos en el hogar (Mejorado / Concierge)',
+          'Informes mensuales a la familia y seguimiento tras un alta',
+        ],
+      },
+      dont: {
+        title: 'Qué No Hacemos',
+        items: [
+          'Emergencias médicas (llama al 9-1-1)',
+          'Diagnosticar condiciones ni recetar medicamentos',
+          'Reemplazar al médico de cabecera de tu familiar',
+          'Facturar planes médicos ni proveer cuido diario',
+        ],
+      },
     },
     faq: { title: 'Preguntas Frecuentes' },
-    finalCta: { title: '¿Listo para Empezar?', subtitle: 'Agenda una consulta gratuita de 15 minutos para discutir las necesidades de medicamentos de tu padre/madre. De lunes a viernes de 6:00 a 8:00 a.m. o después de las 5:00 p.m., o los fines de semana (hora de Puerto Rico).', cta: 'Agendar Consulta Gratis' },
-    footer: { contact: 'Contacto', quickLinks: 'Enlaces Rápidos', legal: 'Legal', copyright: '© 2026 Lucesnegras LLC', license: 'Práctica de Farmacia Clínica Licenciada en Puerto Rico', creds: 'Servicios farmacéuticos profesionales por Christian Alexis Portalatín Cordero, Pharm.D. | Farmacéutico Licenciado en Puerto Rico y Florida' },
-  }
+    finalCta: {
+      title: '¿Listo para Empezar?',
+      subtitle: 'Agenda una consulta gratis de 15 minutos para revisar la lista y ver tus opciones.',
+      cta: 'Agendar Consulta Gratis',
+    },
+    footer: {
+      contact: 'Contacto',
+      quickLinks: 'Enlaces Rápidos',
+      legal: 'Legal',
+      copyright: '© 2026 Lucesnegras LLC',
+      license: 'Práctica de Farmacia Clínica Licenciada en Puerto Rico',
+      creds: 'Servicios farmacéuticos profesionales por Christian Alexis Portalatín Cordero, Pharm.D. | Farmacéutico Licenciado en Puerto Rico y Florida',
+    },
+  },
 };
 
 function Pill({ children }) {
   return (
     <span
-      className="inline-flex items-center rounded-full px-3 py-1 font-body text-base"
+      className="inline-flex items-center rounded-full px-3 py-1 font-body text-base font-medium shrink-0 whitespace-nowrap"
       style={{ backgroundColor: 'var(--sand)', color: 'var(--pine)' }}
     >
       {children}
@@ -384,34 +484,108 @@ function Pill({ children }) {
 function PriceTag({ amount, period }) {
   return (
     <p className="flex items-baseline gap-2">
-      <span className="font-display text-4xl sm:text-5xl font-bold leading-none text-[#0F2E30]">{amount}</span>
+      <span className="font-display text-4xl sm:text-5xl font-bold leading-none text-[#0F2E30] tabular-nums">{amount}</span>
       <span className="font-body text-base text-[#0F2E30]">{period}</span>
     </p>
   );
 }
 
-function PlanCard({ badges, name, forWhom, prices, includes, note, children }) {
+function PlanCard({ badges = [], name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
   return (
     <article className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-      {badges.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-4">
-          {badges.map((label) => <Pill key={label}>{label}</Pill>)}
+      <div className={headerMinHeight}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
+          {badges.length > 0 && badges.map((label) => <Pill key={label}>{label}</Pill>)}
         </div>
-      )}
-      <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
-      <p className="font-body text-base mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
-      <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">{prices}</div>
-      <ul className="mt-5 space-y-2">
+        <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
+      </div>
+      <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
+      <ul className="mt-5 space-y-2.5">
         {includes.map((item) => (
-          <li key={item} className="flex items-start gap-3 font-body text-base leading-snug text-[#0F2E30]">
-            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
+          <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
+            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
             <span>{item}</span>
           </li>
         ))}
       </ul>
-      {note && <p className="font-body text-base mt-3 text-[#0F2E30]">{note}</p>}
+      {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
       <div className="mt-auto pt-6 space-y-3">{children}</div>
     </article>
+  );
+}
+
+function MonthlyCompare({ title, rows, plans, perMonth }) {
+  return (
+    <div className="mt-6 p-6 sm:p-8" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+      <h4 className="font-display text-2xl font-medium text-[#0F2E30] mb-5">{title}</h4>
+
+      {/* Desktop / Tablet semantic table */}
+      <div className="hidden md:block">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="table-header-rule">
+              <th scope="col" className="py-3 pr-4 font-body text-base font-medium" style={{ color: 'var(--muted-ink)' }}>
+                <span className="sr-only">Feature</span>
+              </th>
+              <th scope="col" className="py-3 px-4 font-display text-xl font-medium text-[#0F2E30]">
+                {plans.foundation.name}{' '}
+                <span className="font-body text-base font-normal tabular-nums" style={{ color: 'var(--muted-ink)' }}>
+                  {plans.foundation.amount}{perMonth}
+                </span>
+              </th>
+              <th scope="col" className="py-3 px-4 font-display text-xl font-medium text-[#0F2E30]">
+                {plans.enhanced.name}{' '}
+                <span className="font-body text-base font-normal tabular-nums" style={{ color: 'var(--muted-ink)' }}>
+                  {plans.enhanced.amount}{perMonth}
+                </span>
+              </th>
+              <th scope="col" className="py-3 pl-4 font-display text-xl font-medium text-[#0F2E30]">
+                {plans.concierge.name}{' '}
+                <span className="font-body text-base font-normal tabular-nums" style={{ color: 'var(--muted-ink)' }}>
+                  {plans.concierge.amount}{perMonth}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label} className="border-b border-[#E2D6BF]/70 last:border-b-0">
+                <th scope="row" className="py-3.5 pr-4 font-body text-lg font-medium text-[#0F2E30] whitespace-nowrap">
+                  {row.label}
+                </th>
+                <td className="py-3.5 px-4 font-body text-lg text-[#0F2E30]">{row.foundation}</td>
+                <td className="py-3.5 px-4 font-body text-lg font-medium text-[#0F2E30]">{row.enhanced}</td>
+                <td className="py-3.5 pl-4 font-body text-lg text-[#0F2E30]">{row.concierge}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile stacked comparison (zero sideways scroll at 390px) */}
+      <div className="md:hidden space-y-5">
+        {rows.map((row) => (
+          <div key={row.label} className="pb-4 border-b border-[#E2D6BF] last:border-b-0 last:pb-0">
+            <p className="font-display text-xl font-medium text-[#0F2E30] mb-2">{row.label}</p>
+            <dl className="space-y-1.5 font-body text-base">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt style={{ color: 'var(--muted-ink)' }}>{plans.foundation.name}</dt>
+                <dd className="text-right text-[#0F2E30]">{row.foundation}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="font-medium text-[#0F2E30]">{plans.enhanced.name}</dt>
+                <dd className="text-right font-medium text-[#0F2E30]">{row.enhanced}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt style={{ color: 'var(--muted-ink)' }}>{plans.concierge.name}</dt>
+                <dd className="text-right text-[#0F2E30]">{row.concierge}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -481,12 +655,42 @@ export default function LandingPage() {
   const checkoutSelection = checkoutCatalog[checkoutPlan] || null;
 
   const faqs = [
-    { q: lang === 'en' ? "Do you visit my parent's home unannounced?" : "¿Visitas la casa de mi padre/madre sin anunciar?", a: lang === 'en' ? "Never. All visits are scheduled in advance with your parent (and you, if you'd like to join virtually). We respect their privacy and independence." : "Nunca. Todas las visitas se agendan con anticipación con tu padre/madre (y contigo, si deseas unirte virtualmente). Respetamos su privacidad e independencia." },
-    { q: lang === 'en' ? "How do you communicate with my parent's doctor?" : "¿Cómo te comunicas con el médico de mi padre/madre?", a: lang === 'en' ? "We use SBAR (Situation-Background-Assessment-Recommendation) format to provide clear, clinical recommendations. We don't replace the physician—we support their care plan with medication expertise." : "Usamos el formato SBAR (Situación-Antecedentes-Evaluación-Recomendación) para proveer recomendaciones clínicas claras. No reemplazamos al médico—apoyamos su plan de cuidado con experiencia en medicamentos." },
-    { q: lang === 'en' ? "What if my parent lives outside San Juan?" : "¿Qué pasa si mi padre/madre vive fuera de San Juan?", a: lang === 'en' ? "We serve the greater San Juan metro area (Bayamón, Carolina, Guaynabo, Trujillo Alto) at standard rates. We can travel to Dorado, Caguas, and Arecibo with a travel surcharge. For areas outside these, we recommend starting with our Remote Foundation tier." : "Servimos el área metropolitana de San Juan (Bayamón, Carolina, Guaynabo, Trujillo Alto) a tarifas estándar. Podemos viajar a Dorado, Caguas y Arecibo con tarifa de viaje adicional. Para áreas fuera de estas, recomendamos comenzar con nuestro nivel Fundación Remoto." },
-    { q: lang === 'en' ? 'How do I cancel a subscription?' : '¿Cómo cancelo una suscripción?', a: lang === 'en' ? "Subscriptions run month to month. You can cancel with 30 days' written notice." : 'Las suscripciones son de mes a mes. Puedes cancelar con un aviso por escrito de 30 días.' },
-    { q: lang === 'en' ? "Do you accept insurance?" : "¿Aceptan seguro?", a: lang === 'en' ? "No, we operate on a cash-pay basis. This keeps us independent and ensures our clinical decisions are based solely on your parent's needs, without insurance company interference." : "No, operamos con pago en efectivo. Esto nos mantiene independientes y asegura que nuestras decisiones clínicas se basen únicamente en las necesidades de tu padre/madre, sin interferencia de compañías de seguros." },
-    { q: lang === 'en' ? "How quickly can you start?" : "¿Qué tan rápido pueden empezar?", a: lang === 'en' ? "Most families can begin within 3-5 business days after the initial consultation. For urgent situations like hospital discharges, we offer expedited Transition of Care services." : "La mayoría de familias pueden comenzar dentro de 3-5 días hábiles después de la consulta inicial. Para situaciones urgentes como altas hospitalarias, ofrecemos servicios de Transición de Cuidado acelerados." }
+    {
+      q: lang === 'en' ? "Do you visit my parent's home unannounced?" : '¿Visitas la casa de mi familiar sin anunciar?',
+      a: lang === 'en'
+        ? 'Never. Every visit is scheduled in advance with your parent — and you are welcome to join by video.'
+        : 'Nunca. Cada visita se coordina con anticipación con tu familiar y puedes unirte por videollamada si lo deseas.',
+    },
+    {
+      q: lang === 'en' ? "How do you communicate with my parent's doctor?" : '¿Cómo te comunicas con el médico de mi familiar?',
+      a: lang === 'en'
+        ? 'We share clear clinical recommendations in SBAR format to support — never replace — your parent’s physician.'
+        : 'Enviamos recomendaciones clínicas claras en formato SBAR para apoyar al médico, nunca para reemplazarlo.',
+    },
+    {
+      q: lang === 'en' ? 'What if my parent lives outside San Juan?' : '¿Qué pasa si mi familiar vive fuera de San Juan?',
+      a: lang === 'en'
+        ? 'Metro San Juan, Bayamón, Carolina, Guaynabo, and Trujillo Alto are covered at standard rates. Dorado, Caguas, and Arecibo carry a travel fee; outside those areas, we offer remote Foundation oversight.'
+        : 'El área metro (San Juan, Bayamón, Carolina, Guaynabo y Trujillo Alto) está incluida a tarifa estándar. Dorado, Caguas y Arecibo tienen cargo de viaje; fuera de esas zonas ofrecemos el plan Fundación remoto.',
+    },
+    {
+      q: lang === 'en' ? 'How do I cancel a subscription?' : '¿Cómo cancelo una suscripción?',
+      a: lang === 'en'
+        ? "Subscriptions run month to month. You can cancel with 30 days' written notice."
+        : 'Las suscripciones son de mes a mes. Puedes cancelar con un aviso por escrito de 30 días.',
+    },
+    {
+      q: lang === 'en' ? 'Do you accept insurance?' : '¿Aceptan plan médico?',
+      a: lang === 'en'
+        ? 'No — we are a direct-pay practice so every clinical decision stays independent and focused on your parent.'
+        : 'No. Operamos por pago directo para mantener nuestras recomendaciones clínicas independientes y enfocadas solo en tu familiar.',
+    },
+    {
+      q: lang === 'en' ? 'How quickly can you start?' : '¿Qué tan rápido podemos empezar?',
+      a: lang === 'en'
+        ? 'Most families start within 3–5 business days after the initial call. For hospital discharges, we offer expedited same-day transition support.'
+        : 'La mayoría de las familias comienzan en 3 a 5 días laborables tras la llamada inicial. Para altas hospitalarias contamos con transición expedita.',
+    },
   ];
 
   return (
@@ -497,52 +701,72 @@ export default function LandingPage() {
         plan={checkoutSelection}
       />
 
-      {/* Hero — Pine Dark */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
+      {/* Hero — Pine */}
+      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#F4EFE6] leading-[1.05] tracking-tight mb-6">
-                {t.hero.title}<span style={{ color: 'var(--flamboyan)' }}>{t.hero.location}</span>
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#F4EFE6] leading-[1.06] tracking-[-0.02em] mb-5">
+                {t.hero.title}{t.hero.location}
               </h1>
-              <p className="text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.hero.subtitle}</p>
+              <p className="font-body text-xl leading-relaxed mb-8 max-w-2xl" style={{ color: 'var(--sage)' }}>
+                {t.hero.subtitle}
+              </p>
 
-              <div className="grid sm:grid-cols-2 gap-4 mb-8">
+              <div className="grid sm:grid-cols-2 gap-3.5 mb-8 max-w-2xl">
                 {Object.values(t.trust).map((item, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--sage)' }} strokeWidth={2.5} />
-                    <span className="text-base" style={{ color: 'var(--sage)' }}>{item}</span>
+                  <div key={i} className="inline-flex items-center gap-2">
+                    <CheckCircle size={20} weight="regular" className="shrink-0" style={{ color: 'var(--sage)' }} aria-hidden="true" />
+                    <span className="font-body text-lg" style={{ color: 'var(--sage)' }}>{item}</span>
                   </div>
                 ))}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <button type="button" data-action="calendly" data-plan="hero-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary text-lg px-8 py-4 inline-flex items-center justify-center gap-2">
-                  <Calendar className="w-5 h-5" strokeWidth={2.5} />
-                  {t.hero.ctaPrimary}
+                <button
+                  type="button"
+                  data-action="calendly"
+                  data-plan="hero-consult"
+                  onClick={openCalendly}
+                  className="btn-capsule btn-capsule-primary min-h-[44px] text-lg px-8 py-4 inline-flex items-center justify-center gap-2"
+                >
+                  <CalendarBlank size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>{t.hero.ctaPrimary}</span>
                 </button>
               </div>
-              <p className="font-body text-base mt-4 max-w-xl" style={{ color: 'var(--sage)' }}>{t.hero.ctaNote}</p>
             </div>
 
-            {/* Profile card */}
-            <div className="p-8 sm:p-10" style={{ backgroundColor: 'var(--deep-pine)', borderRadius: '28px' }}>
-              <div className="w-48 h-48 rounded-full mx-auto mb-6 overflow-hidden" style={{ backgroundColor: 'var(--pine)' }}>
-                <img src="/christian-portalatin.jpg" alt="Christian Alexis Portalatín Cordero, Pharm.D." className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; }} />
+            {/* Pharmacist profile card */}
+            <div className="lg:col-span-5 p-8" style={{ backgroundColor: 'var(--deep-pine)', borderRadius: '28px' }}>
+              <div className="w-40 h-40 rounded-full mx-auto mb-5 overflow-hidden" style={{ backgroundColor: 'var(--pine)' }}>
+                <img
+                  src="/christian-portalatin.jpg"
+                  alt="Christian Alexis Portalatín Cordero, Pharm.D."
+                  className="w-full h-full object-cover"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
               </div>
               <div className="text-center">
-                <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">Christian Alexis Portalatín Cordero, Pharm.D.</h2>
-                <p className="font-body font-medium mb-4" style={{ color: 'var(--sage)' }}>Clinical Pharmacist</p>
-                <div className="p-3 mb-4 rounded-xl" style={{ backgroundColor: 'var(--flamboyan)' }}>
-                  <p className="text-base font-semibold text-[#F4EFE6]">{t.hero.credCentro}</p>
-                </div>
-                <div className="text-left space-y-2 text-base" style={{ color: 'var(--sage)' }}>
-                  <p>✓ Puerto Rico & Florida Licensed Pharmacist</p>
-                  <p>✓ Community and Hospital Pharmacy Experience</p>
-                  <p>✓ Nova Southeastern University Pharm.D. (2020)</p>
-                  <p>✓ Former Clinical Staff Pharmacist at CPS</p>
-                  <p>✓ Former Nuclear Pharmacist at Cardinal Health PR</p>
-                </div>
+                <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">
+                  Christian Alexis Portalatín Cordero, Pharm.D.
+                </h2>
+                <p className="font-body text-lg font-medium mb-4" style={{ color: 'var(--sage)' }}>
+                  {t.hero.credRole}
+                </p>
+                <p
+                  className="font-body text-base font-medium text-[#F4EFE6] px-4 py-2.5 rounded-2xl mb-5"
+                  style={{ backgroundColor: 'var(--pine)' }}
+                >
+                  {t.hero.credCentro}
+                </p>
+                <ul className="text-left space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
+                  {t.hero.creds.map((cred) => (
+                    <li key={cred} className="flex items-start gap-2.5">
+                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--sage)' }} />
+                      <span>{cred}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
@@ -550,208 +774,235 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works — Paper */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
+      <section id="how-it-works" className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-4">{t.howItWorks.title}</h2>
-            <p className="text-xl max-w-3xl mx-auto" style={{ color: 'var(--muted-ink)' }}>{t.howItWorks.subtitle}</p>
+          <div className="max-w-2xl mb-12">
+            <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.howItWorks.title}</h2>
+            <p className="font-body text-xl" style={{ color: 'var(--muted-ink)' }}>{t.howItWorks.subtitle}</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
             {[
-              { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, color: 'var(--pine)', t: t.howItWorks.step1, action: 'builder' },
-              { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: Clipboard, color: 'var(--deep-pine)', t: t.howItWorks.step2, action: 'calendly' },
-              { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, color: 'var(--sage)', t: t.howItWorks.step3, action: 'scroll' },
+              { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, t: t.howItWorks.step1, action: 'builder' },
+              { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: ClipboardText, t: t.howItWorks.step2, action: 'calendly' },
+              { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, t: t.howItWorks.step3, action: 'scroll' },
             ].map((item, i) => {
               const Icon = item.icon;
               return (
-                <div key={i} className="p-8 flex flex-col" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-                  <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: item.color }}>
-                    <Icon className="w-10 h-10 text-[#F4EFE6]" strokeWidth={2} />
-                  </div>
-                  <div className="font-body font-bold text-lg mb-2 text-center" style={{ color: 'var(--flamboyan)' }}>{item.step}</div>
-                  <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-4 text-center">{item.t.title}</h3>
-                  <p className="font-body text-base text-center mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
-                  <div className="mt-auto text-center">
+                <div key={i} className="p-7 sm:p-8 flex flex-col" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
+                  <p className="font-body font-medium text-base mb-2" style={{ color: 'var(--flamboyan-ink)' }}>{item.step}</p>
+                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-3">
+                    <Icon size={28} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                    <span>{item.t.title}</span>
+                  </h3>
+                  <p className="font-body text-lg leading-relaxed mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>
+                    {item.t.desc}
+                  </p>
+                  <div className="mt-auto">
                     {item.action === 'builder' && (
-                      <a href="/builder" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <Clipboard className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <a href="/builder" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <ClipboardText size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </a>
                     )}
                     {item.action === 'calendly' && (
-                      <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <Calendar className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <CalendarBlank size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </button>
                     )}
                     {item.action === 'scroll' && (
-                      <a href="#services" className="btn-capsule btn-capsule-primary w-full inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <ArrowUpRight className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                        {item.t.cta}
+                      <a href="#services" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                        <ArrowUpRight size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                        <span>{item.t.cta}</span>
                       </a>
                     )}
-                    <p className="text-base mt-3 min-h-[1.25rem]" style={{ color: 'var(--muted-ink)' }}>{item.t.ctaSub || ''}</p>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="text-center p-6" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-            <p className="font-body" style={{ color: 'var(--muted-ink)' }}>
-              <MapPin className="w-5 h-5 inline mr-2" style={{ color: 'var(--pine)' }} strokeWidth={2.5} />
-              {t.howItWorks.serviceArea}
+          <div className="p-5 sm:p-6" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
+            <p className="font-body text-lg inline-flex items-start sm:items-center gap-2 text-[#0F2E30]">
+              <MapPin size={20} weight="regular" className="shrink-0 mt-1 sm:mt-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+              <span>{t.howItWorks.serviceArea}</span>
             </p>
           </div>
         </div>
       </section>
 
-      <section id="services" className="py-16 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
+      {/* Services — Sand */}
+      <section id="services" className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-3xl mb-8">
+          <div className="max-w-2xl mb-8">
             <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.pricing.sectionTitle}</h2>
             <p className="font-body text-xl text-[#0F2E30]">{t.pricing.sectionSubtitle}</p>
           </div>
 
-          <div className="mb-8 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-            <p className="font-body text-base text-[#0F2E30]">{t.pricing.freeConsult.line}</p>
-            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary shrink-0">
+          {/* 1. Free 15-minute conversation */}
+          <div className="mb-12 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+            <p className="font-body text-lg text-[#0F2E30] max-w-2xl">{t.pricing.freeConsult.line}</p>
+            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-pine min-h-[44px] shrink-0">
               {t.pricing.freeConsult.cta}
             </button>
           </div>
 
+          {/* 2. To start ($70 consult & $350 home visit) */}
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.startTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.startIntro}</p>
-          <div className="grid md:grid-cols-2 gap-6 mb-14">
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.startIntro}</p>
+          <div className="grid md:grid-cols-2 gap-6 mb-14" data-plan-group="start">
             {[
               ['consult', t.pricing.oneTime.consultation],
               ['homeVisit', t.pricing.oneTime.homeVisit],
             ].map(([key, service]) => (
               <PlanCard
                 key={key}
-                badges={[t.pricing.badges.once, t.pricing.badges.founding]}
+                badges={[]}
+                headerMinHeight="md:min-h-[10rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
                 includes={service.includes}
               >
-                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full">
+                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-pine w-full min-h-[44px]">
                   {service.cta}
                 </button>
               </PlanCard>
             ))}
           </div>
 
+          {/* 3. Monthly plans ($110, $195 Más elegido, $325) + Tier Comparison */}
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.monthlyTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.monthlyIntro}</p>
-          <div className="grid lg:grid-cols-3 gap-6 mb-14">
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.monthlyIntro}</p>
+          <div className="grid lg:grid-cols-3 gap-6" data-plan-group="monthly">
             <PlanCard
-              badges={[t.pricing.badges.founding]}
+              badges={[]}
+              headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.foundation.name}
               forWhom={t.pricing.subscriptions.foundation.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.foundation.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.foundation.includes}
             >
-              <button type="button" data-action="checkout" data-plan="foundation" onClick={() => setCheckoutPlan('foundation')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="foundation" onClick={() => setCheckoutPlan('foundation')} className="btn-capsule btn-capsule-pine w-full min-h-[44px]">
                 {t.pricing.subscriptions.foundation.cta}
               </button>
             </PlanCard>
             <PlanCard
-              badges={[t.pricing.badges.popular, t.pricing.badges.founding]}
+              badges={[t.pricing.badges.popular]}
+              headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.enhanced.name}
               forWhom={t.pricing.subscriptions.enhanced.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.enhanced.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.enhanced.includes}
             >
-              <button type="button" data-action="checkout" data-plan="enhanced" onClick={() => setCheckoutPlan('enhanced')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="enhanced" onClick={() => setCheckoutPlan('enhanced')} className="btn-capsule btn-capsule-primary w-full min-h-[44px]">
                 {t.pricing.subscriptions.enhanced.cta}
               </button>
             </PlanCard>
             <PlanCard
-              badges={[t.pricing.badges.founding]}
+              badges={[]}
+              headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.concierge.name}
               forWhom={t.pricing.subscriptions.concierge.forWhom}
               prices={<PriceTag amount={t.pricing.subscriptions.concierge.amount} period={t.pricing.perMonth} />}
               includes={t.pricing.subscriptions.concierge.includes}
               note={t.pricing.subscriptions.concierge.spots}
             >
-              <button type="button" data-action="checkout" data-plan="concierge" onClick={() => setCheckoutPlan('concierge')} className="btn-capsule btn-capsule-primary w-full">
+              <button type="button" data-action="checkout" data-plan="concierge" onClick={() => setCheckoutPlan('concierge')} className="btn-capsule btn-capsule-pine w-full min-h-[44px]">
                 {t.pricing.subscriptions.concierge.cta}
               </button>
             </PlanCard>
           </div>
 
+          <div className="mb-14">
+            <MonthlyCompare
+              title={t.pricing.compareTitle}
+              rows={t.pricing.compareRows}
+              plans={t.pricing.subscriptions}
+              perMonth={t.pricing.perMonth}
+            />
+          </div>
+
+          {/* 4. Hospital transitions ($650 & $850) */}
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.transitionTitle}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.transitionIntro}</p>
-          <div className="grid md:grid-cols-2 gap-6 mb-14">
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.transitionIntro}</p>
+          <div className="grid md:grid-cols-2 gap-6 mb-14" data-plan-group="transitions">
             {[
-              ['transition', t.pricing.oneTime.transition, [t.pricing.badges.once, t.pricing.badges.founding]],
-              ['transitionExpress', t.pricing.oneTime.express, [t.pricing.badges.sameDay, t.pricing.badges.founding]],
-            ].map(([key, service, badges]) => (
+              ['transition', t.pricing.oneTime.transition],
+              ['transitionExpress', t.pricing.oneTime.express],
+            ].map(([key, service]) => (
               <PlanCard
                 key={key}
-                badges={badges}
+                badges={[]}
+                headerMinHeight="md:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
                 includes={service.includes}
               >
-                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-primary w-full">
+                <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-pine w-full min-h-[44px]">
                   {service.cta}
                 </button>
               </PlanCard>
             ))}
           </div>
 
+          {/* 5. Hospitals and senior homes ($2,000 & $3,000) */}
           <h3 className="font-display text-3xl font-medium text-[#0F2E30] mb-2">{t.pricing.b2b.title}</h3>
-          <p className="font-body text-base mb-6 text-[#0F2E30]">{t.pricing.b2b.subtitle}</p>
-          <div className="grid md:grid-cols-2 gap-6 mb-6">
+          <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.b2b.subtitle}</p>
+          <div className="grid md:grid-cols-2 gap-6 mb-6" data-plan-group="b2b">
             {[
               ['b2b-review', t.pricing.b2b.review10],
               ['b2b-transition', t.pricing.b2b.transition10],
             ].map(([plan, item]) => (
-              <article key={plan} className="p-6 sm:p-8 flex flex-col" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
-                <p className="font-body text-base mt-2 text-[#0F2E30]">{item.desc}</p>
-                <div className="mt-4 mb-6">
+              <article key={plan} className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+                <div className="md:min-h-[6.5rem]">
+                  <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
+                  <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{item.desc}</p>
+                </div>
+                <div className="mt-4 mb-6" data-price-row="true">
                   <PriceTag amount={item.price} period={item.period} />
                 </div>
-                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full mt-auto">
+                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
                   {item.cta}
                 </button>
               </article>
             ))}
           </div>
-          <p className="font-body text-base mb-4 text-[#0F2E30]">{t.pricing.b2b.custom}</p>
-          <a href="mailto:portalatin@mifarmaceuticopr.com" className="btn-capsule inline-flex items-center gap-2 mb-10" style={{ backgroundColor: 'var(--pine)', color: 'var(--paper)' }}>
-            <Mail className="w-5 h-5" strokeWidth={2.5} />
-            {t.pricing.b2b.cta}
-          </a>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-10">
+            <p className="font-body text-lg text-[#0F2E30]">{t.pricing.b2b.custom}</p>
+            <a href="mailto:portalatin@mifarmaceuticopr.com" className="btn-capsule btn-capsule-pine min-h-[44px] inline-flex items-center gap-2 shrink-0">
+              <EnvelopeSimple size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+              <span>{t.pricing.b2b.cta}</span>
+            </a>
+          </div>
 
           {/* PENDING LEGAL REVIEW by Natalie Ramos. See src/lib/refundPolicy.js. Stated once on this page. */}
-          <p className="font-body text-base max-w-3xl text-[#0F2E30]">{t.pricing.refund}</p>
+          <p className="font-body text-lg max-w-3xl text-[#0F2E30]">{t.pricing.refund}</p>
         </div>
       </section>
 
-      {/* Trust — Sand */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
+      {/* Trust — Paper */}
+      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16"><h2 className="font-display text-4xl font-medium text-[#0F2E30]">{t.trustSection.title}</h2></div>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="max-w-2xl mb-12">
+            <h2 className="font-display text-4xl font-medium text-[#0F2E30]">{t.trustSection.title}</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
             {[
-              { icon: Shield, t: t.trustSection.independent, bg: 'var(--pine)' },
-              { icon: Award, t: t.trustSection.licensed, bg: 'var(--deep-pine)' },
-              { icon: Globe, t: t.trustSection.diaspora, bg: 'var(--sage)' },
+              { icon: ShieldCheck, t: t.trustSection.independent },
+              { icon: Medal, t: t.trustSection.licensed },
+              { icon: Globe, t: t.trustSection.diaspora },
             ].map((item, i) => {
               const Icon = item.icon;
               return (
-                <div key={i} className="p-8" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: item.bg }}>
-                    <Icon className="w-8 h-8 text-[#F4EFE6]" strokeWidth={2} />
-                  </div>
-                  <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-4">{item.t.title}</h3>
-                  <p className="font-body" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
+                <div key={i} className="p-8" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
+                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-3">
+                    <Icon size={24} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                    <span>{item.t.title}</span>
+                  </h3>
+                  <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
                 </div>
               );
             })}
@@ -759,29 +1010,29 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Scope — Paper */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-display text-4xl font-medium text-[#0F2E30] text-center mb-12">{t.scope.title}</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="p-8" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-              <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-6">{t.scope.do.title}</h3>
+      {/* Scope — Sand */}
+      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-10">{t.scope.title}</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="p-8" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+              <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-5">{t.scope.do.title}</h3>
               <ul className="space-y-3">
                 {t.scope.do.items.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--sage)' }} strokeWidth={2.5} />
-                    <span className="font-body" style={{ color: 'var(--muted-ink)' }}>{item}</span>
+                  <li key={i} className="flex items-start gap-2.5">
+                    <CheckCircle size={20} weight="regular" className="shrink-0 mt-1" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                    <span className="font-body text-lg text-[#0F2E30]">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="p-8" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-              <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-6">{t.scope.dont.title}</h3>
+            <div className="p-8" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+              <h3 className="font-display text-2xl font-medium text-[#0F2E30] mb-5">{t.scope.dont.title}</h3>
               <ul className="space-y-3">
                 {t.scope.dont.items.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="font-bold text-lg leading-none" style={{ color: 'var(--flamboyan)' }}>×</span>
-                    <span className="font-body" style={{ color: 'var(--muted-ink)' }}>{item}</span>
+                    <span className="font-bold text-lg leading-none mt-1" style={{ color: 'var(--flamboyan-ink)' }}>×</span>
+                    <span className="font-body text-lg text-[#0F2E30]">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -790,25 +1041,27 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FAQ — Sand */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
+      {/* FAQ — Paper */}
+      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
         <div className="max-w-3xl mx-auto">
-          <h2 className="font-display text-4xl font-medium text-[#0F2E30] text-center mb-12">{t.faq.title}</h2>
+          <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-10">{t.faq.title}</h2>
           <div className="space-y-4">
             {faqs.map((faq, i) => (
-              <div key={i} className="overflow-hidden" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+              <div key={i} className="overflow-hidden" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
                 <button
                   type="button"
                   aria-expanded={faqOpen === i}
                   aria-controls={`faq-answer-${i}`}
                   onClick={() => setFaqOpen(faqOpen === i ? null : i)}
-                  className="w-full flex items-center justify-between p-6 text-left"
+                  className="w-full min-h-[44px] flex items-center justify-between gap-2 p-6 text-left"
                 >
-                  <span className="font-display text-lg font-medium text-[#0F2E30] pr-4">{faq.q}</span>
-                  <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: 'var(--muted-ink)' }} strokeWidth={2.5} />
+                  <span className="font-display text-xl font-medium text-[#0F2E30] pr-4">{faq.q}</span>
+                  <CaretDown size={20} weight="regular" className={`shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: 'var(--pine)' }} aria-hidden="true" />
                 </button>
                 <div id={`faq-answer-${i}`} hidden={faqOpen !== i}>
-                  <div className="px-6 pb-6"><p className="font-body leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{faq.a}</p></div>
+                  <div className="px-6 pb-6">
+                    <p className="font-body text-lg leading-relaxed text-[#0F2E30]">{faq.a}</p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -817,13 +1070,13 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA — Pine */}
-      <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
+      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="font-display text-4xl font-medium text-[#F4EFE6] mb-4">{t.finalCta.title}</h2>
-          <p className="text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.finalCta.subtitle}</p>
-          <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule inline-flex items-center gap-2" style={{ backgroundColor: 'var(--paper)', color: 'var(--pine)' }}>
-            <Calendar className="w-5 h-5" strokeWidth={2.5} />
-            {t.finalCta.cta}
+          <p className="font-body text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.finalCta.subtitle}</p>
+          <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary min-h-[44px] inline-flex items-center gap-2">
+            <CalendarBlank size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.finalCta.cta}</span>
           </button>
         </div>
       </section>
@@ -834,22 +1087,28 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-8 mb-8">
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.contact}</h3>
-              <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
-                <p className="flex items-center gap-2"><Phone className="w-4 h-4" strokeWidth={2.5} />(787) 667-6560</p>
-                <p className="flex items-center gap-2"><Mail className="w-4 h-4" strokeWidth={2.5} />portalatin@mifarmaceuticopr.com</p>
+              <div className="flex flex-col items-start gap-2 font-body text-base" style={{ color: 'var(--sage)' }}>
+                <p className="inline-flex items-center gap-2">
+                  <Phone size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>(787) 667-6560</span>
+                </p>
+                <p className="inline-flex items-center gap-2">
+                  <EnvelopeSimple size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>portalatin@mifarmaceuticopr.com</span>
+                </p>
               </div>
             </div>
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.quickLinks}</h3>
-              <div className="space-y-2 font-body text-base" style={{ color: 'var(--sage)' }}>
-                <a href="/#how-it-works" className="block hover:text-[#F4EFE6] transition">{t.howItWorks.title}</a>
-                <a href="/#services" className="block hover:text-[#F4EFE6] transition">{t.pricing.sectionTitle}</a>
+              <div className="flex flex-col items-start font-body text-base" style={{ color: 'var(--sage)' }}>
+                <a href="/#how-it-works" className="min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition">{t.howItWorks.title}</a>
+                <a href="/#services" className="min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition">{t.pricing.sectionTitle}</a>
               </div>
             </div>
             <div>
               <h3 className="font-display text-lg font-medium text-[#F4EFE6] mb-4">{t.footer.legal}</h3>
               <p className="font-body text-base mb-2" style={{ color: 'var(--sage)' }}>{t.footer.license}</p>
-              <Link to="/acuerdo-de-servicio" className="font-body text-base block hover:text-[#F4EFE6] transition" style={{ color: 'var(--sage)' }}>
+              <Link to="/acuerdo-de-servicio" className="font-body text-base min-h-[44px] inline-flex items-center hover:text-[#F4EFE6] transition" style={{ color: 'var(--sage)' }}>
                 {lang === 'es' ? 'Acuerdo de servicio' : 'Service agreement'}
               </Link>
             </div>

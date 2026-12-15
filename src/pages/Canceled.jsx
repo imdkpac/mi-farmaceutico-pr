@@ -1,5 +1,5 @@
 import React from 'react';
-import { XCircle, Home, ArrowLeft, HelpCircle } from 'lucide-react';
+import { XCircle, House, ArrowLeft, Question } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 
 const translations = {
@@ -52,24 +52,21 @@ export default function Canceled() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 flex items-center justify-center p-6">
       <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 max-w-2xl w-full">
-        <div className="mb-8 flex justify-center">
-          <div className="bg-slate-100 rounded-full p-8">
-            <XCircle className="w-20 h-20 text-slate-400" />
-          </div>
-        </div>
-
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">{t.title}</h1>
+          <h1 className="inline-flex items-center justify-center gap-3 text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <XCircle size={48} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+            <span>{t.title}</span>
+          </h1>
           <p className="text-xl text-slate-600 mb-2">{t.paymentNotProcessed}</p>
-          <p className="text-slate-500">{t.noCharges}</p>
+          <p className="text-lg text-slate-500">{t.noCharges}</p>
         </div>
 
         <div className="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-          <h2 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide flex items-center gap-2">
-            <HelpCircle className="w-4 h-4" />
-            {t.whatHappened}
+          <h2 className="text-s16 font-semibold text-slate-700 mb-3 uppercase tracking-wide inline-flex items-center gap-2">
+            <Question size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.whatHappened}</span>
           </h2>
-          <ul className="space-y-2 text-sm text-slate-600">
+          <ul className="space-y-2 text-lg text-slate-600">
             {t.reasons.map((reason, i) => (
               <li key={i} className="flex gap-2">
                 <span className="text-slate-400">•</span>
@@ -81,39 +78,43 @@ export default function Canceled() {
 
         <div className="mb-8 p-6 bg-blue-50 rounded-2xl border border-blue-200">
           <h2 className="text-lg font-bold text-slate-900 mb-3">{t.haveQuestions}</h2>
-          <p className="text-sm text-slate-700 mb-4">{t.hereToHelp}</p>
-          <div className="space-y-2 text-sm">
-            <a href="mailto:portalatin@mifarmaceuticopr.com" className="flex items-center gap-2 text-teal-600 hover:underline">
-              <span>📧</span>
-              <span>portalatin@mifarmaceuticopr.com</span>
+          <p className="text-lg text-slate-700 mb-4">{t.hereToHelp}</p>
+          <div className="space-y-1 text-lg">
+            <a href="mailto:portalatin@mifarmaceuticopr.com" className="inline-flex items-center gap-2 min-h-[44px] max-w-full text-teal-600 hover:underline">
+              <span className="shrink-0">📧</span>
+              <span className="break-all">portalatin@mifarmaceuticopr.com</span>
             </a>
-            <a href="tel:+17876676560" className="flex items-center gap-2 text-teal-600 hover:underline">
-              <span>📞</span>
-              <span>(787) 667-6560</span>
-            </a>
+            <div>
+              <a href="tel:+17876676560" className="inline-flex items-center gap-2 min-h-[44px] text-teal-600 hover:underline">
+                <span className="shrink-0">📞</span>
+                <span>(787) 667-6560</span>
+              </a>
+            </div>
           </div>
         </div>
 
         <div className="space-y-3">
           <button
+            type="button"
             onClick={handleTryAgain}
-            className="w-full bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl"
+            className="w-full min-h-[44px] bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white text-lg font-bold py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl"
           >
-            <ArrowLeft className="w-5 h-5" />
-            {t.tryAgain}
+            <ArrowLeft size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.tryAgain}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleGoHome}
-            className="w-full bg-slate-600 hover:bg-slate-700 text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-3 transition-all"
+            className="w-full min-h-[44px] bg-slate-600 hover:bg-slate-700 text-white text-lg font-semibold py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all"
           >
-            <Home className="w-5 h-5" />
-            {t.returnHome}
+            <House size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>{t.returnHome}</span>
           </button>
         </div>
 
         <div className="mt-8 text-center">
-          <p className="text-xs text-slate-500">{t.secure}</p>
+          <p className="text-s16 text-slate-500">{t.secure}</p>
         </div>
       </div>
     </div>
