@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   Phone, EnvelopeSimple, Shield, ShieldCheck, CheckCircle, ClipboardText,
   Medal, Globe, CaretDown,
-  MapPin,
   CalendarBlank, ArrowUpRight
 } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import CheckoutModal from '../components/CheckoutModal';
+import ServiceAreaMap from '../components/ServiceAreaMap';
+import CheckInTimeline from '../components/CheckInTimeline';
 import { refundCopy } from '../lib/refundPolicy';
 
 function conciergeSpotsEs() {
@@ -490,7 +491,18 @@ function PriceTag({ amount, period }) {
   );
 }
 
-function PlanCard({ badges = [], name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
+function PlanCard({
+  badges = [],
+  name,
+  forWhom,
+  prices,
+  includes,
+  visual = null,
+  visualAt = null,
+  note,
+  headerMinHeight = 'md:min-h-[7rem]',
+  children,
+}) {
   return (
     <article className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
       <div className={headerMinHeight}>
@@ -502,12 +514,18 @@ function PlanCard({ badges = [], name, forWhom, prices, includes, note, headerMi
       </div>
       <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
       <ul className="mt-5 space-y-2.5">
-        {includes.map((item) => (
-          <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
-            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
-            <span>{item}</span>
-          </li>
-        ))}
+        {includes.map((item, idx) =>
+          visual && visualAt === idx ? (
+            <li key={item} className="list-none py-1">
+              {visual}
+            </li>
+          ) : (
+            <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
+              <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
+              <span>{item}</span>
+            </li>
+          )
+        )}
       </ul>
       {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
       <div className="mt-auto pt-6 space-y-3">{children}</div>
@@ -776,59 +794,84 @@ export default function LandingPage() {
       {/* How It Works — Paper */}
       <section id="how-it-works" className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-10">
             <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.howItWorks.title}</h2>
             <p className="font-body text-xl" style={{ color: 'var(--muted-ink)' }}>{t.howItWorks.subtitle}</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
-            {[
-              { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, t: t.howItWorks.step1, action: 'builder' },
-              { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: ClipboardText, t: t.howItWorks.step2, action: 'calendly' },
-              { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, t: t.howItWorks.step3, action: 'scroll' },
-            ].map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div key={i} className="p-7 sm:p-8 flex flex-col" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-                  <p className="font-body font-medium text-base mb-2" style={{ color: 'var(--flamboyan-ink)' }}>{item.step}</p>
-                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-3">
-                    <Icon size={28} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
-                    <span>{item.t.title}</span>
-                  </h3>
-                  <p className="font-body text-lg leading-relaxed mb-6 flex-1" style={{ color: 'var(--muted-ink)' }}>
-                    {item.t.desc}
-                  </p>
-                  <div className="mt-auto">
-                    {item.action === 'builder' && (
-                      <a href="/builder" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <ClipboardText size={16} weight="regular" className="shrink-0" aria-hidden="true" />
-                        <span>{item.t.cta}</span>
-                      </a>
+          <div className="p-6 sm:p-8 mb-6" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
+            <ol className="grid md:grid-cols-3 md:gap-8">
+              {[
+                { step: lang === 'es' ? 'Paso 1' : 'Step 1', icon: Phone, t: t.howItWorks.step1, action: 'builder' },
+                { step: lang === 'es' ? 'Paso 2' : 'Step 2', icon: ClipboardText, t: t.howItWorks.step2, action: 'calendly' },
+                { step: lang === 'es' ? 'Paso 3' : 'Step 3', icon: Shield, t: t.howItWorks.step3, action: 'scroll' },
+              ].map((item, i) => {
+                const Icon = item.icon;
+                const isLast = i === 2;
+                return (
+                  <li key={item.step} className={`relative flex flex-col pl-7 md:pl-0 ${isLast ? '' : 'pb-8 md:pb-0'}`}>
+                    {/* Mobile vertical connector rail (< 768px) */}
+                    <span
+                      aria-hidden="true"
+                      className="md:hidden absolute left-0 top-2.5 h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: 'var(--pine)' }}
+                    />
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="md:hidden absolute left-[4px] top-5 bottom-0 w-[2px]"
+                        style={{ backgroundColor: 'rgba(15, 46, 48, 0.28)' }}
+                      />
                     )}
-                    {item.action === 'calendly' && (
-                      <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <CalendarBlank size={16} weight="regular" className="shrink-0" aria-hidden="true" />
-                        <span>{item.t.cta}</span>
-                      </button>
-                    )}
-                    {item.action === 'scroll' && (
-                      <a href="#services" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
-                        <ArrowUpRight size={16} weight="regular" className="shrink-0" aria-hidden="true" />
-                        <span>{item.t.cta}</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+
+                    {/* Sequence label + desktop horizontal connector (>= 768px) */}
+                    <div className="flex items-center gap-3 mb-2">
+                      <span className="font-body font-semibold text-base tabular-nums shrink-0" style={{ color: 'var(--flamboyan-ink)' }}>
+                        {item.step}
+                      </span>
+                      {!isLast && (
+                        <span
+                          aria-hidden="true"
+                          className="hidden md:block flex-1 h-[2px]"
+                          style={{ backgroundColor: 'rgba(15, 46, 48, 0.28)' }}
+                        />
+                      )}
+                    </div>
+
+                    <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-2.5">
+                      <Icon size={24} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
+                      <span>{item.t.title}</span>
+                    </h3>
+                    <p className="font-body text-lg leading-relaxed mb-5 flex-1" style={{ color: 'var(--muted-ink)' }}>
+                      {item.t.desc}
+                    </p>
+                    <div className="mt-auto">
+                      {item.action === 'builder' && (
+                        <a href="/builder" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                          <ClipboardText size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                          <span>{item.t.cta}</span>
+                        </a>
+                      )}
+                      {item.action === 'calendly' && (
+                        <button type="button" data-action="calendly" data-plan="step2-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                          <CalendarBlank size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                          <span>{item.t.cta}</span>
+                        </button>
+                      )}
+                      {item.action === 'scroll' && (
+                        <a href="#services" className="btn-capsule btn-capsule-pine w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-base px-6 py-3">
+                          <ArrowUpRight size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                          <span>{item.t.cta}</span>
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
 
-          <div className="p-5 sm:p-6" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-            <p className="font-body text-lg inline-flex items-start sm:items-center gap-2 text-[#0F2E30]">
-              <MapPin size={20} weight="regular" className="shrink-0 mt-1 sm:mt-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
-              <span>{t.howItWorks.serviceArea}</span>
-            </p>
-          </div>
+          <ServiceAreaMap lang={lang} caption={t.howItWorks.serviceArea} />
         </div>
       </section>
 
@@ -929,17 +972,19 @@ export default function LandingPage() {
           <p className="font-body text-lg mb-6 text-[#0F2E30]">{t.pricing.transitionIntro}</p>
           <div className="grid md:grid-cols-2 gap-6 mb-14" data-plan-group="transitions">
             {[
-              ['transition', t.pricing.oneTime.transition],
-              ['transitionExpress', t.pricing.oneTime.express],
-            ].map(([key, service]) => (
+              ['transition', t.pricing.oneTime.transition, 0],
+              ['transitionExpress', t.pricing.oneTime.express, 1],
+            ].map(([key, service, timelineIdx]) => (
               <PlanCard
                 key={key}
                 badges={[]}
-                headerMinHeight="md:min-h-[6.5rem]"
+                headerMinHeight="md:min-h-[8.5rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
                 includes={service.includes}
+                visual={<CheckInTimeline lang={lang} />}
+                visualAt={timelineIdx}
               >
                 <button type="button" data-action="checkout" data-plan={key} onClick={() => setCheckoutPlan(key)} className="btn-capsule btn-capsule-pine w-full min-h-[44px]">
                   {service.cta}
@@ -986,10 +1031,13 @@ export default function LandingPage() {
       {/* Trust — Paper */}
       <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--paper)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-10">
             <h2 className="font-display text-4xl font-medium text-[#0F2E30]">{t.trustSection.title}</h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          <ul
+            className="p-6 sm:p-10 divide-y divide-[#0F2E30]/15"
+            style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}
+          >
             {[
               { icon: ShieldCheck, t: t.trustSection.independent },
               { icon: Medal, t: t.trustSection.licensed },
@@ -997,16 +1045,16 @@ export default function LandingPage() {
             ].map((item, i) => {
               const Icon = item.icon;
               return (
-                <div key={i} className="p-8" style={{ backgroundColor: 'var(--sand)', borderRadius: '28px' }}>
-                  <h3 className="inline-flex items-center gap-2 font-display text-2xl font-medium text-[#0F2E30] mb-3">
+                <li key={i} className="py-6 first:pt-0 last:pb-0">
+                  <h3 className="inline-flex items-center gap-2.5 font-display text-2xl font-medium text-[#0F2E30] mb-2">
                     <Icon size={24} weight="regular" className="shrink-0" style={{ color: 'var(--pine)' }} aria-hidden="true" />
                     <span>{item.t.title}</span>
                   </h3>
-                  <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
-                </div>
+                  <p className="font-body text-lg leading-relaxed max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>{item.t.desc}</p>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </section>
 

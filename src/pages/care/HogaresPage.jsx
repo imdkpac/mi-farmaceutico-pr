@@ -7,6 +7,7 @@ import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
 import { RegionalHogarChart } from '../../components/care/EditorialCharts';
+import RateRangeStrip from '../../components/RateRangeStrip';
 import nursingHomesData from '../../data/care/nursing-homes.json';
 import costsData from '../../data/care/costs.json';
 import {
@@ -374,11 +375,7 @@ export default function HogaresPage() {
             ? `Tarifa típica reportada: ${formatUsd(sulmeStats.median_monthly)}/mes`
             : `Typical reported rate: ${formatUsd(sulmeStats.median_monthly)}/mo`}
         </p>
-        <p className="font-body text-[16px] max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-          {lang === 'es'
-            ? `La mitad central reporta entre ${formatUsd(sulmeStats.q1_monthly)} y ${formatUsd(sulmeStats.q3_monthly)} al mes (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} hogares residenciales de adultos mayores en SULME, Departamento de la Familia · consultado ${formatIsoDate(costsData.verified_on, 'es')}; tarifas auto-reportadas).`
-            : `The middle half report ${formatUsd(sulmeStats.q1_monthly)} to ${formatUsd(sulmeStats.q3_monthly)} per month (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} elder-care residential homes in SULME, PR Dept. of the Family · retrieved ${formatIsoDate(costsData.verified_on, 'en')}; self-reported rates).`}
-        </p>
+        <RateRangeStrip stats={sulmeStats} verifiedOn={costsData.verified_on} lang={lang} />
         {selectedRegionStat && (
           <p className="font-body text-[16px] font-medium text-[#0F2E30]">
             {lang === 'es'
