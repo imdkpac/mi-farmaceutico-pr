@@ -739,12 +739,17 @@ export default function LandingPage() {
             {/* Pharmacist profile card */}
             <div className="lg:col-span-5 p-8" style={{ backgroundColor: 'var(--deep-pine)', borderRadius: '28px' }}>
               <div className="w-40 h-40 rounded-full mx-auto mb-5 overflow-hidden" style={{ backgroundColor: 'var(--pine)' }}>
-                <img
-                  src="/christian-portalatin.jpg"
-                  alt="Christian Alexis Portalatín Cordero, Pharm.D."
-                  className="w-full h-full object-cover"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                <picture>
+                  <source srcSet="/images/servicios/mf-servicios-retrato-1x1.avif" type="image/avif" />
+                  <img
+                    src="/images/servicios/mf-servicios-retrato-1x1.webp"
+                    alt="Christian Alexis Portalatín Cordero, Pharm.D."
+                    width={1024}
+                    height={1024}
+                    className="w-full h-full object-cover"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                </picture>
               </div>
               <div className="text-center">
                 <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">
@@ -835,17 +840,38 @@ export default function LandingPage() {
       {/* Services — Sand */}
       <section id="services" className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-8">
-            <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.pricing.sectionTitle}</h2>
-            <p className="font-body text-xl text-[#0F2E30]">{t.pricing.sectionSubtitle}</p>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 mb-12">
+            <div className="max-w-2xl lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:self-end">
+              <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.pricing.sectionTitle}</h2>
+              <p className="font-body text-xl text-[#0F2E30]">{t.pricing.sectionSubtitle}</p>
+            </div>
 
-          {/* 1. Free 15-minute conversation */}
-          <div className="mb-12 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-            <p className="font-body text-lg text-[#0F2E30] max-w-2xl">{t.pricing.freeConsult.line}</p>
-            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-pine min-h-[44px] shrink-0">
-              {t.pricing.freeConsult.cta}
-            </button>
+            <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2">
+              <picture>
+                <source srcSet="/images/servicios/mf-servicios-servicios-4x5.avif" type="image/avif" />
+                <img
+                  src="/images/servicios/mf-servicios-servicios-4x5.webp"
+                  alt={
+                    lang === 'es'
+                      ? 'Un pastillero semanal abierto, un vaso de agua y una taza de café sobre una mesa de cocina de madera.'
+                      : 'An open weekly pill organizer, a glass of water and a cup of coffee on a wooden kitchen table.'
+                  }
+                  width={895}
+                  height={1120}
+                  loading="lazy"
+                  decoding="async"
+                  className="block w-full h-auto rounded-[28px] object-cover"
+                />
+              </picture>
+            </div>
+
+            {/* 1. Free 15-minute conversation */}
+            <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:self-start p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+              <p className="font-body text-lg text-[#0F2E30] max-w-2xl">{t.pricing.freeConsult.line}</p>
+              <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-pine min-h-[44px] shrink-0">
+                {t.pricing.freeConsult.cta}
+              </button>
+            </div>
           </div>
 
           {/* 2. To start ($70 consult & $350 home visit) */}
@@ -1070,8 +1096,22 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA — Pine */}
-      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
-        <div className="max-w-3xl mx-auto text-center">
+      <section className="relative overflow-hidden py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
+        <picture aria-hidden="true" className="pointer-events-none select-none">
+          <source srcSet="/images/servicios/mf-servicios-contacto-16x9.avif" type="image/avif" />
+          <img
+            src="/images/servicios/mf-servicios-contacto-16x9.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        </picture>
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ backgroundColor: 'rgba(15, 46, 48, 0.85)' }} />
+        <div className="relative z-10 max-w-3xl mx-auto text-center">
           <h2 className="font-display text-4xl font-medium text-[#F4EFE6] mb-4">{t.finalCta.title}</h2>
           <p className="font-body text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.finalCta.subtitle}</p>
           <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary min-h-[44px] inline-flex items-center gap-2">
