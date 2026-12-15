@@ -5,6 +5,7 @@ import CareLayout from '../../components/care/CareLayout';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
+import WhoPaysRows from '../../components/WhoPaysRows';
 import homeHealthData from '../../data/care/home-health.json';
 import costsData from '../../data/care/costs.json';
 import {
@@ -96,19 +97,8 @@ export default function EnfermeriaPage() {
         </p>
       </header>
 
-      {/* 2. Key cost line (Original Medicare $0 if eligible; Advantage / Plan Vital per plan) */}
-      <section className="mt-6 py-5 border-t border-b space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
-        <p className="font-body text-lg sm:text-xl font-semibold text-[#0F2E30]">
-          {lang === 'es'
-            ? `Medicare Original: $0 si cualifica (orden médica y confinado al hogar).`
-            : `Original Medicare: $0 if eligible (doctor order and homebound).`}
-        </p>
-        <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-          {lang === 'es'
-            ? `Medicare Advantage o Plan Vital: según su plan. Confirme con su plan (${hhCost.year}). No existe una tarifa privada confiable publicada para Puerto Rico; llame a cada agencia para cotización privada.`
-            : `Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan (${hhCost.year}). No reliable private-pay rate is published for Puerto Rico; call each agency directly for private-pay quotes.`}
-        </p>
-      </section>
+      {/* 2. Key cost rows (Original Medicare $0 if eligible; Advantage / Plan Vital per plan; private pay) */}
+      <WhoPaysRows year={hhCost.year} lang={lang} />
 
       {/* 3. Thumb-friendly filters */}
       <section aria-label={lang === 'es' ? 'Filtros de agencias de enfermería' : 'Home health agency filters'} className="mt-6 space-y-3">
