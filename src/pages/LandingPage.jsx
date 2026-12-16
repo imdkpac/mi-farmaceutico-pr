@@ -490,27 +490,114 @@ function PriceTag({ amount, period }) {
   );
 }
 
-function PlanCard({ badges = [], name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
+const PLAN_IMAGES = {
+  consult: {
+    base: '/images/servicios/plans/mf-plan-consulta-70-3x2',
+    alt: {
+      es: 'Una persona en su sala conversa por videollamada en una laptop con un farmacéutico, con un pastillero y frascos de medicamentos sobre la mesa.',
+      en: 'A person in their living room talks on a laptop video call with a pharmacist, with a pill organizer and medicine bottles on the table.',
+    },
+  },
+  homeVisit: {
+    base: '/images/servicios/plans/mf-plan-visita-350-3x2',
+    alt: {
+      es: 'Un farmacéutico, visto de espaldas, revisa los frascos de medicamentos de un gabinete de cocina junto a un adulto mayor en su hogar.',
+      en: 'A pharmacist, seen from behind, checks medicine bottles in a kitchen cabinet with an older adult at home.',
+    },
+  },
+  foundation: {
+    base: '/images/servicios/plans/mf-plan-fundacion-110-3x2',
+    alt: {
+      es: 'Un adulto mayor en su casa habla por teléfono con calma, con un pastillero semanal en la mesita al lado.',
+      en: 'An older adult at home talks calmly on the phone, with a weekly pill organizer on the side table.',
+    },
+  },
+  enhanced: {
+    base: '/images/servicios/plans/mf-plan-mejorado-195-3x2',
+    alt: {
+      es: 'Durante una visita al hogar, un farmacéutico visto de espaldas revisa un pastillero con un adulto mayor y su hija en la mesa del comedor.',
+      en: 'During a home visit, a pharmacist seen from behind reviews a pill organizer with an older adult and her daughter at the dining table.',
+    },
+  },
+  concierge: {
+    base: '/images/servicios/plans/mf-plan-concierge-325-3x2',
+    alt: {
+      es: 'Un farmacéutico visto de espaldas repasa en casa todos los medicamentos de un adulto mayor junto a su hijo y una cuidadora.',
+      en: "A pharmacist seen from behind goes over all of an older adult's medicines at home with her son and a caregiver.",
+    },
+  },
+  transition: {
+    base: '/images/servicios/plans/mf-plan-transicion-650-3x2',
+    alt: {
+      es: 'Un adulto mayor recién llegado del hospital descansa en el sofá mientras su hija ordena las bolsas de medicamentos del alta en la mesa.',
+      en: 'An older adult just home from the hospital rests on the sofa while a daughter sorts the discharge medicine bags on the table.',
+    },
+  },
+  transitionExpress: {
+    base: '/images/servicios/plans/mf-plan-transicion-expedita-850-3x2',
+    alt: {
+      es: 'Un farmacéutico visto de espaldas llega a la puerta de una casa el mismo día del alta, recibido por el hijo, mientras el padre mayor espera adentro.',
+      en: "A pharmacist seen from behind arrives at a home's front door on the day of discharge, welcomed by the son, while the older father waits inside.",
+    },
+  },
+  'b2b-review': {
+    base: '/images/servicios/plans/mf-plan-residentes-2000-3x2',
+    alt: {
+      es: 'En la sala común de un hogar de adultos mayores, un farmacéutico visto de espaldas revisa un pastillero con una cuidadora del personal, con residentes cerca.',
+      en: "In a senior home's common room, a pharmacist seen from behind reviews a pill organizer with a staff caregiver, with residents nearby.",
+    },
+  },
+  'b2b-transition': {
+    base: '/images/servicios/plans/mf-plan-transicion-10-3000-3x2',
+    alt: {
+      es: 'Un farmacéutico visto de espaldas revisa carpetas de alta en una oficina de coordinación, mientras un paciente mayor sale con un familiar.',
+      en: 'A pharmacist seen from behind reviews discharge folders in a coordination office, while an older patient leaves with a family member.',
+    },
+  },
+};
+
+function PlanCardImage({ image, lang }) {
+  if (!image) return null;
   return (
-    <article className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-      <div className={headerMinHeight}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
-          {badges.length > 0 && badges.map((label) => <Pill key={label}>{label}</Pill>)}
+    <picture>
+      <source srcSet={`${image.base}.avif`} type="image/avif" />
+      <img
+        src={`${image.base}.webp`}
+        alt={image.alt[lang] || image.alt.es}
+        width={1248}
+        height={832}
+        loading="lazy"
+        decoding="async"
+        className="block w-full aspect-[3/2] object-cover"
+      />
+    </picture>
+  );
+}
+
+function PlanCard({ badges = [], image, lang = 'es', name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
+  return (
+    <article className="overflow-hidden flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+      <PlanCardImage image={image} lang={lang} />
+      <div className="p-6 sm:p-8 flex flex-col flex-1">
+        <div className={headerMinHeight}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
+            {badges.length > 0 && badges.map((label) => <Pill key={label}>{label}</Pill>)}
+          </div>
+          <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
         </div>
-        <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
+        <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
+        <ul className="mt-5 space-y-2.5">
+          {includes.map((item) => (
+            <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
+              <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
+        <div className="mt-auto pt-6 space-y-3">{children}</div>
       </div>
-      <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
-      <ul className="mt-5 space-y-2.5">
-        {includes.map((item) => (
-          <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
-            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-      {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
-      <div className="mt-auto pt-6 space-y-3">{children}</div>
     </article>
   );
 }
@@ -885,6 +972,8 @@ export default function LandingPage() {
               <PlanCard
                 key={key}
                 badges={[]}
+                image={PLAN_IMAGES[key]}
+                lang={lang}
                 headerMinHeight="md:min-h-[10rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
@@ -904,6 +993,8 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-3 gap-6" data-plan-group="monthly">
             <PlanCard
               badges={[]}
+              image={PLAN_IMAGES.foundation}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.foundation.name}
               forWhom={t.pricing.subscriptions.foundation.forWhom}
@@ -916,6 +1007,8 @@ export default function LandingPage() {
             </PlanCard>
             <PlanCard
               badges={[t.pricing.badges.popular]}
+              image={PLAN_IMAGES.enhanced}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.enhanced.name}
               forWhom={t.pricing.subscriptions.enhanced.forWhom}
@@ -928,6 +1021,8 @@ export default function LandingPage() {
             </PlanCard>
             <PlanCard
               badges={[]}
+              image={PLAN_IMAGES.concierge}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.concierge.name}
               forWhom={t.pricing.subscriptions.concierge.forWhom}
@@ -961,7 +1056,9 @@ export default function LandingPage() {
               <PlanCard
                 key={key}
                 badges={[]}
-                headerMinHeight="md:min-h-[6.5rem]"
+                image={PLAN_IMAGES[key]}
+                lang={lang}
+                headerMinHeight="md:min-h-[9rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
@@ -982,17 +1079,20 @@ export default function LandingPage() {
               ['b2b-review', t.pricing.b2b.review10],
               ['b2b-transition', t.pricing.b2b.transition10],
             ].map(([plan, item]) => (
-              <article key={plan} className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                <div className="md:min-h-[6.5rem]">
-                  <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
-                  <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{item.desc}</p>
+              <article key={plan} className="overflow-hidden flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+                <PlanCardImage image={PLAN_IMAGES[plan]} lang={lang} />
+                <div className="p-6 sm:p-8 flex flex-col flex-1">
+                  <div className="md:min-h-[10rem] lg:min-h-[6.5rem]">
+                    <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
+                    <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{item.desc}</p>
+                  </div>
+                  <div className="mt-4 mb-6" data-price-row="true">
+                    <PriceTag amount={item.price} period={item.period} />
+                  </div>
+                  <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
+                    {item.cta}
+                  </button>
                 </div>
-                <div className="mt-4 mb-6" data-price-row="true">
-                  <PriceTag amount={item.price} period={item.period} />
-                </div>
-                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
-                  {item.cta}
-                </button>
               </article>
             ))}
           </div>
