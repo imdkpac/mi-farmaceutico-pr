@@ -508,22 +508,22 @@ const PLAN_IMAGES = {
   foundation: {
     base: '/images/servicios/plans/mf-plan-fundacion-110-3x2',
     alt: {
-      es: 'Un adulto mayor en su casa habla por teléfono con calma, con un pastillero semanal en la mesita al lado.',
-      en: 'An older adult at home talks calmly on the phone, with a weekly pill organizer on the side table.',
+      es: 'Un adulto mayor en su sala conversa por videollamada en una tableta con un farmacéutico, con un pastillero semanal en la mesita al lado.',
+      en: 'An older adult in his living room talks on a tablet video call with a pharmacist, with a weekly pill organizer on the side table.',
     },
   },
   enhanced: {
     base: '/images/servicios/plans/mf-plan-mejorado-195-3x2',
     alt: {
-      es: 'Durante una visita al hogar, un farmacéutico visto de espaldas revisa un pastillero con un adulto mayor y su hija en la mesa del comedor.',
-      en: 'During a home visit, a pharmacist seen from behind reviews a pill organizer with an older adult and her daughter at the dining table.',
+      es: 'Una hija fotografía con el teléfono el pastillero semanal de su madre en la mesa del comedor para enviárselo al farmacéutico, mientras su madre observa.',
+      en: "A daughter photographs her mother's weekly pill organizer with her phone at the dining table to send to the pharmacist, while her mother looks on.",
     },
   },
   concierge: {
     base: '/images/servicios/plans/mf-plan-concierge-325-3x2',
     alt: {
-      es: 'Un farmacéutico visto de espaldas repasa en casa todos los medicamentos de un adulto mayor junto a su hijo y una cuidadora.',
-      en: "A pharmacist seen from behind goes over all of an older adult's medicines at home with her son and a caregiver.",
+      es: 'Durante la revisión mensual en el hogar, una cuidadora con uniforme claro repasa el pastillero con el adulto mayor mientras el farmacéutico, con uniforme verde pino, revisa los medicamentos.',
+      en: 'During the monthly home review, a caregiver in light scrubs goes over the pill organizer with the older adult while the pharmacist, in a pine-green uniform, reviews the medicines.',
     },
   },
   transition: {
