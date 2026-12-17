@@ -543,15 +543,15 @@ const PLAN_IMAGES = {
   'b2b-review': {
     base: '/images/servicios/plans/mf-plan-residentes-2000-3x2',
     alt: {
-      es: 'En la sala común de un hogar de adultos mayores, un farmacéutico visto de espaldas revisa un pastillero con una cuidadora del personal, con residentes cerca.',
-      en: "In a senior home's common room, a pharmacist seen from behind reviews a pill organizer with a staff caregiver, with residents nearby.",
+      es: 'En la sala común de un hogar de adultos mayores, un farmacéutico con uniforme verde pino, visto de espaldas, revisa un pastillero con una cuidadora del personal con uniforme claro, con residentes cerca.',
+      en: "In a senior home's common room, a pharmacist in a pine-green uniform, seen from behind, reviews a pill organizer with a staff caregiver in light scrubs, with residents nearby.",
     },
   },
   'b2b-transition': {
     base: '/images/servicios/plans/mf-plan-transicion-10-3000-3x2',
     alt: {
-      es: 'Un farmacéutico visto de espaldas revisa carpetas de alta en una oficina de coordinación, mientras un paciente mayor sale con un familiar.',
-      en: 'A pharmacist seen from behind reviews discharge folders in a coordination office, while an older patient leaves with a family member.',
+      es: 'En el área de planificación de altas de un hospital con ventanas cerradas y aire acondicionado, un farmacéutico con uniforme verde pino coordina con una enfermera la revisión de medicamentos de los pacientes dados de alta.',
+      en: 'In a hospital discharge-planning area with closed windows and air conditioning, a pharmacist in a pine-green uniform coordinates with a nurse on medication review for discharged patients.',
     },
   },
 };
