@@ -74,8 +74,8 @@ const translations = {
       compareRows: [
         { label: 'Reply time', foundation: 'Next business day', enhanced: 'Same business day', concierge: 'Within 4 business hours' },
         { label: 'Home visits', foundation: 'Remote', enhanced: '2 visits / year', concierge: '1 visit / month' },
-        { label: 'Coordination', foundation: 'Pharmacy', enhanced: 'Pharmacy & doctors', concierge: 'Family, pharmacy & doctors' },
-        { label: 'Clinical review', foundation: 'Monthly', enhanced: 'Monthly + pillbox', concierge: 'Monthly, quarterly & annual' },
+        { label: 'Coordination', foundation: 'Pharmacy', enhanced: 'Pharmacy & prescribers', concierge: 'Caregiver, family, pharmacy, prescribers, nurse, or PT' },
+        { label: 'Pillbox and organization', foundation: '—', enhanced: 'At the 2 yearly visits, plus family photos in between', concierge: 'At the monthly home visit' },
       ],
       transitionTitle: 'After the hospital',
       transitionIntro: 'Focused medication reconciliation during the first 14 days back home.',
@@ -101,12 +101,15 @@ const translations = {
           name: 'Enhanced',
           amount: '$195',
           period: '/mo',
-          forWhom: 'Multiple medications, doctors, or a recent hospital stay.',
+          forWhom: 'Changing regimens: several medications or doctors.',
           includes: [
-            'Monthly review, pharmacy coordination, and family report',
+            'Monthly medication review and family report',
             'Same business day reply',
-            '2 home visits a year (pillbox and devices)',
-            'Direct coordination with prescribers',
+            'Direct coordination with the pharmacy and prescribers',
+            '2 home visits a year with pillbox, organization, storage, and expiration review',
+            'Between visits, send photos of the pillbox and we review them remotely',
+            'Device-technique and caregiver medication education',
+            'Limited deprescribing recommendations',
           ],
           cta: 'Get started',
         },
@@ -117,8 +120,11 @@ const translations = {
           forWhom: 'Complex care, several specialists, or memory concerns.',
           includes: [
             'Reply within 4 business hours',
-            '1 home visit every month',
-            'Quarterly deep review and annual audit',
+            '1 home visit every month with pillbox, organization, storage, and expiration review',
+            'Coordination with the caregiver, family, pharmacy, prescribers, nurse, or PT',
+            'Device-technique and caregiver medication education',
+            'Quarterly deeper review and annual comprehensive review included',
+            'Deprescribing recommendations',
             'Priority scheduling after a hospital stay',
           ],
           spots: '3 openings through December 2026.',
@@ -294,8 +300,8 @@ const translations = {
       compareRows: [
         { label: 'Respuesta', foundation: 'Próximo día laborable', enhanced: 'Mismo día laborable', concierge: 'En 4 horas laborables' },
         { label: 'Visitas al hogar', foundation: 'Remoto', enhanced: '2 visitas al año', concierge: '1 visita cada mes' },
-        { label: 'Coordinación', foundation: 'Farmacia', enhanced: 'Farmacia y médicos', concierge: 'Familia, farmacia y médicos' },
-        { label: 'Revisiones', foundation: 'Mensual', enhanced: 'Mensual + pastillero', concierge: 'Mensual, trimestral y anual' },
+        { label: 'Coordinación', foundation: 'Farmacia', enhanced: 'Farmacia y médicos', concierge: 'Cuidador, familia, farmacia, médicos, enfermería o terapia física' },
+        { label: 'Pastillero y organización', foundation: '—', enhanced: 'En las 2 visitas al año, y con fotos de la familia entre visitas', concierge: 'En la visita mensual al hogar' },
       ],
       transitionTitle: 'Después del hospital',
       transitionIntro: 'Reconciliación clínica durante los primeros 14 días de regreso a casa.',
@@ -321,12 +327,15 @@ const translations = {
           name: 'Mejorado',
           amount: '$195',
           period: '/mes',
-          forWhom: 'Varios medicamentos, médicos o salida reciente del hospital.',
+          forWhom: 'Tratamientos que cambian: varios medicamentos o médicos.',
           includes: [
-            'Revisión mensual, farmacia e informe familiar',
+            'Revisión mensual de medicamentos e informe familiar',
             'Respuesta el mismo día laborable',
-            '2 visitas al hogar al año (pastillero y dispositivos)',
-            'Comunicación directa con los médicos',
+            'Coordinación directa con la farmacia y los médicos',
+            '2 visitas al hogar al año con revisión del pastillero, la organización, el almacenamiento y las fechas de vencimiento',
+            'Entre visitas, nos envías fotos del pastillero y las revisamos a distancia',
+            'Educación sobre el uso de dispositivos y los medicamentos para el cuidador',
+            'Recomendaciones limitadas para reducir medicamentos',
           ],
           cta: 'Empezar',
         },
@@ -337,8 +346,11 @@ const translations = {
           forWhom: 'Muchos medicamentos, especialistas o preocupación por memoria.',
           includes: [
             'Respuesta en 4 horas laborables',
-            '1 visita al hogar cada mes',
-            'Revisión profunda trimestral y auditoría anual',
+            '1 visita al hogar cada mes con revisión del pastillero, la organización, el almacenamiento y las fechas de vencimiento',
+            'Coordinación con el cuidador, la familia, la farmacia, los médicos, enfermería o terapia física',
+            'Educación sobre el uso de dispositivos y los medicamentos para el cuidador',
+            'Revisión profunda trimestral y revisión anual completa incluidas',
+            'Recomendaciones para reducir medicamentos',
             'Prioridad después de una hospitalización',
           ],
           get spots() {
@@ -490,27 +502,114 @@ function PriceTag({ amount, period }) {
   );
 }
 
-function PlanCard({ badges = [], name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
+const PLAN_IMAGES = {
+  consult: {
+    base: '/images/servicios/plans/mf-plan-consulta-70-3x2',
+    alt: {
+      es: 'Una persona en su sala conversa por videollamada en una laptop con un farmacéutico, con un pastillero y frascos de medicamentos sobre la mesa.',
+      en: 'A person in their living room talks on a laptop video call with a pharmacist, with a pill organizer and medicine bottles on the table.',
+    },
+  },
+  homeVisit: {
+    base: '/images/servicios/plans/mf-plan-visita-350-3x2',
+    alt: {
+      es: 'Un farmacéutico, visto de espaldas, revisa los frascos de medicamentos de un gabinete de cocina junto a un adulto mayor en su hogar.',
+      en: 'A pharmacist, seen from behind, checks medicine bottles in a kitchen cabinet with an older adult at home.',
+    },
+  },
+  foundation: {
+    base: '/images/servicios/plans/mf-plan-fundacion-110-3x2',
+    alt: {
+      es: 'Un adulto mayor en su sala conversa por videollamada en una tableta con un farmacéutico, con un pastillero semanal en la mesita al lado.',
+      en: 'An older adult in his living room talks on a tablet video call with a pharmacist, with a weekly pill organizer on the side table.',
+    },
+  },
+  enhanced: {
+    base: '/images/servicios/plans/mf-plan-mejorado-195-3x2',
+    alt: {
+      es: 'Una hija fotografía con el teléfono el pastillero semanal de su madre en la mesa del comedor para enviárselo al farmacéutico, mientras su madre observa.',
+      en: "A daughter photographs her mother's weekly pill organizer with her phone at the dining table to send to the pharmacist, while her mother looks on.",
+    },
+  },
+  concierge: {
+    base: '/images/servicios/plans/mf-plan-concierge-325-3x2',
+    alt: {
+      es: 'Durante la revisión mensual en el hogar, una cuidadora con uniforme claro repasa el pastillero con el adulto mayor mientras el farmacéutico, con uniforme verde pino, revisa los medicamentos.',
+      en: 'During the monthly home review, a caregiver in light scrubs goes over the pill organizer with the older adult while the pharmacist, in a pine-green uniform, reviews the medicines.',
+    },
+  },
+  transition: {
+    base: '/images/servicios/plans/mf-plan-transicion-650-3x2',
+    alt: {
+      es: 'Un adulto mayor recién llegado del hospital descansa en el sofá mientras su hija ordena las bolsas de medicamentos del alta en la mesa.',
+      en: 'An older adult just home from the hospital rests on the sofa while a daughter sorts the discharge medicine bags on the table.',
+    },
+  },
+  transitionExpress: {
+    base: '/images/servicios/plans/mf-plan-transicion-expedita-850-3x2',
+    alt: {
+      es: 'Un farmacéutico visto de espaldas llega a la puerta de una casa el mismo día del alta, recibido por el hijo, mientras el padre mayor espera adentro.',
+      en: "A pharmacist seen from behind arrives at a home's front door on the day of discharge, welcomed by the son, while the older father waits inside.",
+    },
+  },
+  'b2b-review': {
+    base: '/images/servicios/plans/mf-plan-residentes-2000-3x2',
+    alt: {
+      es: 'En la sala común de un hogar de adultos mayores, un farmacéutico con uniforme verde pino, visto de espaldas, revisa un pastillero con una cuidadora del personal con uniforme claro, con residentes cerca.',
+      en: "In a senior home's common room, a pharmacist in a pine-green uniform, seen from behind, reviews a pill organizer with a staff caregiver in light scrubs, with residents nearby.",
+    },
+  },
+  'b2b-transition': {
+    base: '/images/servicios/plans/mf-plan-transicion-10-3000-3x2',
+    alt: {
+      es: 'En el área de planificación de altas de un hospital con ventanas cerradas y aire acondicionado, un farmacéutico con uniforme verde pino coordina con una enfermera la revisión de medicamentos de los pacientes dados de alta.',
+      en: 'In a hospital discharge-planning area with closed windows and air conditioning, a pharmacist in a pine-green uniform coordinates with a nurse on medication review for discharged patients.',
+    },
+  },
+};
+
+function PlanCardImage({ image, lang }) {
+  if (!image) return null;
   return (
-    <article className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-      <div className={headerMinHeight}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
-          {badges.length > 0 && badges.map((label) => <Pill key={label}>{label}</Pill>)}
+    <picture>
+      <source srcSet={`${image.base}.avif`} type="image/avif" />
+      <img
+        src={`${image.base}.webp`}
+        alt={image.alt[lang] || image.alt.es}
+        width={1248}
+        height={832}
+        loading="lazy"
+        decoding="async"
+        className="block w-full aspect-[3/2] object-cover"
+      />
+    </picture>
+  );
+}
+
+function PlanCard({ badges = [], image, lang = 'es', name, forWhom, prices, includes, note, headerMinHeight = 'md:min-h-[7rem]', children }) {
+  return (
+    <article className="overflow-hidden flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+      <PlanCardImage image={image} lang={lang} />
+      <div className="p-6 sm:p-8 flex flex-col flex-1">
+        <div className={headerMinHeight}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-3xl font-medium text-[#0F2E30]">{name}</h3>
+            {badges.length > 0 && badges.map((label) => <Pill key={label}>{label}</Pill>)}
+          </div>
+          <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
         </div>
-        <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{forWhom}</p>
+        <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
+        <ul className="mt-5 space-y-2.5">
+          {includes.map((item) => (
+            <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
+              <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
+        <div className="mt-auto pt-6 space-y-3">{children}</div>
       </div>
-      <div className="mt-4 pb-5 border-b border-[#E2D6BF]" data-price-row="true">{prices}</div>
-      <ul className="mt-5 space-y-2.5">
-        {includes.map((item) => (
-          <li key={item} className="flex items-start gap-3 font-body text-lg leading-snug text-[#0F2E30]">
-            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--pine)' }} />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-      {note && <p className="font-body text-base mt-4 font-medium" style={{ color: 'var(--muted-ink)' }}>{note}</p>}
-      <div className="mt-auto pt-6 space-y-3">{children}</div>
     </article>
   );
 }
@@ -739,12 +838,17 @@ export default function LandingPage() {
             {/* Pharmacist profile card */}
             <div className="lg:col-span-5 p-8" style={{ backgroundColor: 'var(--deep-pine)', borderRadius: '28px' }}>
               <div className="w-40 h-40 rounded-full mx-auto mb-5 overflow-hidden" style={{ backgroundColor: 'var(--pine)' }}>
-                <img
-                  src="/christian-portalatin.jpg"
-                  alt="Christian Alexis Portalatín Cordero, Pharm.D."
-                  className="w-full h-full object-cover"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                <picture>
+                  <source srcSet="/images/servicios/mf-servicios-retrato-1x1.avif" type="image/avif" />
+                  <img
+                    src="/images/servicios/mf-servicios-retrato-1x1.webp"
+                    alt="Christian Alexis Portalatín Cordero, Pharm.D."
+                    width={1024}
+                    height={1024}
+                    className="w-full h-full object-cover"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                </picture>
               </div>
               <div className="text-center">
                 <h2 className="font-display text-2xl font-medium text-[#F4EFE6] mb-1">
@@ -835,17 +939,38 @@ export default function LandingPage() {
       {/* Services — Sand */}
       <section id="services" className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--sand)' }}>
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-8">
-            <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.pricing.sectionTitle}</h2>
-            <p className="font-body text-xl text-[#0F2E30]">{t.pricing.sectionSubtitle}</p>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 mb-12">
+            <div className="max-w-2xl lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:self-end">
+              <h2 className="font-display text-4xl font-medium text-[#0F2E30] mb-3">{t.pricing.sectionTitle}</h2>
+              <p className="font-body text-xl text-[#0F2E30]">{t.pricing.sectionSubtitle}</p>
+            </div>
 
-          {/* 1. Free 15-minute conversation */}
-          <div className="mb-12 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-            <p className="font-body text-lg text-[#0F2E30] max-w-2xl">{t.pricing.freeConsult.line}</p>
-            <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-pine min-h-[44px] shrink-0">
-              {t.pricing.freeConsult.cta}
-            </button>
+            <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2">
+              <picture>
+                <source srcSet="/images/servicios/mf-servicios-servicios-4x5.avif" type="image/avif" />
+                <img
+                  src="/images/servicios/mf-servicios-servicios-4x5.webp"
+                  alt={
+                    lang === 'es'
+                      ? 'Un pastillero semanal abierto, un vaso de agua y una taza de café sobre una mesa de cocina de madera.'
+                      : 'An open weekly pill organizer, a glass of water and a cup of coffee on a wooden kitchen table.'
+                  }
+                  width={895}
+                  height={1120}
+                  loading="lazy"
+                  decoding="async"
+                  className="block w-full h-auto rounded-[28px] object-cover"
+                />
+              </picture>
+            </div>
+
+            {/* 1. Free 15-minute conversation */}
+            <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:self-start p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+              <p className="font-body text-lg text-[#0F2E30] max-w-2xl">{t.pricing.freeConsult.line}</p>
+              <button type="button" data-action="calendly" data-plan="free-consult" onClick={openCalendly} className="btn-capsule btn-capsule-pine min-h-[44px] shrink-0">
+                {t.pricing.freeConsult.cta}
+              </button>
+            </div>
           </div>
 
           {/* 2. To start ($70 consult & $350 home visit) */}
@@ -859,6 +984,8 @@ export default function LandingPage() {
               <PlanCard
                 key={key}
                 badges={[]}
+                image={PLAN_IMAGES[key]}
+                lang={lang}
                 headerMinHeight="md:min-h-[10rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
@@ -878,6 +1005,8 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-3 gap-6" data-plan-group="monthly">
             <PlanCard
               badges={[]}
+              image={PLAN_IMAGES.foundation}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.foundation.name}
               forWhom={t.pricing.subscriptions.foundation.forWhom}
@@ -890,6 +1019,8 @@ export default function LandingPage() {
             </PlanCard>
             <PlanCard
               badges={[t.pricing.badges.popular]}
+              image={PLAN_IMAGES.enhanced}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.enhanced.name}
               forWhom={t.pricing.subscriptions.enhanced.forWhom}
@@ -902,6 +1033,8 @@ export default function LandingPage() {
             </PlanCard>
             <PlanCard
               badges={[]}
+              image={PLAN_IMAGES.concierge}
+              lang={lang}
               headerMinHeight="lg:min-h-[7rem]"
               name={t.pricing.subscriptions.concierge.name}
               forWhom={t.pricing.subscriptions.concierge.forWhom}
@@ -935,7 +1068,9 @@ export default function LandingPage() {
               <PlanCard
                 key={key}
                 badges={[]}
-                headerMinHeight="md:min-h-[6.5rem]"
+                image={PLAN_IMAGES[key]}
+                lang={lang}
+                headerMinHeight="md:min-h-[9rem] lg:min-h-[6.5rem]"
                 name={service.name}
                 forWhom={service.forWhom}
                 prices={<PriceTag amount={service.amount} period={t.pricing.oneTimeLabel} />}
@@ -956,17 +1091,20 @@ export default function LandingPage() {
               ['b2b-review', t.pricing.b2b.review10],
               ['b2b-transition', t.pricing.b2b.transition10],
             ].map(([plan, item]) => (
-              <article key={plan} className="p-6 sm:p-8 flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
-                <div className="md:min-h-[6.5rem]">
-                  <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
-                  <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{item.desc}</p>
+              <article key={plan} className="overflow-hidden flex flex-col h-full" style={{ backgroundColor: 'var(--paper)', borderRadius: '28px' }}>
+                <PlanCardImage image={PLAN_IMAGES[plan]} lang={lang} />
+                <div className="p-6 sm:p-8 flex flex-col flex-1">
+                  <div className="md:min-h-[10rem] lg:min-h-[6.5rem]">
+                    <h4 className="font-display text-3xl font-medium text-[#0F2E30]">{item.name}</h4>
+                    <p className="font-body text-lg mt-2 leading-snug text-[#0F2E30]">{item.desc}</p>
+                  </div>
+                  <div className="mt-4 mb-6" data-price-row="true">
+                    <PriceTag amount={item.price} period={item.period} />
+                  </div>
+                  <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
+                    {item.cta}
+                  </button>
                 </div>
-                <div className="mt-4 mb-6" data-price-row="true">
-                  <PriceTag amount={item.price} period={item.period} />
-                </div>
-                <button type="button" data-action="calendly" data-plan={plan} onClick={openCalendly} className="btn-capsule btn-capsule-outline w-full min-h-[44px] mt-auto">
-                  {item.cta}
-                </button>
               </article>
             ))}
           </div>
@@ -1070,8 +1208,22 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA — Pine */}
-      <section className="py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
-        <div className="max-w-3xl mx-auto text-center">
+      <section className="relative overflow-hidden py-16 sm:py-20 px-6 sm:px-8" style={{ backgroundColor: 'var(--pine)' }}>
+        <picture aria-hidden="true" className="pointer-events-none select-none">
+          <source srcSet="/images/servicios/mf-servicios-contacto-16x9.avif" type="image/avif" />
+          <img
+            src="/images/servicios/mf-servicios-contacto-16x9.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        </picture>
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ backgroundColor: 'rgba(15, 46, 48, 0.85)' }} />
+        <div className="relative z-10 max-w-3xl mx-auto text-center">
           <h2 className="font-display text-4xl font-medium text-[#F4EFE6] mb-4">{t.finalCta.title}</h2>
           <p className="font-body text-xl mb-8" style={{ color: 'var(--sage)' }}>{t.finalCta.subtitle}</p>
           <button type="button" data-action="calendly" data-plan="final-consult" onClick={openCalendly} className="btn-capsule btn-capsule-primary min-h-[44px] inline-flex items-center gap-2">
