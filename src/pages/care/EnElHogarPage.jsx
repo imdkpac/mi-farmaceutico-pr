@@ -5,32 +5,49 @@ import CareLayout from '../../components/care/CareLayout';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
-import { HoursToCostChart } from '../../components/care/EditorialCharts';
+import { InteractiveHoursCostEstimator } from '../../components/care/EditorialCharts';
 import homeCareSupportData from '../../data/care/home-care-support.json';
 import costsData from '../../data/care/costs.json';
 import {
   PR_REGIONS,
   formatIsoDate,
+  getMacroRegionById,
+  getSubRegionsForParam,
+  isTenRegion,
   normalizeText,
   uniqueSortedMunicipios,
 } from '../../utils/careFormat';
 
 export default function EnElHogarPage() {
   const { lang } = useLanguage();
-  const [searchParams] = useSearchParams();
-  const [region, setRegion] = useState(() => searchParams.get('region') || '');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawRegionParam = searchParams.get('region') || '';
+  const activeSubRegions = useMemo(() => getSubRegionsForParam(rawRegionParam), [rawRegionParam]);
+  const singleRegion = isTenRegion(rawRegionParam) ? rawRegionParam : '';
+  const activeMacroObj = !singleRegion && rawRegionParam ? getMacroRegionById(rawRegionParam) : null;
+
   const [municipio, setMunicipio] = useState('');
   const [query, setQuery] = useState('');
 
+  const handleSelectRegion = (nextRegion) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextRegion) next.set('region', nextRegion);
+    else next.delete('region');
+    setSearchParams(next, { replace: true });
+    setMunicipio('');
+  };
+
   const municipios = useMemo(() => {
-    const base = region ? homeCareSupportData.filter((r) => r.region === region) : homeCareSupportData;
+    const base = activeSubRegions.length > 0
+      ? homeCareSupportData.filter((r) => activeSubRegions.includes(r.region))
+      : homeCareSupportData;
     return uniqueSortedMunicipios(base);
-  }, [region]);
+  }, [activeSubRegions]);
 
   const filtered = useMemo(() => {
     const q = normalizeText(query);
     return homeCareSupportData.filter((r) => {
-      if (region && r.region !== region) return false;
+      if (activeSubRegions.length > 0 && !activeSubRegions.includes(r.region)) return false;
       if (municipio && r.municipio !== municipio) return false;
       if (q) {
         const hay = normalizeText(`${r.name} ${r.municipio} ${r.region} ${r.description}`);
@@ -38,15 +55,16 @@ export default function EnElHogarPage() {
       }
       return true;
     });
-  }, [region, municipio, query]);
+  }, [activeSubRegions, municipio, query]);
 
   const clearFilters = () => {
-    setRegion('');
+    handleSelectRegion('');
     setMunicipio('');
     setQuery('');
   };
-  const hasFilters = Boolean(region || municipio || query);
+  const hasFilters = Boolean(rawRegionParam || municipio || query);
   const hc = costsData.home_care;
+  const blsAnnual247 = Math.round(hc.bls_worker_median_hourly * 8760).toLocaleString('en-US');
 
   return (
     <CareLayout>
@@ -55,24 +73,63 @@ export default function EnElHogarPage() {
         <h1 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-[#0F2E30]">
           {lang === 'es' ? 'Cuido en el hogar en Puerto Rico' : 'Home care (caregivers) in Puerto Rico'}
         </h1>
-        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
             ? 'Ayuda diaria no médica en casa (baño, comidas, compañía y tareas del hogar). No sustituye a una enfermera graduada.'
             : 'Daily non-medical help at home (bathing, meals, companionship, and light housekeeping). It does not replace skilled nursing.'}
         </p>
       </header>
 
-      {/* 2. Single visual replacing multi-paragraph cost text: 4 / 8 / 24 hrs/day monthly estimate */}
-      <HoursToCostChart data={hc} verifiedOn={costsData.verified_on} />
+      {/* Macro-region arrival notice with narrow buttons */}
+      {activeMacroObj && (
+        <div
+          role="status"
+          className="mt-5 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 font-body text-base text-[#0F2E30]"
+          style={{ backgroundColor: 'var(--sand)' }}
+        >
+          <p>
+            {lang === 'es'
+              ? `Mostrando la región ${activeMacroObj.label.es} (${activeSubRegions.join(', ')}).`
+              : `Showing ${activeMacroObj.label.en} region (${activeSubRegions.join(', ')}).`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeSubRegions.length > 1 && activeSubRegions.map((sub) => (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => handleSelectRegion(sub)}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-full font-body text-base font-medium border border-[#0F2E30]/35 text-[#0F2E30] hover:bg-[#F4EFE6] transition"
+              >
+                {sub}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => handleSelectRegion('')}
+              className="min-h-[44px] px-3 rounded-full font-medium underline underline-offset-4 hover:bg-[#F4EFE6] transition"
+            >
+              {lang === 'es' ? 'Ver toda la isla' : 'Show all of PR'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Interactive 2/4/8/12/24 hrs/day estimator + 3-column PR cost reality strip */}
+      <InteractiveHoursCostEstimator
+        data={hc}
+        hogaresData={costsData.hogares_sulme}
+        selectedRegion={singleRegion}
+        verifiedOn={costsData.verified_on}
+      />
 
       {/* 3. Municipal programs directory */}
-      <section className="mt-6 space-y-2 max-w-[68ch]">
+      <section className="mt-8 space-y-2 max-w-[68ch]">
         <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
           {lang === 'es'
-            ? 'Programas municipales de auxiliar en el hogar (ADFAN · 70)'
-            : 'Municipal home-aide programs (ADFAN · 70)'}
+            ? `Programas municipales de auxiliar en el hogar (ADFAN, ${homeCareSupportData.length})`
+            : `Municipal home-aide programs (ADFAN, ${homeCareSupportData.length})`}
         </h2>
-        <p className="font-body text-[16px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-base leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
             ? 'Puerto Rico no publica un registro oficial de agencias privadas de cuidadores. Abajo figuran los 70 programas públicos publicados por ADFAN, sujetos a elegibilidad y lista de espera.'
             : 'Puerto Rico does not publish an official registry of private caregiver agencies. Below are the 70 public programs listed by ADFAN, subject to eligibility and waitlists.'}
@@ -83,17 +140,14 @@ export default function EnElHogarPage() {
       <section aria-label={lang === 'es' ? 'Filtros de programas de cuido' : 'Home care program filters'} className="mt-5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label htmlFor="hc-region" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-region" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Región' : 'Region'}
             </label>
             <select
               id="hc-region"
-              value={region}
-              onChange={(e) => {
-                setRegion(e.target.value);
-                setMunicipio('');
-              }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              value={singleRegion}
+              onChange={(e) => handleSelectRegion(e.target.value)}
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todas las regiones' : 'All regions'}</option>
@@ -104,14 +158,14 @@ export default function EnElHogarPage() {
           </div>
 
           <div>
-            <label htmlFor="hc-muni" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-muni" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Municipio' : 'Municipality'}
             </label>
             <select
               id="hc-muni"
               value={municipio}
               onChange={(e) => setMunicipio(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
@@ -122,7 +176,7 @@ export default function EnElHogarPage() {
           </div>
 
           <div>
-            <label htmlFor="hc-search" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hc-search" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Buscar servicio o pueblo' : 'Search service or town'}
             </label>
             <input
@@ -131,13 +185,13 @@ export default function EnElHogarPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={lang === 'es' ? 'Ej. respiro, citas, Ponce...' : 'e.g. respite, Ponce...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
           <p>
             {lang === 'es'
               ? `Mostrando ${filtered.length} de ${homeCareSupportData.length} programas públicos`
@@ -147,7 +201,7 @@ export default function EnElHogarPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+              className="min-h-[44px] px-3 rounded-full underline underline-offset-4 font-medium text-[#0F2E30] hover:bg-[#E2D6BF] transition"
             >
               {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
             </button>
@@ -159,7 +213,7 @@ export default function EnElHogarPage() {
       <section aria-label={lang === 'es' ? 'Listado de programas municipales de cuido' : 'Municipal home care programs'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
         {filtered.length === 0 ? (
           <div className="py-10 space-y-3">
-            <p className="font-body text-[18px] text-[#0F2E30]">
+            <p className="font-body text-lg text-[#0F2E30]">
               {lang === 'es'
                 ? 'No hay programas registrados para ese filtro.'
                 : 'No programs match that filter.'}
@@ -167,7 +221,7 @@ export default function EnElHogarPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-5 py-2 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30]"
+              className="min-h-[44px] px-5 py-2 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30]"
             >
               {lang === 'es' ? 'Ver los 70 programas' : 'Show all 70 programs'}
             </button>
@@ -178,12 +232,14 @@ export default function EnElHogarPage() {
               key={r.id}
               name={r.name}
               municipio={r.municipio}
+              chips={[
+                { label: lang === 'es' ? 'Programa municipal' : 'Municipal program', variant: 'sand' },
+                { label: 'ADFAN', variant: 'outline' },
+              ]}
               keyFact={
                 r.price_confirmed
                   ? `${r.price_confirmed} (${formatIsoDate(r.price_confirmed_on, lang)})`
-                  : lang === 'es'
-                    ? 'Programa público/municipal (ADFAN)'
-                    : 'Public/municipal program (ADFAN)'
+                  : ''
               }
               phone={r.phone}
               phoneHref={r.phone_href}
@@ -211,28 +267,37 @@ export default function EnElHogarPage() {
                     : r.price_reference.label_en}
               </p>
 
-              <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+              <p className="text-base pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                 {lang === 'es' ? 'Fuente: ' : 'Source: '}
                 <a href={r.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                   {r.source}
                 </a>
-                {' · '}
-                {lang === 'es'
-                  ? `Verificado: ${formatIsoDate(r.verified_on, 'es')}`
-                  : `Verified: ${formatIsoDate(r.verified_on, 'en')}`}
+                {r.verified_on
+                  ? (lang === 'es'
+                    ? ` — Verificado: ${formatIsoDate(r.verified_on, 'es')}`
+                    : ` — Verified: ${formatIsoDate(r.verified_on, 'en')}`)
+                  : ''}
               </p>
             </CareListingRow>
           ))
         )}
       </section>
 
-      {/* 4. Single Ver detalles y fuentes expander (includes exact hours-to-cost estimate formula) */}
+      {/* 4. Single Ver detalles y fuentes expander (includes exact formula + 24/7 math + market-ref disclosure) */}
       <CareDetailsExpander
         summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
         notes={[
           {
-            es: `Fórmula del estimado mensual: horas/día × 30 días × tarifa por hora publicada en Care.com PR ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hora; no es cifra oficial). Ejemplos: 4 hrs/día = 120 hrs/mes; 8 hrs/día = 240 hrs/mes; 24 hrs/día = 720 hrs/mes (usualmente requiere varios cuidadores rotativos). El salario mediano al trabajador es $${hc.bls_worker_median_hourly.toFixed(2)}/hora según BLS OEWS (mayo ${hc.bls_year}, SOC ${hc.bls_soc}).`,
-            en: `Monthly estimate formula: hours/day × 30 days × Care.com PR listed hourly rate ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hr; not an official figure). Examples: 4 hrs/day = 120 hrs/mo; 8 hrs/day = 240 hrs/mo; 24 hrs/day = 720 hrs/mo (typically requires multiple rotating caregivers). Worker median wage is $${hc.bls_worker_median_hourly.toFixed(2)}/hr per BLS OEWS (May ${hc.bls_year}, SOC ${hc.bls_soc}).`,
+            es: `Fórmula del estimado mensual: horas/día × 30 días × tarifa por hora publicada en Care.com PR ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hora; no es cifra oficial). Ejemplos: 2 hrs/día = 60 hrs/mes; 4 hrs/día = 120 hrs/mes; 8 hrs/día = 240 hrs/mes; 12 hrs/día = 360 hrs/mes; 24 hrs/día = 720 hrs/mes (usualmente requiere 3 turnos rotativos).`,
+            en: `Monthly estimate formula: hours/day × 30 days × Care.com PR listed hourly rate ($${hc.care_com_hourly_min}–$${hc.care_com_hourly_max}/hr; not an official figure). Examples: 2 hrs/day = 60 hrs/mo; 4 hrs/day = 120 hrs/mo; 8 hrs/day = 240 hrs/mo; 12 hrs/day = 360 hrs/mo; 24 hrs/day = 720 hrs/mo (typically requires 3 rotating shifts).`,
+          },
+          {
+            es: `Cálculo base 24/7: 8,760 horas al año × $${hc.bls_worker_median_hourly.toFixed(2)}/hora (salario mediano BLS OEWS, mayo ${hc.bls_year}, SOC ${hc.bls_soc}) = $${blsAnnual247}/año únicamente en salario base, antes de aportaciones de nómina, horas extras, feriados o margen de agencia.`,
+            en: `24/7 baseline math: 8,760 hours/year × $${hc.bls_worker_median_hourly.toFixed(2)}/hr (BLS OEWS median wage, May ${hc.bls_year}, SOC ${hc.bls_soc}) = $${blsAnnual247}/yr in base pay alone, before payroll taxes, overtime, holidays, or agency margin.`,
+          },
+          {
+            es: 'Nota sobre referencias prácticas: las bandas de contratación privada (~$11–$15/hr) y agencia (~$20–$25/hr) en "Realidad del costo en PR" se ofrecen como orientación práctica del mercado local, no como tarifas oficiales publicadas por el gobierno.',
+            en: 'Disclosure on market references: the private-hire (~$11–$15/hr) and agency (~$20–$25/hr) bands in "PR cost reality" are practical local market references, not official government-published rates.',
           },
           {
             es: 'La encuesta nacional de Genworth/CareScout no incluye a Puerto Rico, por lo que no se usa aquí.',

@@ -5,11 +5,15 @@ import CareLayout from '../../components/care/CareLayout';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
+import WhoPaysRows from '../../components/care/WhoPaysRows';
 import homeHealthData from '../../data/care/home-health.json';
 import costsData from '../../data/care/costs.json';
 import {
   PR_REGIONS,
   formatIsoDate,
+  getMacroRegionById,
+  getSubRegionsForParam,
+  isTenRegion,
   mapsSearchUrl,
   normalizeText,
   uniqueSortedMunicipios,
@@ -28,21 +32,35 @@ const SERVICE_ORDER = ['nursing', 'physical_therapy', 'occupational_therapy', 's
 
 export default function EnfermeriaPage() {
   const { lang } = useLanguage();
-  const [searchParams] = useSearchParams();
-  const [region, setRegion] = useState(() => searchParams.get('region') || '');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawRegionParam = searchParams.get('region') || '';
+  const activeSubRegions = useMemo(() => getSubRegionsForParam(rawRegionParam), [rawRegionParam]);
+  const singleRegion = isTenRegion(rawRegionParam) ? rawRegionParam : '';
+  const activeMacroObj = !singleRegion && rawRegionParam ? getMacroRegionById(rawRegionParam) : null;
+
   const [municipio, setMunicipio] = useState('');
   const [serviceFilter, setServiceFilter] = useState('');
   const [query, setQuery] = useState('');
 
+  const handleSelectRegion = (nextRegion) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextRegion) next.set('region', nextRegion);
+    else next.delete('region');
+    setSearchParams(next, { replace: true });
+    setMunicipio('');
+  };
+
   const municipios = useMemo(() => {
-    const base = region ? homeHealthData.filter((a) => a.region === region) : homeHealthData;
+    const base = activeSubRegions.length > 0
+      ? homeHealthData.filter((a) => activeSubRegions.includes(a.region))
+      : homeHealthData;
     return uniqueSortedMunicipios(base);
-  }, [region]);
+  }, [activeSubRegions]);
 
   const filtered = useMemo(() => {
     const q = normalizeText(query);
     return homeHealthData.filter((a) => {
-      if (region && a.region !== region) return false;
+      if (activeSubRegions.length > 0 && !activeSubRegions.includes(a.region)) return false;
       if (municipio && a.municipio !== municipio) return false;
       if (serviceFilter && !a.services.includes(serviceFilter)) return false;
       if (q) {
@@ -51,33 +69,47 @@ export default function EnfermeriaPage() {
       }
       return true;
     });
-  }, [region, municipio, serviceFilter, query]);
+  }, [activeSubRegions, municipio, serviceFilter, query]);
 
   const clearFilters = () => {
-    setRegion('');
+    handleSelectRegion('');
     setMunicipio('');
     setServiceFilter('');
     setQuery('');
   };
-  const hasFilters = Boolean(region || municipio || serviceFilter || query);
+  const hasFilters = Boolean(rawRegionParam || municipio || serviceFilter || query);
   const hhCost = costsData.home_health;
   const verifiedDate = homeHealthData[0]?.verified_on || null;
 
-  const summarizeFact = (a) => {
+  const buildRowChips = (a) => {
+    const chips = [
+      {
+        label: lang === 'es' ? 'Medicare' : 'Medicare',
+        variant: 'solid',
+      },
+    ];
+    if (a.services.length > 0) {
+      chips.push({
+        label: `${a.services.length} ${lang === 'es' ? 'servicios CMS' : 'CMS services'}`,
+        variant: 'sand',
+      });
+    }
+    if (a.quality_star_rating != null) {
+      chips.push({
+        label: `CMS ${a.quality_star_rating}/5`,
+        variant: 'outline',
+      });
+    }
+    return chips.slice(0, 3);
+  };
+
+  const buildRowFact = (a) => {
     if (a.price_confirmed) {
       return lang === 'es'
         ? `${a.price_confirmed} (confirmado ${formatIsoDate(a.price_confirmed_on, 'es')})`
         : `${a.price_confirmed} (confirmed ${formatIsoDate(a.price_confirmed_on, 'en')})`;
     }
-    const count = a.services.length;
-    if (count > 0) {
-      return lang === 'es'
-        ? `Medicare Original: $0 si cualifica · ${count} servicios CMS · Confirme con su plan`
-        : `Original Medicare: $0 if eligible · ${count} CMS services · Confirm with your plan`;
-    }
-    return lang === 'es'
-      ? 'Medicare Original: $0 si cualifica · Confirme con su plan'
-      : 'Original Medicare: $0 if eligible · Confirm with your plan';
+    return '';
   };
 
   return (
@@ -96,35 +128,55 @@ export default function EnfermeriaPage() {
         </p>
       </header>
 
-      {/* 2. Key cost line (Original Medicare $0 if eligible; Advantage / Plan Vital per plan) */}
-      <section className="mt-6 py-5 border-t border-b space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
-        <p className="font-body text-lg sm:text-xl font-semibold text-[#0F2E30]">
-          {lang === 'es'
-            ? `Medicare Original: $0 si cualifica (orden médica y confinado al hogar).`
-            : `Original Medicare: $0 if eligible (doctor order and homebound).`}
-        </p>
-        <p className="font-body text-base max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-          {lang === 'es'
-            ? `Medicare Advantage o Plan Vital: según su plan. Confirme con su plan (${hhCost.year}). No existe una tarifa privada confiable publicada para Puerto Rico; llame a cada agencia para cotización privada.`
-            : `Medicare Advantage or Plan Vital: depends on your plan. Confirm with your plan (${hhCost.year}). No reliable private-pay rate is published for Puerto Rico; call each agency directly for private-pay quotes.`}
-        </p>
-      </section>
+      {/* Macro-region arrival notice with narrow buttons */}
+      {activeMacroObj && (
+        <div
+          role="status"
+          className="mt-5 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 font-body text-base text-[#0F2E30]"
+          style={{ backgroundColor: 'var(--sand)' }}
+        >
+          <p>
+            {lang === 'es'
+              ? `Mostrando la región ${activeMacroObj.label.es} (${activeSubRegions.join(', ')}).`
+              : `Showing ${activeMacroObj.label.en} region (${activeSubRegions.join(', ')}).`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeSubRegions.length > 1 && activeSubRegions.map((sub) => (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => handleSelectRegion(sub)}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-full font-body text-base font-medium border border-[#0F2E30]/35 text-[#0F2E30] hover:bg-[#F4EFE6] transition"
+              >
+                {sub}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => handleSelectRegion('')}
+              className="min-h-[44px] px-3 rounded-full font-medium underline underline-offset-4 hover:bg-[#F4EFE6] transition"
+            >
+              {lang === 'es' ? 'Ver toda la isla' : 'Show all of PR'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. WhoPaysRows folded from PR #19 (Medicare wording preserved verbatim) */}
+      <WhoPaysRows year={hhCost.year} lang={lang} />
 
       {/* 3. Thumb-friendly filters */}
       <section aria-label={lang === 'es' ? 'Filtros de agencias de enfermería' : 'Home health agency filters'} className="mt-6 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label htmlFor="hh-region" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hh-region" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Región' : 'Region'}
             </label>
             <select
               id="hh-region"
-              value={region}
-              onChange={(e) => {
-                setRegion(e.target.value);
-                setMunicipio('');
-              }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              value={singleRegion}
+              onChange={(e) => handleSelectRegion(e.target.value)}
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todas las regiones' : 'All regions'}</option>
@@ -135,14 +187,14 @@ export default function EnfermeriaPage() {
           </div>
 
           <div>
-            <label htmlFor="hh-muni" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hh-muni" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Municipio' : 'Municipality'}
             </label>
             <select
               id="hh-muni"
               value={municipio}
               onChange={(e) => setMunicipio(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
@@ -153,14 +205,14 @@ export default function EnfermeriaPage() {
           </div>
 
           <div>
-            <label htmlFor="hh-service" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hh-service" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Servicio ofrecido (CMS)' : 'Service offered (CMS)'}
             </label>
             <select
               id="hh-service"
               value={serviceFilter}
               onChange={(e) => setServiceFilter(e.target.value)}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los servicios' : 'All services'}</option>
@@ -171,7 +223,7 @@ export default function EnfermeriaPage() {
           </div>
 
           <div>
-            <label htmlFor="hh-search" className="block font-body text-sm font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hh-search" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Buscar agencia' : 'Search agency'}
             </label>
             <input
@@ -180,7 +232,7 @@ export default function EnfermeriaPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={lang === 'es' ? 'Ej. San Lucas, Pavia...' : 'e.g. San Lucas, Pavia...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border-2 border-[#0F2E30]/25 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             />
           </div>
@@ -196,7 +248,7 @@ export default function EnfermeriaPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+              className="min-h-[44px] px-3 rounded-full underline underline-offset-4 font-medium text-[#0F2E30] hover:bg-[#E2D6BF] transition"
             >
               {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
             </button>
@@ -222,62 +274,59 @@ export default function EnfermeriaPage() {
             </button>
           </div>
         ) : (
-          filtered.map((a) => (
-            <CareListingRow
-              key={a.id}
-              name={a.name}
-              municipio={a.municipio}
-              keyFact={summarizeFact(a)}
-              phone={a.phone}
-              phoneHref={a.phone_href}
-            >
-              <p>
-                <strong>{lang === 'es' ? 'Oficina principal: ' : 'Main office: '}</strong>
-                {a.address}{' '}
-                <a
-                  href={mapsSearchUrl(`${a.name}, ${a.address}`)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-4 font-medium"
-                >
-                  {lang === 'es' ? 'Ver mapa' : 'Open map'}
-                </a>
-              </p>
+          filtered.map((a) => {
+            const mapUrl = a.address ? mapsSearchUrl(`${a.name}, ${a.address}`) : null;
+            return (
+              <CareListingRow
+                key={a.id}
+                name={a.name}
+                municipio={a.municipio}
+                chips={buildRowChips(a)}
+                keyFact={buildRowFact(a)}
+                phone={a.phone}
+                phoneHref={a.phone_href}
+                mapUrl={mapUrl}
+              >
+                <p>
+                  <strong>{lang === 'es' ? 'Oficina principal: ' : 'Main office: '}</strong>
+                  {a.address}
+                </p>
 
-              <p>
-                <strong>{lang === 'es' ? 'Servicios reportados en CMS: ' : 'CMS-reported services: '}</strong>
-                {a.services.length > 0
-                  ? a.services.map((s) => SERVICE_LABELS[s]?.[lang] || s).join(', ')
-                  : (lang === 'es' ? 'No especificados en CMS; confirme al llamar.' : 'Not specified in CMS; confirm by phone.')}
-              </p>
+                <p>
+                  <strong>{lang === 'es' ? 'Servicios reportados en CMS: ' : 'CMS-reported services: '}</strong>
+                  {a.services.length > 0
+                    ? a.services.map((s) => SERVICE_LABELS[s]?.[lang] || s).join(', ')
+                    : (lang === 'es' ? 'No especificados en CMS; confirme al llamar.' : 'Not specified in CMS; confirm by phone.')}
+                </p>
 
-              <p>
-                <strong>{lang === 'es' ? 'Calificación de calidad CMS: ' : 'CMS patient care star rating: '}</strong>
-                {a.quality_star_rating != null ? `${a.quality_star_rating}/5` : (lang === 'es' ? 'No disponible' : 'Not available')}
-                {a.ownership && ` · ${a.ownership}`}
-              </p>
+                <p>
+                  <strong>{lang === 'es' ? 'Calificación de calidad CMS: ' : 'CMS patient care star rating: '}</strong>
+                  {a.quality_star_rating != null ? `${a.quality_star_rating}/5` : (lang === 'es' ? 'No disponible' : 'Not available')}
+                  {a.ownership ? ` (${a.ownership})` : ''}
+                </p>
 
-              <p>
-                <strong>{lang === 'es' ? 'Precio: ' : 'Rate: '}</strong>
-                {a.price_confirmed
-                  ? `${a.price_confirmed} (${formatIsoDate(a.price_confirmed_on, lang)})${a.price_notes ? `: ${a.price_notes}` : ''}`
-                  : lang === 'es'
-                    ? a.price_reference.label_es
-                    : a.price_reference.label_en}
-              </p>
+                <p>
+                  <strong>{lang === 'es' ? 'Precio: ' : 'Rate: '}</strong>
+                  {a.price_confirmed
+                    ? `${a.price_confirmed} (${formatIsoDate(a.price_confirmed_on, lang)})${a.price_notes ? `: ${a.price_notes}` : ''}`
+                    : lang === 'es'
+                      ? a.price_reference.label_es
+                      : a.price_reference.label_en}
+                </p>
 
-              <p className="text-sm pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
-                {lang === 'es' ? 'Fuente: ' : 'Source: '}
-                <a href={a.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                  {a.source}
-                </a>
-                {' · '}
-                {lang === 'es'
-                  ? `CCN ${a.ccn} · Verificado: ${formatIsoDate(a.verified_on, 'es')}`
-                  : `CCN ${a.ccn} · Verified: ${formatIsoDate(a.verified_on, 'en')}`}
-              </p>
-            </CareListingRow>
-          ))
+                <p className="text-base pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+                  {lang === 'es' ? 'Fuente: ' : 'Source: '}
+                  <a href={a.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    {a.source}
+                  </a>
+                  {' — '}
+                  {lang === 'es'
+                    ? `CCN ${a.ccn}${a.verified_on ? ` (verificado ${formatIsoDate(a.verified_on, 'es')})` : ''}`
+                    : `CCN ${a.ccn}${a.verified_on ? ` (verified ${formatIsoDate(a.verified_on, 'en')})` : ''}`}
+                </p>
+              </CareListingRow>
+            );
+          })
         )}
       </section>
 
