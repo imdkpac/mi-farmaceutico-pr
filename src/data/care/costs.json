@@ -1,63 +1,63 @@
 {
-  "verified_on": "2026-12-06",
+  "verified_on": "2027-01-01",
   "hogares_sulme": {
-    "total_elder_establishments": 1162,
-    "residential_total_count": 1015,
+    "total_elder_establishments": 1166,
+    "residential_total_count": 1019,
     "day_programs_count": 147,
-    "residential_reporting_count": 961,
-    "hogar_cuidado_reporting_count": 817,
+    "residential_reporting_count": 965,
+    "hogar_cuidado_reporting_count": 824,
     "median_monthly": 1900,
     "q1_monthly": 1600,
     "q3_monthly": 2200,
     "hogar_cuidado_median_monthly": 1900,
-    "hogar_cuidado_q1_monthly": 1600,
+    "hogar_cuidado_q1_monthly": 1644,
     "hogar_cuidado_q3_monthly": 2200,
     "regional_medians": [
       {
         "region": "Carolina",
-        "count": 50,
-        "median": 2250,
+        "count": 49,
+        "median": 2200,
         "q1": 1900,
         "q3": 2500
       },
       {
         "region": "San Juan",
-        "count": 151,
+        "count": 152,
         "median": 2200,
-        "q1": 1800,
+        "q1": 1888,
         "q3": 2700
       },
       {
         "region": "Caguas",
-        "count": 99,
+        "count": 101,
         "median": 2000,
         "q1": 1850,
         "q3": 2350
       },
       {
         "region": "Humacao",
-        "count": 61,
-        "median": 1950,
+        "count": 60,
+        "median": 1965,
         "q1": 1800,
         "q3": 2200
       },
       {
         "region": "Ponce",
-        "count": 113,
+        "count": 112,
         "median": 1900,
-        "q1": 1650,
+        "q1": 1688,
         "q3": 2000
       },
       {
         "region": "Bayamón",
-        "count": 141,
+        "count": 144,
         "median": 1900,
         "q1": 1700,
-        "q3": 2100
+        "q3": 2125
       },
       {
         "region": "Arecibo",
-        "count": 113,
+        "count": 115,
         "median": 1800,
         "q1": 1500,
         "q3": 2000
@@ -71,14 +71,14 @@
       },
       {
         "region": "Mayagüez",
-        "count": 92,
+        "count": 90,
         "median": 1700,
         "q1": 1500,
         "q3": 1900
       },
       {
         "region": "Aguadilla",
-        "count": 94,
+        "count": 95,
         "median": 1600,
         "q1": 1400,
         "q3": 1900
@@ -86,7 +86,7 @@
     ],
     "source": "Departamento de la Familia de PR (SULME)",
     "source_url": "https://sulme.familia.pr.gov/mapaPublico",
-    "year": 2026,
+    "year": 2027,
     "note_es": "Calculado directamente de las tarifas mensuales auto-reportadas por hogares residenciales de adultos mayores licenciados en SULME (Hogar de Cuidado y Hogar Sustituto para Adultos Mayores; excluye centros diurnos/CAMPEA, hogares de discapacidad y valores atípicos menores de $300 o mayores de $12,000).",
     "note_en": "Computed directly from self-reported monthly rates for licensed elder-care residential homes in SULME (Hogar de Cuidado and Hogar Sustituto para Adultos Mayores; excludes day centers/CAMPEA, disability homes, and outliers below $300 or above $12,000)."
   },
