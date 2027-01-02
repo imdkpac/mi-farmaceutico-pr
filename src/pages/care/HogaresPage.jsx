@@ -6,6 +6,7 @@ import CareFacilityCard from '../../components/care/CareFacilityCard';
 import CareListingRow from '../../components/care/CareListingRow';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
 import CareCoordinationLine from '../../components/care/CareCoordinationLine';
+import PuertoRicoMap from '../../components/care/PuertoRicoMap';
 import { RegionalHogarChart } from '../../components/care/EditorialCharts';
 import nursingHomesData from '../../data/care/nursing-homes.json';
 import costsData from '../../data/care/costs.json';
@@ -13,6 +14,9 @@ import {
   PR_REGIONS,
   formatIsoDate,
   formatUsd,
+  getMacroRegionById,
+  getSubRegionsForParam,
+  isTenRegion,
   mapsSearchUrl,
   normalizeText,
   uniqueSortedMunicipios,
@@ -104,17 +108,20 @@ function MedicareSnfCard({ h, lang }) {
   const badges = [{ label: 'Medicare', variant: 'solid' }];
   if (h.overall_rating != null) {
     badges.push({
-      label: lang === 'es' ? `CMS ${h.overall_rating}/5` : `CMS ${h.overall_rating}/5`,
+      label: `CMS ${h.overall_rating}/5`,
       variant: 'sand',
     });
   }
+  if (h.certified_beds != null) {
+    badges.push({
+      label: `${h.certified_beds} ${lang === 'es' ? 'camas' : 'beds'}`,
+      variant: 'outline',
+    });
+  }
 
-  const bedsText = h.certified_beds != null
-    ? `${h.certified_beds} ${lang === 'es' ? 'camas certificadas' : 'certified beds'}`
-    : '';
   const summary = h.price_confirmed
-    ? `${bedsText ? `${bedsText} · ` : ''}${h.price_confirmed}`
-    : `${bedsText ? `${bedsText} · ` : ''}${lang === 'es' ? 'Llame para precio' : 'Call for rate'}`;
+    ? h.price_confirmed
+    : (lang === 'es' ? 'Llame para precio' : 'Call for rate');
 
   const mapUrl = h.address ? mapsSearchUrl(`${h.name}, ${h.address}`) : null;
 
@@ -141,37 +148,53 @@ function MedicareSnfCard({ h, lang }) {
       <p>
         <strong>{lang === 'es' ? 'Camas certificadas: ' : 'Certified beds: '}</strong>
         {h.certified_beds ?? 'N/D'}
-        {h.overall_rating != null && ` · CMS ${h.overall_rating}/5`}
-        {h.last_inspection_date && ` · ${lang === 'es' ? 'Inspección' : 'Survey'}: ${formatIsoDate(h.last_inspection_date, lang)}`}
       </p>
+      {h.last_inspection_date && (
+        <p>
+          <strong>{lang === 'es' ? 'Última inspección: ' : 'Last survey: '}</strong>
+          {formatIsoDate(h.last_inspection_date, lang)}
+        </p>
+      )}
       <p>
         <strong>{lang === 'es' ? 'Precio: ' : 'Rate: '}</strong>
         {h.price_confirmed
           ? `${h.price_confirmed}${h.price_confirmed_on ? ` (${formatIsoDate(h.price_confirmed_on, lang)})` : ''}${h.price_notes ? `: ${h.price_notes}` : ''}`
           : (lang === 'es' ? h.price_reference?.label_es : h.price_reference?.label_en)}
       </p>
-      <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+      <p className="text-base pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
         {lang === 'es' ? 'Fuente: ' : 'Source: '}
         <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {h.source}
         </a>
-        {h.verified_on && (
-          <>
-            {' · '}
-            {lang === 'es'
-              ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
-              : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
-          </>
-        )}
+        {h.verified_on
+          ? (lang === 'es'
+            ? ` — Consultado: ${formatIsoDate(h.verified_on, 'es')}`
+            : ` — Retrieved: ${formatIsoDate(h.verified_on, 'en')}`)
+          : ''}
       </p>
     </CareFacilityCard>
   );
 }
 
+function getShortSubtipo(subtipo, lang) {
+  if (!subtipo) return '';
+  if (subtipo === 'Hogar Sustituto para Adultos Mayores') {
+    return 'Hogar Sustituto';
+  }
+  if (subtipo === 'Hogar de Cuidado') {
+    return 'Hogar de Cuidado';
+  }
+  return lang === 'es' ? 'Centro diurno / CAMPEA' : 'Day center / CAMPEA';
+}
+
 export default function HogaresPage() {
   const { lang } = useLanguage();
-  const [searchParams] = useSearchParams();
-  const [region, setRegion] = useState(() => searchParams.get('region') || '');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawRegionParam = searchParams.get('region') || '';
+  const activeSubRegions = useMemo(() => getSubRegionsForParam(rawRegionParam), [rawRegionParam]);
+  const singleRegion = isTenRegion(rawRegionParam) ? rawRegionParam : '';
+  const activeMacroObj = !singleRegion && rawRegionParam ? getMacroRegionById(rawRegionParam) : null;
+
   const [municipio, setMunicipio] = useState('');
   const [facilityType, setFacilityType] = useState('residential');
   const [query, setQuery] = useState('');
@@ -179,6 +202,15 @@ export default function HogaresPage() {
   const [visitGuideOpen, setVisitGuideOpen] = useState(false);
   const [sulmeHomes, setSulmeHomes] = useState([]);
   const [sulmeLoaded, setSulmeLoaded] = useState(false);
+
+  const handleSelectRegion = (nextRegion) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextRegion) next.set('region', nextRegion);
+    else next.delete('region');
+    setSearchParams(next, { replace: true });
+    setMunicipio('');
+    setLimit(PAGE_SIZE);
+  };
 
   useEffect(() => {
     let active = true;
@@ -246,24 +278,24 @@ export default function HogaresPage() {
   }, [typeCounts]);
 
   const filteredSnfs = useMemo(() => {
-    if (!region) return nursingHomesData;
-    return nursingHomesData.filter((h) => h.region === region);
-  }, [region]);
+    if (activeSubRegions.length === 0) return nursingHomesData;
+    return nursingHomesData.filter((h) => activeSubRegions.includes(h.region));
+  }, [activeSubRegions]);
 
   const municipios = useMemo(() => {
     const base = sulmeHomes.filter((h) => {
       if (facilityType === 'residential' && !h.is_residential) return false;
       if (facilityType === 'diurno' && h.is_residential) return false;
-      if (region && h.region !== region) return false;
+      if (activeSubRegions.length > 0 && !activeSubRegions.includes(h.region)) return false;
       return true;
     });
     return uniqueSortedMunicipios(base);
-  }, [sulmeHomes, region, facilityType]);
+  }, [sulmeHomes, activeSubRegions, facilityType]);
 
   const filteredSulme = useMemo(() => {
     const q = normalizeText(query);
     return sulmeHomes.filter((h) => {
-      if (region && h.region !== region) return false;
+      if (activeSubRegions.length > 0 && !activeSubRegions.includes(h.region)) return false;
       if (municipio && h.municipio !== municipio) return false;
       if (facilityType === 'residential' && !h.is_residential) return false;
       if (facilityType === 'Hogar de Cuidado' && h.subtipo !== 'Hogar de Cuidado') return false;
@@ -275,45 +307,70 @@ export default function HogaresPage() {
       }
       return true;
     });
-  }, [sulmeHomes, region, municipio, facilityType, query]);
+  }, [sulmeHomes, activeSubRegions, municipio, facilityType, query]);
 
   const visibleSulme = filteredSulme.slice(0, limit);
-  const selectedRegionStat = region
-    ? sulmeStats.regional_medians.find((r) => r.region === region)
-    : null;
 
   const clearFilters = () => {
-    setRegion('');
+    handleSelectRegion('');
     setMunicipio('');
     setFacilityType('residential');
     setQuery('');
     setLimit(PAGE_SIZE);
   };
-  const hasFilters = Boolean(region || municipio || facilityType !== 'residential' || query);
+  const hasFilters = Boolean(rawRegionParam || municipio || facilityType !== 'residential' || query);
 
-  const summarizeFact = (h) => {
+  const snfHeadingSuffix = singleRegion
+    ? (lang === 'es' ? ` en ${singleRegion}` : ` in ${singleRegion}`)
+    : activeMacroObj
+      ? (lang === 'es' ? ` en ${activeMacroObj.label.es}` : ` in ${activeMacroObj.label.en}`)
+      : (lang === 'es' ? ' en todo PR' : ' across PR');
+
+  const buildRowChips = (h) => {
+    const chips = [];
+    if (h.redacted_privacy) {
+      if (h.license_number) {
+        chips.push({ label: `Lic. ${h.license_number}`, variant: 'outline' });
+      }
+    } else {
+      const shortType = getShortSubtipo(h.subtipo, lang);
+      if (shortType) chips.push({ label: shortType, variant: 'sand' });
+    }
+    if (h.price_confirmed) {
+      chips.push({ label: h.price_confirmed, variant: 'solid' });
+    } else if (h.price_reference?.amount != null) {
+      chips.push({
+        label: `${formatUsd(h.price_reference.amount)}/${lang === 'es' ? 'mes' : 'mo'}`,
+        variant: 'solid',
+      });
+    } else {
+      chips.push({
+        label: lang === 'es' ? 'Llame para precio' : 'Call for rate',
+        variant: 'outline',
+      });
+    }
+    if (!h.redacted_privacy && h.capacity != null) {
+      chips.push({
+        label: `${h.capacity} ${lang === 'es' ? 'plazas' : 'beds'}`,
+        variant: 'outline',
+      });
+    }
+    return chips.slice(0, 3);
+  };
+
+  const buildRowFact = (h) => {
+    const retrieved = h.price_reference?.retrieved_on || h.verified_on;
     if (h.price_confirmed) {
       return lang === 'es'
-        ? `${h.price_confirmed} (precio confirmado ${formatIsoDate(h.price_confirmed_on, 'es')})`
-        : `${h.price_confirmed} (confirmed ${formatIsoDate(h.price_confirmed_on, 'en')})`;
+        ? `Precio confirmado ${formatIsoDate(h.price_confirmed_on, 'es')}`
+        : `Confirmed rate ${formatIsoDate(h.price_confirmed_on, 'en')}`;
     }
-    const retrieved = h.price_reference?.retrieved_on || h.verified_on;
     if (h.price_reference?.amount != null) {
-      const licensePart = h.redacted_privacy && h.license_number
-        ? `Lic. ${h.license_number} · `
-        : '';
       return lang === 'es'
-        ? `${licensePart}${formatUsd(h.price_reference.amount)}/mes · Tarifa reportada a la Familia · consultado ${formatIsoDate(retrieved, 'es')}`
-        : `${licensePart}${formatUsd(h.price_reference.amount)}/mo · Rate reported to Dept. of Family · retrieved ${formatIsoDate(retrieved, 'en')}`;
+        ? `Tarifa reportada a la Familia (consultado ${formatIsoDate(retrieved, 'es')})`
+        : `Rate reported to Dept. of Family (retrieved ${formatIsoDate(retrieved, 'en')})`;
     }
-    if (h.redacted_privacy && h.license_number) {
-      return lang === 'es'
-        ? `Licencia Familia ${h.license_number} · Llame para precio`
-        : `Dept. of Family license ${h.license_number} · Call for rate`;
-    }
-    return lang === 'es'
-      ? `${h.subtipo} · Llame para precio`
-      : `${h.subtipo} · Call for rate`;
+    return '';
   };
 
   return (
@@ -325,22 +382,56 @@ export default function HogaresPage() {
             ? 'Hogares y cuidado prolongado en Puerto Rico'
             : 'Nursing homes and care homes in Puerto Rico'}
         </h1>
-        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
             ? 'En Puerto Rico solo 9 centros están certificados por Medicare para rehabilitación; el resto son hogares residenciales licenciados por el Departamento de la Familia.'
             : 'Puerto Rico has only 9 Medicare-certified skilled nursing facilities for rehab; all other residential elder-care homes are licensed by the Department of the Family.'}
         </p>
       </header>
 
+      {/* Macro-region arrival notice with narrow buttons */}
+      {activeMacroObj && (
+        <div
+          role="status"
+          className="mt-5 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 font-body text-base text-[#0F2E30]"
+          style={{ backgroundColor: 'var(--sand)' }}
+        >
+          <p>
+            {lang === 'es'
+              ? `Mostrando la región ${activeMacroObj.label.es} (${activeSubRegions.join(', ')}).`
+              : `Showing ${activeMacroObj.label.en} region (${activeSubRegions.join(', ')}).`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeSubRegions.length > 1 && activeSubRegions.map((sub) => (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => handleSelectRegion(sub)}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-full font-body text-base font-medium border border-[#0F2E30]/35 text-[#0F2E30] hover:bg-[#F4EFE6] transition"
+              >
+                {sub}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => handleSelectRegion('')}
+              className="min-h-[44px] px-3 rounded-full font-medium underline underline-offset-4 hover:bg-[#F4EFE6] transition"
+            >
+              {lang === 'es' ? 'Ver toda la isla' : 'Show all of PR'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 2. 9 CMS Medicare-certified nursing homes as equal-height cards */}
       <section aria-label={lang === 'es' ? 'Centros certificados por Medicare' : 'Medicare-certified nursing homes'} className="mt-7 pt-6 border-t space-y-4" style={{ borderColor: 'var(--sand)' }}>
         <div className="space-y-1">
           <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
             {lang === 'es'
-              ? `Centros certificados por Medicare (${filteredSnfs.length}${region ? ` en ${region}` : ' en todo PR'})`
-              : `Medicare-certified nursing homes (${filteredSnfs.length}${region ? ` in ${region}` : ' across PR'})`}
+              ? `Centros certificados por Medicare (${filteredSnfs.length}${snfHeadingSuffix})`
+              : `Medicare-certified nursing homes (${filteredSnfs.length}${snfHeadingSuffix})`}
           </h2>
-          <p className="font-body text-[18px] leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="font-body text-lg leading-snug max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
               ? 'Medicare tradicional cubre rehabilitación de corto plazo si cualifica; no cubre cuidado residencial de largo plazo.'
               : 'Original Medicare covers eligible short-term rehab; it does not cover long-term custodial care.'}
@@ -348,10 +439,10 @@ export default function HogaresPage() {
         </div>
 
         {filteredSnfs.length === 0 ? (
-          <p className="font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="font-body text-base" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
-              ? `No hay centros certificados por Medicare en la región de ${region}.`
-              : `No Medicare-certified nursing homes are located in the ${region} region.`}
+              ? 'No hay centros certificados por Medicare en la región seleccionada.'
+              : 'No Medicare-certified nursing homes are located in the selected region.'}
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
@@ -362,34 +453,30 @@ export default function HogaresPage() {
         )}
       </section>
 
-      {/* 3. Key cost line (dynamically computed from residential elder-care SULME data only) */}
-      <section className="mt-9 pt-6 border-t space-y-1.5" style={{ borderColor: 'var(--sand)' }}>
-        <h2 className="font-display text-2xl font-medium text-[#0F2E30]">
+      {/* 3. Real TIGER/Line Choropleth Map + upgraded Regional Median Chart (no duplicate prose!) */}
+      <section className="mt-10 pt-6 border-t space-y-5" style={{ borderColor: 'var(--sand)' }}>
+        <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0F2E30]">
           {lang === 'es'
             ? `Hogares licenciados por la Familia (${sulmeStats.residential_total_count.toLocaleString('en-US')} residenciales)`
             : `Department of the Family licensed homes (${sulmeStats.residential_total_count.toLocaleString('en-US')} residential)`}
         </h2>
-        <p className="font-body text-[18px] font-semibold text-[#0F2E30] pt-1">
-          {lang === 'es'
-            ? `Tarifa típica reportada: ${formatUsd(sulmeStats.median_monthly)}/mes`
-            : `Typical reported rate: ${formatUsd(sulmeStats.median_monthly)}/mo`}
-        </p>
-        <p className="font-body text-[16px] max-w-[68ch]" style={{ color: 'var(--muted-ink)' }}>
-          {lang === 'es'
-            ? `La mitad central reporta entre ${formatUsd(sulmeStats.q1_monthly)} y ${formatUsd(sulmeStats.q3_monthly)} al mes (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} hogares residenciales de adultos mayores en SULME, Departamento de la Familia · consultado ${formatIsoDate(costsData.verified_on, 'es')}; tarifas auto-reportadas).`
-            : `The middle half report ${formatUsd(sulmeStats.q1_monthly)} to ${formatUsd(sulmeStats.q3_monthly)} per month (${sulmeStats.residential_reporting_count.toLocaleString('en-US')} elder-care residential homes in SULME, PR Dept. of the Family · retrieved ${formatIsoDate(costsData.verified_on, 'en')}; self-reported rates).`}
-        </p>
-        {selectedRegionStat && (
-          <p className="font-body text-[16px] font-medium text-[#0F2E30]">
-            {lang === 'es'
-              ? `En la región de ${selectedRegionStat.region}: mediana reportada ${formatUsd(selectedRegionStat.median)}/mes (${selectedRegionStat.count} hogares residenciales).`
-              : `In the ${selectedRegionStat.region} region: reported median ${formatUsd(selectedRegionStat.median)}/mo (${selectedRegionStat.count} residential homes).`}
-          </p>
-        )}
-      </section>
 
-      {/* Editorial chart: Regional medians computed directly from residential elder-care SULME */}
-      <RegionalHogarChart data={sulmeStats} verifiedOn={costsData.verified_on} />
+        <PuertoRicoMap
+          mode="hogares"
+          regionalMedians={sulmeStats.regional_medians}
+          selectedRegion={singleRegion}
+          selectedRegions={activeSubRegions}
+          onSelectRegion={handleSelectRegion}
+          verifiedDate={costsData.verified_on}
+        />
+
+        <RegionalHogarChart
+          data={sulmeStats}
+          verifiedOn={costsData.verified_on}
+          selectedRegions={activeSubRegions}
+          onSelectRegion={(clicked) => handleSelectRegion(singleRegion === clicked ? '' : clicked)}
+        />
+      </section>
 
       {/* Plain-text visit checklist & who's who behind one tap (no icons) */}
       <section className="mt-6 border-t border-b py-4" style={{ borderColor: 'var(--sand)' }}>
@@ -397,14 +484,14 @@ export default function HogaresPage() {
           type="button"
           onClick={() => setVisitGuideOpen((v) => !v)}
           aria-expanded={visitGuideOpen}
-          className="min-h-[44px] w-full flex items-center justify-between gap-4 text-left font-body text-[18px] font-semibold text-[#0F2E30] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-lg"
+          className="min-h-[44px] w-full flex items-center justify-between gap-4 text-left font-body text-lg font-semibold text-[#0F2E30] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-full"
         >
           <span>
             {lang === 'es'
               ? 'Qué preguntar en su visita y quién es quién en un hogar'
               : 'What to ask on your visit and who’s who in a care home'}
           </span>
-          <span className="text-[16px] font-medium underline underline-offset-4 shrink-0">
+          <span className="text-base font-medium underline underline-offset-4 shrink-0">
             {visitGuideOpen
               ? (lang === 'es' ? 'Ocultar' : 'Hide')
               : (lang === 'es' ? 'Leer guía' : 'Read guide')}
@@ -413,7 +500,7 @@ export default function HogaresPage() {
 
         {visitGuideOpen && (
           <div
-            className="mt-4 p-5 sm:p-6 rounded-lg space-y-6 font-body text-[16px] leading-relaxed text-[#0F2E30]"
+            className="mt-4 p-5 sm:p-6 rounded-[28px] space-y-6 font-body text-base leading-relaxed text-[#0F2E30]"
             style={{ backgroundColor: 'var(--sand)' }}
           >
             <div className="space-y-2.5 max-w-[68ch]">
@@ -436,7 +523,7 @@ export default function HogaresPage() {
                   <div key={entry.role} className="space-y-0.5">
                     <dt className="font-semibold text-[#0F2E30]">{entry.role}</dt>
                     <dd style={{ color: 'var(--muted-ink)' }}>{entry.who}</dd>
-                    <dd className="text-[16px] font-medium text-[#0F2E30]">{entry.ask}</dd>
+                    <dd className="text-base font-medium text-[#0F2E30]">{entry.ask}</dd>
                   </div>
                 ))}
               </dl>
@@ -449,7 +536,7 @@ export default function HogaresPage() {
       <section aria-label={lang === 'es' ? 'Filtros de hogares licenciados' : 'Licensed care home filters'} className="mt-6 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1.15fr_1fr] gap-3">
           <div>
-            <label htmlFor="hogar-type" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-type" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Tipo de centro' : 'Facility type'}
             </label>
             <select
@@ -459,7 +546,7 @@ export default function HogaresPage() {
                 setFacilityType(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               {typeOptions.map((opt) => (
@@ -469,18 +556,14 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-region" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-region" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Región' : 'Region'}
             </label>
             <select
               id="hogar-region"
-              value={region}
-              onChange={(e) => {
-                setRegion(e.target.value);
-                setMunicipio('');
-                setLimit(PAGE_SIZE);
-              }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              value={singleRegion}
+              onChange={(e) => handleSelectRegion(e.target.value)}
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todas las regiones' : 'All regions'}</option>
@@ -491,7 +574,7 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-muni" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-muni" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Municipio' : 'Municipality'}
             </label>
             <select
@@ -501,7 +584,7 @@ export default function HogaresPage() {
                 setMunicipio(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             >
               <option value="">{lang === 'es' ? 'Todos los municipios' : 'All municipalities'}</option>
@@ -512,7 +595,7 @@ export default function HogaresPage() {
           </div>
 
           <div>
-            <label htmlFor="hogar-search" className="block font-body text-[16px] font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
+            <label htmlFor="hogar-search" className="block font-body text-base font-medium mb-1" style={{ color: 'var(--muted-ink)' }}>
               {lang === 'es' ? 'Buscar nombre o licencia' : 'Search name or license'}
             </label>
             <input
@@ -524,14 +607,14 @@ export default function HogaresPage() {
                 setLimit(PAGE_SIZE);
               }}
               placeholder={lang === 'es' ? 'Ej. San Lucas, L08...' : 'e.g. San Lucas, L08...'}
-              className="min-h-[44px] w-full px-3.5 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+              className="min-h-[44px] w-full px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] placeholder:text-[#354A46]/70 border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
               style={{ backgroundColor: 'var(--paper)' }}
             />
           </div>
         </div>
 
         {(sulmeLoaded || hasFilters) && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
             {sulmeLoaded && (
               <p>
                 {lang === 'es'
@@ -543,7 +626,7 @@ export default function HogaresPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="min-h-[44px] px-3 underline underline-offset-4 font-medium text-[#0F2E30] hover:opacity-80"
+                className="min-h-[44px] px-3 rounded-full underline underline-offset-4 font-medium text-[#0F2E30] hover:bg-[#E2D6BF] transition"
               >
                 {lang === 'es' ? 'Limpiar filtros' : 'Clear filters'}
               </button>
@@ -552,15 +635,15 @@ export default function HogaresPage() {
         )}
       </section>
 
-      {/* 5. SULME Listings (lazy-loaded rows with search) */}
+      {/* 5. SULME Listings (lazy-loaded rows with search; zero addresses/maps/private phones on redacted rows) */}
       <section aria-label={lang === 'es' ? 'Listado de hogares licenciados' : 'Licensed care homes list'} className="mt-2 border-t" style={{ borderColor: 'var(--sand)' }}>
         {!sulmeLoaded ? (
-          <p className="py-8 font-body text-[16px]" style={{ color: 'var(--muted-ink)' }}>
+          <p className="py-8 font-body text-base" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es' ? 'Cargando listado de hogares licenciados…' : 'Loading licensed care homes…'}
           </p>
         ) : visibleSulme.length === 0 ? (
           <div className="py-10 space-y-3">
-            <p className="font-body text-[18px] text-[#0F2E30]">
+            <p className="font-body text-lg text-[#0F2E30]">
               {lang === 'es'
                 ? 'No hay centros que coincidan con esos filtros.'
                 : 'No facilities match those filters.'}
@@ -568,7 +651,7 @@ export default function HogaresPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[44px] px-5 py-2 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30]"
+              className="min-h-[44px] px-5 py-2 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30]"
             >
               {lang === 'es' ? 'Ver hogares residenciales' : 'Show residential homes'}
             </button>
@@ -582,15 +665,21 @@ export default function HogaresPage() {
                 ? (lang === 'es' ? 'Llame a la Familia para contacto' : 'Call Dept. of Family for contact')
                 : null;
             const retrieved = h.price_reference?.retrieved_on || h.verified_on;
+            // Strictly omit map URL for privacy-redacted records!
+            const rowMapUrl = !h.redacted_privacy && h.address
+              ? mapsSearchUrl(`${h.name}, ${h.address}`)
+              : null;
 
             return (
               <CareListingRow
                 key={h.id}
                 name={displayName}
                 municipio={h.redacted_privacy ? '' : h.municipio}
-                keyFact={summarizeFact(h)}
+                chips={buildRowChips(h)}
+                keyFact={buildRowFact(h)}
                 phone={phoneDisplay}
                 phoneHref={h.phone ? h.phone_href : null}
+                mapUrl={rowMapUrl}
               >
                 {h.redacted_privacy ? (
                   <p>
@@ -600,15 +689,7 @@ export default function HogaresPage() {
                 ) : h.address ? (
                   <p>
                     <strong>{lang === 'es' ? 'Dirección: ' : 'Address: '}</strong>
-                    {h.address}{' '}
-                    <a
-                      href={mapsSearchUrl(`${h.name}, ${h.address}`)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-4 font-medium"
-                    >
-                      {lang === 'es' ? 'Ver mapa' : 'Open map'}
-                    </a>
+                    {h.address}
                   </p>
                 ) : null}
 
@@ -624,15 +705,19 @@ export default function HogaresPage() {
                 <p>
                   <strong>{lang === 'es' ? 'Modalidad: ' : 'License type: '}</strong>
                   {h.subtipo}
-                  {h.capacity != null && ` · ${lang === 'es' ? 'Capacidad' : 'Capacity'}: ${h.capacity}`}
+                  {h.capacity != null ? ` (${lang === 'es' ? 'capacidad' : 'capacity'}: ${h.capacity})` : ''}
                 </p>
                 <p>
                   <strong>{lang === 'es' ? 'Licencia Familia: ' : 'Dept. of Family license: '}</strong>
                   {h.license_number || 'N/D'}
-                  {h.license_expires && ` · ${lang === 'es' ? 'Vence' : 'Expires'}: ${formatIsoDate(h.license_expires, lang)}`}
-                  {h.compliance && ` · ${lang === 'es' ? 'Cumplimiento' : 'Compliance'}: ${h.compliance}`}
-                  {h.status && ` (${h.status})`}
+                  {h.license_expires ? ` (${lang === 'es' ? 'vence' : 'expires'} ${formatIsoDate(h.license_expires, lang)})` : ''}
                 </p>
+                {(h.compliance || h.status) && (
+                  <p>
+                    <strong>{lang === 'es' ? 'Estado y cumplimiento: ' : 'Status & compliance: '}</strong>
+                    {[h.compliance, h.status].filter(Boolean).join(' — ')}
+                  </p>
+                )}
 
                 {h.price_confirmed ? (
                   <p>
@@ -646,8 +731,8 @@ export default function HogaresPage() {
                     <strong>{lang === 'es' ? 'Tarifa de referencia: ' : 'Reference rate: '}</strong>
                     {formatUsd(h.price_reference.amount)}/{lang === 'es' ? 'mes' : 'mo'} (
                     {lang === 'es'
-                      ? `Tarifa reportada a la Familia · consultado ${formatIsoDate(retrieved, 'es')}; confirme directamente al llamar`
-                      : `Rate reported to Dept. of Family · retrieved ${formatIsoDate(retrieved, 'en')}; confirm directly when calling`}
+                      ? `Tarifa reportada a la Familia, consultado ${formatIsoDate(retrieved, 'es')}; confirme directamente al llamar`
+                      : `Rate reported to Dept. of Family, retrieved ${formatIsoDate(retrieved, 'en')}; confirm directly when calling`}
                     ).
                   </p>
                 ) : (
@@ -659,19 +744,16 @@ export default function HogaresPage() {
                   </p>
                 )}
 
-                <p className="text-[16px] pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+                <p className="text-base pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
                   {lang === 'es' ? 'Fuente: ' : 'Source: '}
                   <a href={h.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                     {h.source}
                   </a>
-                  {h.verified_on && (
-                    <>
-                      {' · '}
-                      {lang === 'es'
-                        ? `Consultado: ${formatIsoDate(h.verified_on, 'es')}`
-                        : `Retrieved: ${formatIsoDate(h.verified_on, 'en')}`}
-                    </>
-                  )}
+                  {h.verified_on
+                    ? (lang === 'es'
+                      ? ` — Consultado: ${formatIsoDate(h.verified_on, 'es')}`
+                      : ` — Retrieved: ${formatIsoDate(h.verified_on, 'en')}`)
+                    : ''}
                 </p>
               </CareListingRow>
             );
@@ -683,7 +765,7 @@ export default function HogaresPage() {
             <button
               type="button"
               onClick={() => setLimit((n) => n + PAGE_SIZE)}
-              className="min-h-[44px] px-6 py-2.5 rounded-lg font-body font-semibold text-[16px] border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] transition"
+              className="min-h-[44px] px-6 py-2.5 rounded-full font-body font-semibold text-base border-2 border-[#0F2E30] text-[#0F2E30] hover:bg-[#0F2E30] hover:text-[#F4EFE6] transition"
             >
               {lang === 'es'
                 ? `Mostrar ${Math.min(PAGE_SIZE, filteredSulme.length - visibleSulme.length)} más (${filteredSulme.length - visibleSulme.length} restantes)`

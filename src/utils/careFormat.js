@@ -11,6 +11,37 @@ export const PR_REGIONS = [
   'Humacao',
 ];
 
+export const MACRO_REGIONS = [
+  { id: 'metro', label: { es: 'Metro', en: 'Metro' }, subRegions: ['San Juan', 'Bayamón', 'Carolina'] },
+  { id: 'este', label: { es: 'Este', en: 'East' }, subRegions: ['Caguas', 'Humacao'] },
+  { id: 'sur', label: { es: 'Sur', en: 'South' }, subRegions: ['Ponce', 'Guayama'] },
+  { id: 'oeste', label: { es: 'Oeste', en: 'West' }, subRegions: ['Mayagüez', 'Aguadilla'] },
+  { id: 'norte_centro', label: { es: 'Norte / Centro', en: 'North / Central' }, subRegions: ['Arecibo'] },
+];
+
+export function isTenRegion(value) {
+  return PR_REGIONS.includes(value);
+}
+
+export function getMacroRegionById(id) {
+  return MACRO_REGIONS.find((m) => m.id === id) || null;
+}
+
+export function mapRegionToMacro(regionParam) {
+  if (!regionParam) return '';
+  const direct = MACRO_REGIONS.find((m) => m.id === regionParam);
+  if (direct) return direct.id;
+  const bySub = MACRO_REGIONS.find((m) => m.subRegions.includes(regionParam));
+  return bySub ? bySub.id : '';
+}
+
+export function getSubRegionsForParam(regionParam) {
+  if (!regionParam) return [];
+  if (PR_REGIONS.includes(regionParam)) return [regionParam];
+  const macro = MACRO_REGIONS.find((m) => m.id === regionParam);
+  return macro ? macro.subRegions : [];
+}
+
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

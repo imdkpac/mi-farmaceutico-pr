@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CaretRight } from '@phosphor-icons/react';
+import React from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CalendarBlank, CaretRight } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 import CareLayout from '../../components/care/CareLayout';
-import CareCoordinationLine from '../../components/care/CareCoordinationLine';
 import CareDetailsExpander from '../../components/care/CareDetailsExpander';
-import { HubCostComparisonChart } from '../../components/care/EditorialCharts';
+import { CoverageModelCards } from '../../components/care/EditorialCharts';
 import hospitalsData from '../../data/care/hospitals.json';
 import nursingHomesData from '../../data/care/nursing-homes.json';
 import homeCareData from '../../data/care/home-care-support.json';
@@ -13,9 +12,19 @@ import homeHealthData from '../../data/care/home-health.json';
 import costsData from '../../data/care/costs.json';
 import { PR_REGIONS, formatUsd, formatIsoDate } from '../../utils/careFormat';
 
+const CALENDLY_URL = 'https://calendly.com/mifarmaceuticoenpr';
+
 export default function CuidoHubPage() {
   const { lang } = useLanguage();
-  const [region, setRegion] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const region = searchParams.get('region') || '';
+
+  const handleRegionChange = (nextRegion) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextRegion) next.set('region', nextRegion);
+    else next.delete('region');
+    setSearchParams(next, { replace: true });
+  };
 
   const qs = region ? `?region=${encodeURIComponent(region)}` : '';
   const activeHospitals = hospitalsData.filter((h) => h.status === 'active').length;
@@ -65,8 +74,8 @@ export default function CuidoHubPage() {
         en: 'When living alone is no longer safe or short-term rehab is needed after discharge.',
       },
       fact: {
-        es: `Tarifa típica reportada: ${medianHogar}/mes · ${totalResidentialHogares.toLocaleString('en-US')} hogares residenciales licenciados o certificados`,
-        en: `Typical reported rate: ${medianHogar}/mo · ${totalResidentialHogares.toLocaleString('en-US')} licensed or certified residential homes`,
+        es: `Mediana reportada: ${medianHogar}/mes en ${totalResidentialHogares.toLocaleString('en-US')} hogares residenciales licenciados o certificados`,
+        en: `Reported median: ${medianHogar}/mo across ${totalResidentialHogares.toLocaleString('en-US')} licensed or certified residential homes`,
       },
     },
     {
@@ -77,8 +86,8 @@ export default function CuidoHubPage() {
         en: 'Daily non-medical help at home with bathing, meals, and companionship.',
       },
       fact: {
-        es: `$${costsData.home_care.care_com_hourly_min}–$${costsData.home_care.care_com_hourly_max}/hr en Care.com · ${homeCareData.length} programas municipales (ADFAN)`,
-        en: `$${costsData.home_care.care_com_hourly_min}–$${costsData.home_care.care_com_hourly_max}/hr listed on Care.com · ${homeCareData.length} municipal programs (ADFAN)`,
+        es: `$${costsData.home_care.care_com_hourly_min}–$${costsData.home_care.care_com_hourly_max}/hr en Care.com (${homeCareData.length} programas municipales ADFAN)`,
+        en: `$${costsData.home_care.care_com_hourly_min}–$${costsData.home_care.care_com_hourly_max}/hr listed on Care.com (${homeCareData.length} ADFAN municipal programs)`,
       },
     },
     {
@@ -89,8 +98,32 @@ export default function CuidoHubPage() {
         en: 'Skilled nursing and therapy at home with a doctor order for homebound patients.',
       },
       fact: {
-        es: `Medicare Original: $0 si cualifica; Advantage o Plan Vital según su plan · ${homeHealthData.length} agencias (CMS)`,
-        en: `Original Medicare: $0 if eligible; Advantage or Plan Vital per plan · ${homeHealthData.length} agencies (CMS)`,
+        es: `Medicare Original: $0 si cualifica; Advantage o Plan Vital según su plan (${homeHealthData.length} agencias CMS)`,
+        en: `Original Medicare: $0 if eligible; Advantage or Plan Vital per plan (${homeHealthData.length} CMS agencies)`,
+      },
+    },
+  ];
+
+  const pharmacistPaths = [
+    {
+      label: { es: 'Configuración inicial', en: 'Initial setup' },
+      desc: {
+        es: 'Consulta o visita para ordenar medicamentos y pastillero.',
+        en: 'Consult or visit to organize medications and pillbox.',
+      },
+    },
+    {
+      label: { es: 'Seguimiento remoto', en: 'Remote follow-up' },
+      desc: {
+        es: 'Revisión mensual con la farmacia e informe para la familia.',
+        en: 'Monthly review with the pharmacy and family report.',
+      },
+    },
+    {
+      label: { es: 'Coordinación continua', en: 'Ongoing coordination' },
+      desc: {
+        es: 'Trabajo directo con médicos, cuidadores y enfermería.',
+        en: 'Direct coordination with prescribers, caregivers, and nursing.',
       },
     },
   ];
@@ -103,7 +136,7 @@ export default function CuidoHubPage() {
             ? '¿Qué necesita su ser querido ahora?'
             : 'What does your loved one need right now?'}
         </h1>
-        <p className="font-body text-[18px] leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
+        <p className="font-body text-lg leading-relaxed" style={{ color: 'var(--muted-ink)' }}>
           {lang === 'es'
             ? 'Directorios verificados en Puerto Rico con fuentes oficiales y costos documentados.'
             : 'Verified directories in Puerto Rico with official sources and documented costs.'}
@@ -113,14 +146,14 @@ export default function CuidoHubPage() {
       {/* 3-step path diagram: plain numbered steps at 18px with clear spacing and arrows, no icons in tiles */}
       <nav
         aria-label={lang === 'es' ? 'Pasos para organizar el cuido' : 'Steps to organize care'}
-        className="mt-6 p-5 sm:p-6 rounded-lg"
+        className="mt-6 p-5 sm:p-6 rounded-[28px]"
         style={{ backgroundColor: 'var(--sand)' }}
       >
-        <ol className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-5 font-body text-[18px] leading-snug text-[#0F2E30]">
+        <ol className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-5 font-body text-lg leading-snug text-[#0F2E30]">
           {steps.map((step, idx) => {
             const inner = (
               <span className="inline-flex items-baseline gap-2.5 font-medium hover:underline underline-offset-4">
-                <span className="font-display text-2xl font-semibold text-[#0F2E30] tabular-nums shrink-0">
+                <span className="font-display text-2xl font-medium text-[#0F2E30] tabular-nums shrink-0">
                   {step.num}.
                 </span>
                 <span>{step.label[lang]}</span>
@@ -140,7 +173,7 @@ export default function CuidoHubPage() {
                   )}
                 </li>
                 {idx < steps.length - 1 && (
-                  <li aria-hidden="true" className="hidden md:flex items-center shrink-0 text-xl font-semibold" style={{ color: 'var(--muted-ink)' }}>
+                  <li aria-hidden="true" className="hidden md:flex items-center shrink-0 text-xl font-medium" style={{ color: 'var(--muted-ink)' }}>
                     →
                   </li>
                 )}
@@ -150,16 +183,16 @@ export default function CuidoHubPage() {
         </ol>
       </nav>
 
-      {/* Optional region pre-filter */}
+      {/* Optional region pre-filter synced with URL ?region= */}
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 pb-5 border-b" style={{ borderColor: 'var(--sand)' }}>
-        <label htmlFor="hub-region" className="font-body text-[16px] font-medium text-[#0F2E30] shrink-0">
+        <label htmlFor="hub-region" className="font-body text-base font-medium text-[#0F2E30] shrink-0">
           {lang === 'es' ? '¿En qué región está su familiar?' : 'Which region is your family member in?'}
         </label>
         <select
           id="hub-region"
           value={region}
-          onChange={(e) => setRegion(e.target.value)}
-          className="min-h-[44px] w-full sm:w-64 px-4 py-2 rounded-lg font-body text-[16px] text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
+          onChange={(e) => handleRegionChange(e.target.value)}
+          className="min-h-[44px] w-full sm:w-64 px-4 py-2 rounded-2xl font-body text-base text-[#0F2E30] border border-[#0F2E30]/35 focus:outline-none focus:border-[#0F2E30]"
           style={{ backgroundColor: 'var(--paper)' }}
         >
           <option value="">{lang === 'es' ? 'Todo Puerto Rico' : 'All of Puerto Rico'}</option>
@@ -184,14 +217,14 @@ export default function CuidoHubPage() {
               <h2 className="font-display text-2xl font-medium text-[#0F2E30] group-hover:underline underline-offset-4">
                 {item.title[lang]}
               </h2>
-              <p className="font-body text-[18px] leading-snug max-w-[62ch]" style={{ color: 'var(--muted-ink)' }}>
+              <p className="font-body text-lg leading-snug max-w-[62ch]" style={{ color: 'var(--muted-ink)' }}>
                 {item.when[lang]}
               </p>
-              <p className="font-body text-[16px] font-medium text-[#0F2E30]">
+              <p className="font-body text-base font-medium text-[#0F2E30]">
                 {item.fact[lang]}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 shrink-0 font-body text-[16px] font-medium text-[#0F2E30]">
+            <span className="inline-flex items-center gap-1 shrink-0 font-body text-base font-medium text-[#0F2E30]">
               <span className="hidden sm:inline">{lang === 'es' ? 'Ver' : 'Open'}</span>
               <CaretRight
                 size={20}
@@ -204,8 +237,8 @@ export default function CuidoHubPage() {
         ))}
       </nav>
 
-      {/* "¿Cuánto cuesta?" visual comparison on one shared monthly scale */}
-      <HubCostComparisonChart costsData={costsData} />
+      {/* Three distinct side-by-side coverage-model cards */}
+      <CoverageModelCards costsData={costsData} region={region} />
 
       <CareDetailsExpander
         summary={{ es: 'Ver detalles y fuentes', en: 'View details and sources' }}
@@ -227,12 +260,63 @@ export default function CuidoHubPage() {
         ]}
       />
 
-      <CareCoordinationLine
-        text={{
-          es: 'Coordinar cuidadores, citas, enfermeros y cambios de medicamentos a la vez suele ser la parte más difícil para una familia, sobre todo desde lejos. Si necesita supervisión farmacéutica continua para ordenar esa pieza, puede ver nuestros servicios o conversar 15 minutos sin costo.',
-          en: 'Coordinating caregivers, appointments, nurses, and medication changes at once is often the hardest part for a family, especially from afar. If you need ongoing pharmacist oversight for the medication side, you can review our services or schedule a free 15-minute conversation.',
-        }}
-      />
+      {/* Quiet pharmacist handoff strip (bottom of /cuido) */}
+      <aside
+        aria-labelledby="pharmacist-handoff-heading"
+        className="mt-12 p-6 sm:p-8 rounded-[28px] space-y-6"
+        style={{ backgroundColor: 'var(--sand)', color: 'var(--pine)' }}
+      >
+        <div className="space-y-2 max-w-[68ch]">
+          <h2 id="pharmacist-handoff-heading" className="font-display text-2xl sm:text-3xl font-medium leading-tight text-[#0F2E30]">
+            {lang === 'es'
+              ? 'Dónde encaja un farmacéutico independiente'
+              : 'Where an independent pharmacist fits'}
+          </h2>
+          <p className="font-body text-lg leading-relaxed text-[#0F2E30]">
+            {lang === 'es'
+              ? 'Su familia no tiene que pagar la nómina ni el margen de una agencia para poner orden en los medicamentos en casa. Un farmacéutico clínico independiente cubre esa pieza junto a cualquier cuidado que elija.'
+              : 'Your family does not have to pay an agency’s payroll overhead to bring clinical order to medications at home. An independent clinical pharmacist covers that piece alongside whichever care option you choose.'}
+          </p>
+        </div>
+
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-b border-[#0F2E30]/15 py-5">
+          {pharmacistPaths.map((p) => (
+            <li key={p.label.es}>
+              <Link
+                to="/servicios#services"
+                className="group block space-y-1 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-2xl p-1 -m-1"
+              >
+                <span className="inline-flex items-center gap-1 font-body text-lg font-semibold text-[#0F2E30] group-hover:underline underline-offset-4">
+                  <span>{p.label[lang]}</span>
+                  <CaretRight size={18} weight="regular" aria-hidden="true" />
+                </span>
+                <p className="font-body text-base leading-snug" style={{ color: 'var(--muted-ink)' }}>
+                  {p.desc[lang]}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.open(CALENDLY_URL, '_blank', 'noopener,noreferrer')}
+            className="btn-capsule btn-capsule-pine min-h-[44px] text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] focus-visible:ring-offset-2 focus-visible:ring-offset-[#E2D6BF]"
+          >
+            <CalendarBlank size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+            <span>
+              {lang === 'es' ? 'Agendar consulta gratuita (15 min)' : 'Book free 15-minute consult'}
+            </span>
+          </button>
+          <Link
+            to="/servicios"
+            className="btn-capsule btn-capsule-outline min-h-[44px] text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] focus-visible:ring-offset-2 focus-visible:ring-offset-[#E2D6BF]"
+          >
+            {lang === 'es' ? 'Ver servicios farmacéuticos' : 'View pharmacy services'}
+          </Link>
+        </div>
+      </aside>
     </CareLayout>
   );
 }

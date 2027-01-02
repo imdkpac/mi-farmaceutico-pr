@@ -16,7 +16,7 @@ export default function CareDetailsExpander({ summary, notes, sources }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="min-h-[44px] inline-flex items-center gap-2 font-body text-base font-semibold text-[#0F2E30] hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded"
+        className="min-h-[44px] inline-flex items-center gap-2 px-3 -ml-3 font-body text-base font-semibold text-[#0F2E30] hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-full"
       >
         <span>
           {open
@@ -33,7 +33,7 @@ export default function CareDetailsExpander({ summary, notes, sources }) {
 
       {open && (
         <div
-          className="mt-4 p-5 sm:p-6 rounded-2xl space-y-4 font-body text-base leading-relaxed"
+          className="mt-4 p-5 sm:p-6 rounded-[28px] space-y-4 font-body text-base leading-relaxed"
           style={{ backgroundColor: 'var(--sand)', color: 'var(--pine)' }}
         >
           {notes && notes.length > 0 && (
@@ -66,7 +66,7 @@ export default function CareDetailsExpander({ summary, notes, sources }) {
             </div>
           )}
 
-          <p className="text-sm pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
+          <p className="text-base pt-2 border-t border-[#0F2E30]/15" style={{ color: 'var(--muted-ink)' }}>
             {lang === 'es'
               ? 'Información pública para orientación familiar. No constituye consejo médico o legal, ni endoso o recomendación de ninguna institución.'
               : 'Public information for family orientation. Not medical or legal advice, and not an endorsement or recommendation of any facility.'}

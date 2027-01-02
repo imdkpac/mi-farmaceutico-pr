@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 
 const SUB_TABS = [
@@ -11,6 +11,9 @@ const SUB_TABS = [
 
 export default function CareLayout({ showSubNav = true, children }) {
   const { lang } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const regionParam = searchParams.get('region') || '';
+  const regionQs = regionParam ? `?region=${encodeURIComponent(regionParam)}` : '';
 
   return (
     <div
@@ -23,9 +26,9 @@ export default function CareLayout({ showSubNav = true, children }) {
           className="border-b"
           style={{ borderColor: 'var(--sand)', backgroundColor: 'var(--paper)' }}
         >
-          <div className="max-w-5xl mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center gap-2">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-2">
             <Link
-              to="/cuido"
+              to={`/cuido${regionQs}`}
               className="min-h-[44px] inline-flex items-center px-3 font-body text-base font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] rounded-full"
               style={{ color: 'var(--muted-ink)' }}
             >
@@ -35,7 +38,7 @@ export default function CareLayout({ showSubNav = true, children }) {
             {SUB_TABS.map((tab) => (
               <NavLink
                 key={tab.to}
-                to={tab.to}
+                to={`${tab.to}${regionQs}`}
                 className={({ isActive }) =>
                   `min-h-[44px] inline-flex items-center px-4 py-2 rounded-full font-body text-base font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2E30] ${
                     isActive
@@ -51,17 +54,17 @@ export default function CareLayout({ showSubNav = true, children }) {
         </nav>
       )}
 
-      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+      <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {children}
       </div>
 
       {/* Slim footer aligned to same edges */}
       <footer
-        className="border-t mt-12 px-4 sm:px-8 py-6"
+        className="border-t mt-12 px-4 sm:px-6 lg:px-8 py-6"
         style={{ backgroundColor: 'var(--deep-pine)', borderColor: 'var(--pine)' }}
       >
         <div
-          className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm sm:text-base font-body"
+          className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-base font-body"
           style={{ color: 'var(--light-sage)' }}
         >
           <div className="space-y-1">
@@ -70,7 +73,7 @@ export default function CareLayout({ showSubNav = true, children }) {
                 ? 'Este directorio es solo informativo y no constituye recomendación ni endoso.'
                 : 'This directory is for information only and is not an endorsement or recommendation.'}
             </p>
-            <p className="text-sm">
+            <p className="text-base">
               {lang === 'es'
                 ? 'Emergencias: llame al 9-1-1.'
                 : 'Emergencies: call 9-1-1.'}
